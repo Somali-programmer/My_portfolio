@@ -1,22 +1,42 @@
-# Mawliid Portfolio — Dual-Theme AI Specification Pack
+# Mawliid Portfolio — Full-Stack Project
 
-This package guides an AI coding agent to build Mawliid Mahamed Abdi's portfolio as **one responsive website with two coordinated themes**:
-- **Dark Mode:** Black + Orange — bold, powerful, cinematic.
-- **Light Mode:** Soft White + Electric Blue — clean, premium, futuristic.
+A professional, responsive portfolio for Mawliid Mahamed Abdi. The product is one Next.js application with a public website and a private owner-only CMS dashboard.
 
-## Files
-- `system-design.md` — product, visual, interaction, responsive and technical specification.
-- `design-tokens.json` — canonical machine-readable tokens for both themes.
-- `AI_AGENT_INSTRUCTIONS.md` — direct coding-agent rules.
-- `theme-specification.md` — theme behavior, palette, CSS variables and persistence.
-- `component-specification.md` — layout/component requirements.
-- `implementation-plan.md` — phased build plan.
-- `qa-checklist.md` — visual, responsive, accessibility and content QA.
-- `agent-start-prompt.md` — ready-to-use prompt for the coding agent.
-- `assets/` — image references, identity images and visual assets.
+## Approved technology stack
+- Next.js App Router + React
+- TypeScript (strict)
+- Tailwind CSS
+- Supabase: PostgreSQL, Auth, Storage and Row Level Security (RLS)
+- Vercel: Preview and Production hosting
+- GitHub: source control, pull requests and deployment integration
+
+## Product scope
+**Public:** Home, About, Skills, Projects, project details, Blog, blog details and Contact.
+
+**Admin:** secure login, dashboard overview, project CRUD, blog CRUD, draft/publish, media management and private contact inbox.
+
+Public pages render published content on the server for crawlability. Drafts and contact messages remain private. The initial admin model is one controlled owner account; no public signup.
+
+## Source documents
+- `technical-architecture.md` — system, routes, rendering, database, security, SEO and storage architecture.
+- `implementation-plan.md` — phased delivery plan and acceptance gates.
+- `system-design.md` — product and visual specification.
+- `design-tokens.json` — canonical design tokens.
+- `theme-specification.md` — theme behavior.
+- `component-specification.md` — UI and responsive requirements.
+- `AI_AGENT_INSTRUCTIONS.md` — rules for coding agents.
+- `agent-start-prompt.md` — implementation kickoff prompt.
+- `qa-checklist.md` — verification criteria.
+- `assets/` — existing visual references and identity assets.
+
+## Visual identity
+One component tree and shared layout with:
+- Dark: near-black surfaces and orange accents.
+- Light: soft-white surfaces and electric-blue accents.
+
+Theme switching must not alter content, layout geometry or responsive behavior. Use `design-tokens.json` as the visual source of truth.
 
 ## Asset inventory
-All image files are stored in the repository-root `assets/` directory:
 - `assets/Mawliid.png`
 - `assets/logo.jpg`
 - `assets/favicon.png`
@@ -26,21 +46,13 @@ All image files are stored in the repository-root `assets/` directory:
 - `assets/dark-mode-desktop-reference.png`
 - `assets/dark-mode-mobile-reference.png`
 - `assets/light-mode-desktop-reference.png`
-- `assets/desktop-reference.png` — duplicate of the dark desktop reference.
-- `assets/mobile-reference.png` — duplicate of the dark mobile reference.
+- `assets/desktop-reference.png` (duplicate dark desktop reference)
+- `assets/mobile-reference.png` (duplicate dark mobile reference)
 
-The repository currently does **not** contain `light-mode-mobile-reference.png` or `light-mode-reference-combined.png`. Do not reference those missing files or assume they exist.
+No dedicated light-mode mobile reference is currently listed. Do not reference missing assets.
 
-## How to use
-1. Read `AI_AGENT_INSTRUCTIONS.md` and `agent-start-prompt.md`.
-2. Inspect the repository, framework, package manager, scripts and current source files before editing.
-3. Study the available references in `assets/`.
-4. Confirm owner-approved content, photo, links, skills, project descriptions, CV and domain.
-5. Implement in phases and compare both themes at desktop and mobile widths.
-6. Run lint, type checks, tests and production build; report results accurately.
+## Repository status
+The repository is currently documentation/reference-first: no `package.json`, Next.js application entry point or Supabase migration scaffold was found during preflight. The implementation must start by scaffolding the app in `feature/app-foundation`, not by overwriting existing application code.
 
-## Important
-Reference images are visual mockups, not verified content sources. Sample statistics, technology icons, sample copy and mockup people are illustrative. Publish only owner-confirmed facts and use a real owner-approved photo.
-
-## Suggested stack
-Next.js App Router, React, TypeScript and Tailwind CSS are preferred only if the current repository has no suitable stack. Use CSS variables for theme switching. Supabase is optional and only needed for a genuine dynamic feature.
+## Content integrity
+Use only owner-confirmed biography, education, skills, project details, roles, dates, links and images. Never invent metrics, testimonials, credentials or employment claims. The approved professional title is **Full-Stack Software Engineer**.
