@@ -115,7 +115,7 @@ Use `assets/dark-mode-desktop-reference.png` and `assets/light-mode-desktop-refe
 
 ## 8. Mobile layout
 
-Use `assets/dark-mode-mobile-reference.png` and `assets/light-mode-mobile-reference.png`.
+Use `assets/dark-mode-mobile-reference.png` and the shared mobile layout and available light desktop reference (there is no dedicated light mobile reference in the repository).
 
 - Mobile-first; support 320px and above without horizontal overflow.
 - Compact header with brand/name, theme control and accessible menu button.
