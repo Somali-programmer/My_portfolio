@@ -5,7 +5,7 @@ You are implementing the personal portfolio of **Mawliid Mahamed Abdi**.
 ## Read before coding
 Read in order: `README.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md`, `qa-checklist.md` and `agent-start-prompt.md`.
 
-Study all references in `assets/`: dark desktop/mobile and light desktop/mobile, plus the combined light reference.
+All repository image assets are stored in `assets/`. Use the exact filenames listed in `README.md`; do not assume that a reference image exists unless it appears in the asset inventory.
 
 ## Non-negotiable product rule
 Build **one website with two coordinated themes**, not two separate designs:
@@ -20,6 +20,15 @@ The themes share content, component tree, page order, typography, layout geometr
 3. Report current stack and a short implementation plan.
 4. Identify missing owner-confirmed content: photo, exact skills, project links, contact details, CV, experience dates and domain.
 5. Never invent facts.
+
+## Asset path rules
+- Repository design/reference assets live in `assets/` at the repository root.
+- In Markdown documentation, reference them as `assets/<exact-filename>`.
+- If an asset is copied into a website's `public/` directory, use the corresponding public URL path (for example, `/images/<filename>`) only after confirming the copy exists.
+- Do not refer to non-existent files such as `light-mode-mobile-reference.png` or `light-mode-reference-combined.png`; they are not currently in the repository.
+- Available assets: `Mawliid.png`, `logo.jpg`, `favicon.png`, `original-picture.png`, `mawliid-hero-desktop.jpg`, `mawliid-hero-mobile.jpg`, `dark-mode-desktop-reference.png`, `dark-mode-mobile-reference.png`, `light-mode-desktop-reference.png`, `desktop-reference.png`, and `mobile-reference.png`.
+- `desktop-reference.png` duplicates the dark desktop reference; `mobile-reference.png` duplicates the dark mobile reference. Treat the specifically named dark-mode files as canonical.
+- Do not assume which personal photo is approved for the live hero. Ask the owner or use only a photo explicitly approved for that purpose.
 
 ## Design rules
 - `design-tokens.json` is the source of truth.
