@@ -1,77 +1,63 @@
 # AI Coding Agent Instructions — Mawliid Portfolio
 
-You are implementing the personal portfolio of **Mawliid Mahamed Abdi**.
+You are implementing the portfolio of **Mawliid Mahamed Abdi**, with the approved professional title **Full-Stack Software Engineer**.
 
-## Read before coding
-Read in order: `README.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md`, `qa-checklist.md` and `agent-start-prompt.md`.
+## Required source documents
+Read in order: `README.md`, `technical-architecture.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md`, `qa-checklist.md`, and `agent-start-prompt.md`.
 
-All repository image assets are stored in `assets/`. Use the exact filenames listed in `README.md`; do not assume that a reference image exists unless it appears in the asset inventory.
+## Approved stack
+- Next.js App Router
+- TypeScript (strict)
+- Tailwind CSS
+- Supabase PostgreSQL, Auth, Storage and RLS
+- Vercel deployment
+- shadcn/ui selectively; Lucide icons
 
-## Non-negotiable product rule
-Build **one website with two coordinated themes**, not two separate designs:
-- Dark: near-black + orange.
-- Light: soft white + electric blue.
+Do not switch frameworks or add a separate backend without explicit approval. Do not assume an app scaffold exists: inspect the repository first.
 
-The themes share content, component tree, page order, typography, layout geometry and responsive behavior. Only theme tokens and theme-sensitive visual effects change.
+## Product architecture
+One Next.js application contains:
+- Public portfolio: Home, About, Skills, Projects, project details, Blog, blog details and Contact.
+- Owner-only Admin Dashboard: login, overview, project CRUD, blog CRUD, media management and contact inbox.
+- Supabase stores editable projects, blog posts and contact messages.
+- Public pages query published content on the server. Drafts and private messages must never be public.
+- Use Server Components by default; Client Components only for interactive controls.
 
-## Before editing
-1. Inspect repository, framework, package manager, scripts, components and assets.
-2. Do not replace working configuration without a clear reason.
-3. Report current stack and a short implementation plan.
-4. Identify missing owner-confirmed content: photo, exact skills, project links, contact details, CV, experience dates and domain.
-5. Never invent facts.
+## Security requirements
+- Use `@supabase/ssr` and `@supabase/supabase-js`.
+- Verify authentication and owner authorization on the server for every admin page and mutation.
+- Enable and test RLS on every exposed table.
+- No public sign-up; one controlled owner account initially.
+- Never expose or commit the service-role key.
+- Validate all server inputs. Contact submissions need server-side validation and abuse/rate protection.
+- Storage uploads require owner authorization and MIME/size validation.
+- Robots.txt is not an access-control mechanism.
 
-## Asset path rules
-- Repository design/reference assets live in `assets/` at the repository root.
-- In Markdown documentation, reference them as `assets/<exact-filename>`.
-- If an asset is copied into a website's `public/` directory, use the corresponding public URL path (for example, `/images/<filename>`) only after confirming the copy exists.
-- Do not refer to non-existent files such as `light-mode-mobile-reference.png` or `light-mode-reference-combined.png`; they are not currently in the repository.
-- Available assets: `Mawliid.png`, `logo.jpg`, `favicon.png`, `original-picture.png`, `mawliid-hero-desktop.jpg`, `mawliid-hero-mobile.jpg`, `dark-mode-desktop-reference.png`, `dark-mode-mobile-reference.png`, `light-mode-desktop-reference.png`, `desktop-reference.png`, and `mobile-reference.png`.
-- `desktop-reference.png` duplicates the dark desktop reference; `mobile-reference.png` duplicates the dark mobile reference. Treat the specifically named dark-mode files as canonical.
-- Do not assume which personal photo is approved for the live hero. Ask the owner or use only a photo explicitly approved for that purpose.
+## SEO requirements
+Use unique metadata for every public route and published project/blog post; canonical URLs; Open Graph/social metadata; sitemap and robots; accurate JSON-LD only; semantic HTML; optimized images; crawlable server-rendered content. Include only published content in sitemap. Never invent professional claims, metrics, skills or project details.
 
-## Design rules
-- `design-tokens.json` is the source of truth.
-- Implement CSS custom properties using one root `data-theme` attribute.
-- Avoid hard-coded theme hex values in individual components.
-- Use the same component tree for both themes.
-- Theme switch must be smooth (~320ms) without layout shift.
-- Persist explicit user choice; use system preference on first visit if none is saved.
-- Prevent flash of the wrong theme on initial load.
-- Respect `prefers-reduced-motion`.
-- Light primary accent is `#0C24FB`; supporting pale-blue surfaces should keep the design comfortable.
-- Dark primary accent is `#FF7900`.
-- Do not mix orange as the Light Mode primary accent or electric blue as the Dark Mode primary accent.
+## Design requirements
+- One component tree with Dark (black/orange) and Light (white/electric-blue) themes.
+- `design-tokens.json` is the visual source of truth.
+- Use root `data-theme` and CSS custom properties.
+- Preserve the visual identity and reference assets in `assets/`.
+- Use owner-approved photos only.
+- Respect reduced motion, keyboard access, contrast and responsive widths.
 
-## Content integrity
-Do not invent biography, years of experience, project counts, technology proficiency, testimonials, awards, client claims, email addresses, URLs or credentials. Mockup text/numbers are illustrative. “3+ years” and “5+ projects” must not be published unless confirmed. Technology icons are examples only. Use an owner-approved real photo, never an AI-generated mockup person as the owner.
+## Asset paths
+- Design references remain in repository-root `assets/`.
+- Markdown references use `assets/<exact-filename>`.
+- Copy approved live-site images into `public/images/` only during implementation; then reference them using public URL paths.
+- Do not invent or reference missing assets.
 
-## Preferred technical baseline
-Use Next.js App Router, React, TypeScript and Tailwind CSS if no suitable stack already exists. Use CSS variables for themes. Supabase is optional and only for a real dynamic requirement. Preserve compatibility with the existing repository.
-
-## Implementation sequence
-1. Repository inspection and content audit.
-2. Theme tokens and no-flash theme initialization.
-3. Global typography, layout and responsive foundations.
-4. Shared header, navigation, buttons, cards and headings.
-5. Hero and highlights.
-6. About, education and skills.
-7. Projects and experience.
-8. Blog, contact and footer.
-9. SEO, metadata, sitemap, robots and verified structured data.
-10. Test both themes at required viewport widths; run lint, typecheck and production build.
-
-## Required tests
-- Theme toggle works with mouse, keyboard and touch.
-- Theme selection persists after refresh.
-- Initial theme does not flash incorrectly.
-- Both themes have sufficient contrast.
-- No horizontal overflow at 320, 360, 375, 390, 768, 1024 and 1440px.
-- Mobile navigation opens/closes, supports Escape and announces state.
-- All links lead to real destinations.
-- Reduced-motion preference is respected.
-- No fabricated content remains.
-- Lint/type checks/build pass, or report exactly what could not run.
+## Workflow
+1. Inspect tree, package manager, runtime and existing files.
+2. State the planned changes before modifying.
+3. Work in focused branches and small commits.
+4. Never have multiple agents edit the same files simultaneously.
+5. Run lint, typecheck, tests and production build; report actual results.
+6. Review Vercel Preview before production.
+7. Keep documentation synchronized with code and database migrations.
 
 ## Final report
-Provide implemented sections and theme behavior, changed files, local run commands, lint/type/test/build results, and unresolved owner questions.
+List changed files, implemented functionality, tests actually run and their outcomes, deployment status, security considerations and unresolved owner decisions.
