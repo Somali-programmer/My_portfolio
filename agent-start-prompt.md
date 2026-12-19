@@ -2,7 +2,7 @@
 
 You are implementing the personal portfolio website for Mawliid Mahamed Abdi.
 
-Before writing or changing code, read `AI_AGENT_INSTRUCTIONS.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md` and `qa-checklist.md`. Study all desktop and mobile references in `assets/`.
+Before writing or changing code, read `AI_AGENT_INSTRUCTIONS.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md` and `qa-checklist.md`. Study the available desktop and mobile references in `assets/`. Use the exact filenames listed in `README.md`; do not assume missing reference images exist.
 
 Build one responsive website with two coordinated visual themes:
 1. Dark Mode: near-black surfaces with orange accents.
