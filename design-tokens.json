@@ -1,0 +1,72 @@
+{
+  "brand": {
+    "name": "Mawliid Mahamed Abdi",
+    "role": "Full-Stack Developer",
+    "handle": "Somali-programmer",
+    "direction": "dual-theme-premium",
+    "themeModel": "one-layout-two-visual-identities"
+  },
+  "themes": {
+    "dark": {
+      "name": "Dark Premium",
+      "description": "Bold, powerful, cinematic technology aesthetic",
+      "color": {
+        "background": "#0B0D10",
+        "surface": "#15191F",
+        "surfaceElevated": "#1B2028",
+        "surfaceSoft": "#202630",
+        "primary": "#FF7900",
+        "primaryHover": "#E86F00",
+        "accent": "#FF9A32",
+        "accentSoft": "rgba(255, 121, 0, 0.12)",
+        "text": "#F5F5F5",
+        "textSecondary": "#B8C0CC",
+        "textMuted": "#8993A1",
+        "border": "#2A303A",
+        "borderStrong": "#414956",
+        "focusRing": "#FF9A32"
+      },
+      "shadow": {
+        "card": "0 12px 32px rgba(0, 0, 0, 0.28)",
+        "accentGlow": "0 0 22px rgba(255, 121, 0, 0.22)",
+        "button": "0 6px 18px rgba(255, 121, 0, 0.20)"
+      }
+    },
+    "light": {
+      "name": "Light Premium Electric Blue",
+      "description": "Clean, premium, bright and futuristic technology aesthetic",
+      "color": {
+        "background": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "surfaceElevated": "#FFFFFF",
+        "surfaceSoft": "#F1F4FF",
+        "primary": "#0C24FB",
+        "primaryHover": "#081CC7",
+        "accent": "#4260FF",
+        "accentSoft": "#EEF1FF",
+        "text": "#111827",
+        "textSecondary": "#475569",
+        "textMuted": "#64748B",
+        "border": "#DCE2F5",
+        "borderStrong": "#BFCBEE",
+        "focusRing": "#4260FF"
+      },
+      "shadow": {
+        "card": "0 12px 32px rgba(27, 48, 110, 0.08)",
+        "accentGlow": "0 0 24px rgba(12, 36, 251, 0.14)",
+        "button": "0 6px 18px rgba(12, 36, 251, 0.20)"
+      }
+    }
+  },
+  "font": {
+    "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+    "displayAccent": "Playfair Display, Georgia, serif",
+    "weights": {"regular": 400, "medium": 500, "semibold": 600, "bold": 700, "extrabold": 800}
+  },
+  "typeScale": {"xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.125rem", "xl": "1.25rem", "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem", "5xl": "3rem", "6xl": "3.75rem"},
+  "spacing": {"0": "0", "1": "0.25rem", "2": "0.5rem", "3": "0.75rem", "4": "1rem", "5": "1.25rem", "6": "1.5rem", "8": "2rem", "10": "2.5rem", "12": "3rem", "16": "4rem", "20": "5rem"},
+  "radius": {"sm": "0.5rem", "md": "0.875rem", "lg": "1.125rem", "xl": "1.5rem", "pill": "9999px"},
+  "motion": {"fast": "150ms", "normal": "220ms", "themeTransition": "320ms", "slow": "350ms", "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)", "reducedMotion": "disable-nonessential-motion"},
+  "layout": {"maxWidth": "1440px", "pageGutter": "clamp(1rem, 4vw, 3.5rem)", "headerHeightDesktop": "4.25rem", "headerHeightMobile": "4.5rem", "breakpoints": {"sm": "640px", "md": "768px", "lg": "1024px", "xl": "1280px", "2xl": "1536px"}, "minimumMobileWidth": "320px", "minimumTouchTarget": "44px"},
+  "themeRules": {"sharedLayout": true, "sharedContent": true, "sharedTypography": true, "themeChanges": ["colors", "surfaces", "borders", "shadows", "gradients", "theme-sensitive-glows"], "mustNotChange": ["page-order", "content", "component-dimensions", "responsive-breakpoints", "image-crop"]}
+}
