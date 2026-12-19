@@ -1,63 +1,51 @@
 # AI Coding Agent Instructions — Mawliid Portfolio
 
-You are implementing the portfolio of **Mawliid Mahamed Abdi**, with the approved professional title **Full-Stack Software Engineer**.
-
-## Required source documents
-Read in order: `README.md`, `technical-architecture.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `implementation-plan.md`, `qa-checklist.md`, and `agent-start-prompt.md`.
+## Read before coding
+Read `README.md`, `technical-architecture.md`, `implementation-plan.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `qa-checklist.md` and `agent-start-prompt.md`.
 
 ## Approved stack
-- Next.js App Router
-- TypeScript (strict)
-- Tailwind CSS
-- Supabase PostgreSQL, Auth, Storage and RLS
-- Vercel deployment
-- shadcn/ui selectively; Lucide icons
+Next.js App Router, TypeScript strict, Tailwind CSS, Supabase (PostgreSQL, Auth, Storage, RLS), Vercel. Use shadcn/ui selectively and Lucide icons. Do not change the stack or add a separate backend without owner approval.
 
-Do not switch frameworks or add a separate backend without explicit approval. Do not assume an app scaffold exists: inspect the repository first.
-
-## Product architecture
-One Next.js application contains:
-- Public portfolio: Home, About, Skills, Projects, project details, Blog, blog details and Contact.
-- Owner-only Admin Dashboard: login, overview, project CRUD, blog CRUD, media management and contact inbox.
+## Product
+One Next.js application:
+- Public: Home, About, Skills, Projects, project detail, Blog, blog detail, Contact.
+- Private owner dashboard: login, overview, project CRUD, blog CRUD, media and contact inbox.
 - Supabase stores editable projects, blog posts and contact messages.
-- Public pages query published content on the server. Drafts and private messages must never be public.
-- Use Server Components by default; Client Components only for interactive controls.
+- Public pages show published content only and render it server-side.
+- Server Components by default; Client Components only for genuine interactions.
 
-## Security requirements
+## Preflight and safe changes
+The repository has no detected package manifest or Next.js app scaffold. Inspect current tree and assets before changes. Work on `feature/app-foundation`; do not overwrite or delete existing reference assets/docs. State planned file changes before implementation.
+
+## Security
 - Use `@supabase/ssr` and `@supabase/supabase-js`.
-- Verify authentication and owner authorization on the server for every admin page and mutation.
+- Verify session and owner authorization on every admin page and mutation, server-side.
 - Enable and test RLS on every exposed table.
-- No public sign-up; one controlled owner account initially.
-- Never expose or commit the service-role key.
-- Validate all server inputs. Contact submissions need server-side validation and abuse/rate protection.
-- Storage uploads require owner authorization and MIME/size validation.
-- Robots.txt is not an access-control mechanism.
+- No public sign-up initially; provision one owner account through a controlled process.
+- Never expose or commit service-role credentials.
+- Validate server inputs; contact route requires abuse/rate protection.
+- Validate media MIME type, size and authorization.
+- Robots rules are not access control.
 
-## SEO requirements
-Use unique metadata for every public route and published project/blog post; canonical URLs; Open Graph/social metadata; sitemap and robots; accurate JSON-LD only; semantic HTML; optimized images; crawlable server-rendered content. Include only published content in sitemap. Never invent professional claims, metrics, skills or project details.
+## SEO
+Unique metadata for public routes and published content; canonical URLs; Open Graph/social metadata; sitemap and robots; accurate JSON-LD only; semantic HTML; optimized images; crawlable server-rendered content. Include only published content in sitemap. Never fabricate professional claims or structured-data properties.
 
-## Design requirements
-- One component tree with Dark (black/orange) and Light (white/electric-blue) themes.
-- `design-tokens.json` is the visual source of truth.
-- Use root `data-theme` and CSS custom properties.
-- Preserve the visual identity and reference assets in `assets/`.
+## Design
+- Single shared component tree with Dark (black/orange) and Light (white/electric-blue) themes.
+- `design-tokens.json` is canonical.
+- Use CSS custom properties and root `data-theme`.
+- Preserve existing visual identity and reference assets in `assets/`.
 - Use owner-approved photos only.
 - Respect reduced motion, keyboard access, contrast and responsive widths.
 
-## Asset paths
-- Design references remain in repository-root `assets/`.
-- Markdown references use `assets/<exact-filename>`.
-- Copy approved live-site images into `public/images/` only during implementation; then reference them using public URL paths.
-- Do not invent or reference missing assets.
-
 ## Workflow
-1. Inspect tree, package manager, runtime and existing files.
-2. State the planned changes before modifying.
-3. Work in focused branches and small commits.
-4. Never have multiple agents edit the same files simultaneously.
-5. Run lint, typecheck, tests and production build; report actual results.
+1. Inspect repository, runtime and available assets.
+2. Scaffold in small, reviewable phases on the feature branch.
+3. Do not let multiple AI agents edit the same files concurrently.
+4. Keep migrations in version control.
+5. Run lint, typecheck, tests and production build; report only actual results.
 6. Review Vercel Preview before production.
-7. Keep documentation synchronized with code and database migrations.
+7. Keep docs synchronized with code.
 
 ## Final report
-List changed files, implemented functionality, tests actually run and their outcomes, deployment status, security considerations and unresolved owner decisions.
+List changed files, delivered functionality, commands/tests actually run and outcomes, deployment state, security considerations and unresolved owner decisions.
