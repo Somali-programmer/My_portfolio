@@ -1,10 +1,10 @@
 # QA Checklist
 
 ## Visual references
-- [ ] Dark desktop compared with `dark-mode-desktop-reference.png`.
-- [ ] Dark mobile compared with `dark-mode-mobile-reference.png`.
-- [ ] Light desktop compared with `light-mode-desktop-reference.png`.
-- [ ] Light mobile compared with `light-mode-mobile-reference.png`.
+- [ ] Dark desktop compared with `assets/dark-mode-desktop-reference.png`.
+- [ ] Dark mobile compared with `assets/dark-mode-mobile-reference.png`.
+- [ ] Light desktop compared with `assets/light-mode-desktop-reference.png`.
+- [ ] Light mobile reviewed against the shared mobile layout and available light desktop reference; no dedicated light mobile reference currently exists.
 - [ ] Header, hero, highlights, About, Skills and Projects align consistently.
 - [ ] No excessive glow, gradients or decorative clutter.
 
@@ -21,6 +21,12 @@
 - [ ] 768px  [ ] 1024px  [ ] 1280px  [ ] 1440px
 - [ ] No horizontal overflow.
 - [ ] Mobile menu works; touch targets are at least 44×44px.
+
+## Asset paths
+- [ ] All repository documentation references use `assets/<exact-filename>`.
+- [ ] Referenced assets exist in the current `assets/` directory.
+- [ ] No references remain to missing `light-mode-mobile-reference.png` or `light-mode-reference-combined.png`.
+- [ ] Website code uses public URL paths only after assets are intentionally copied into the website's `public/` directory.
 
 ## Content integrity
 - [ ] Name and role approved.
