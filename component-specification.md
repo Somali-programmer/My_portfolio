@@ -13,7 +13,7 @@ Use semantic `header`, `nav`, `main`, `section` and `footer`. Center content in 
 
 **Mobile:** intentional vertical stack. Keep name and role prominent, photo visible but not overwhelming, and CTAs easy to reach. Buttons must be at least 44px high.
 
-Suggested hierarchy: welcome eyebrow; short greeting; Mawliid Mahamed Abdi; Full-Stack Developer; concise verified value statement; View Projects (primary); Download CV (secondary, only if a real CV exists).
+Suggested hierarchy: welcome eyebrow; short greeting; Mawliid Mahamed Abdi; Full-Stack Software Engineer; concise verified value statement; View Projects (primary); Download CV (secondary, only if a real CV exists).
 
 ## Highlights
 Desktop horizontal strip; mobile compact two-column grid. Only verified facts. If metrics are not confirmed, use verified education/specialty labels instead of counts.
