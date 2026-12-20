@@ -1,0 +1,262 @@
+import { useState, type FormEvent } from 'react';
+import { ArrowUpRight, CheckCircle2, Send } from 'lucide-react';
+import { PROFILE } from '../../data/portfolio';
+import type { ContactSubmission } from '../../types/portfolio';
+import { GitHubIcon } from '../icons/BrandIcons';
+
+const SUBMISSIONS_STORAGE_KEY = 'mawliid-contact-submissions';
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
+export function ContactSection() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const validate = (): FormErrors => {
+    const next: FormErrors = {};
+    if (!name.trim() || name.trim().length < 2) {
+      next.name = 'Please enter your name (at least 2 characters).';
+    }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim() || !emailPattern.test(email.trim())) {
+      next.email = 'Please enter a valid email address.';
+    }
+    if (!message.trim() || message.trim().length < 10) {
+      next.message = 'Please write a short message (at least 10 characters).';
+    }
+    return next;
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validation = validate();
+    setErrors(validation);
+    if (Object.keys(validation).length > 0) {
+      setSubmitted(false);
+      return;
+    }
+
+    const entry: ContactSubmission = {
+      id: `${Date.now()}`,
+      name: name.trim(),
+      email: email.trim(),
+      subject: subject.trim() || 'Portfolio Inquiry',
+      message: message.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const existingRaw = window.localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
+      const existing: ContactSubmission[] = existingRaw ? JSON.parse(existingRaw) : [];
+      window.localStorage.setItem(
+        SUBMISSIONS_STORAGE_KEY,
+        JSON.stringify([entry, ...existing].slice(0, 20)),
+      );
+    } catch {
+      // Proceed even if localStorage is unavailable
+    }
+
+    setName('');
+    setEmail('');
+    setSubject('');
+    setMessage('');
+    setSubmitted(true);
+  };
+
+  return (
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-20 py-12 lg:py-16"
+    >
+      <div className="portfolio-container">
+        <div
+          className="theme-transition grid gap-10 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10 lg:grid-cols-12 lg:gap-12"
+          style={{ boxShadow: 'var(--shadow-card)' }}
+        >
+          {/* Left Intro */}
+          <div className="flex flex-col justify-between lg:col-span-5">
+            <div>
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-0.5 w-8 rounded-full bg-[var(--color-primary)]"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="contact-heading"
+                  className="text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl"
+                >
+                  Let’s Connect
+                </h2>
+              </div>
+
+              <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-[15px]">
+                Interested in collaborating on a full-stack web application, discussing software architecture, or connecting about engineering opportunities? Send a message below.
+              </p>
+            </div>
+
+            <div className="mt-8 border-t border-[var(--color-border)] pt-6">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">
+                Verified profile
+              </p>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="theme-transition mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                github.com/{PROFILE.handle}
+                <ArrowUpRight className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* Right Form */}
+          <div className="lg:col-span-7">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {submitted && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-4 text-sm text-[var(--color-text)]"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Message validated and saved locally in this preview. Connect a backend route or email service before publishing live.
+                  </span>
+                </div>
+              )}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                    className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                  />
+                  {errors.name && (
+                    <p
+                      id="contact-name-error"
+                      className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                    >
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                    className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                  />
+                  {errors.email && (
+                    <p
+                      id="contact-email-error"
+                      className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                    >
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-subject"
+                  className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                >
+                  Subject <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
+                </label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Project collaboration, inquiry, or question"
+                  className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={4}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share a brief note about your project or question..."
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                  className="theme-transition w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                />
+                {errors.message && (
+                  <p
+                    id="contact-message-error"
+                    className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                  >
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="theme-transition inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                style={{ boxShadow: 'var(--shadow-button)' }}
+              >
+                Send Message
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

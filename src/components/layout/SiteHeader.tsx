@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react';
+import { ArrowRight, Menu, X } from 'lucide-react';
+import { PROFILE } from '../../data/portfolio';
+import { BrandLogoMark, GitHubIcon } from '../icons/BrandIcons';
+import { ThemeToggle } from '../theme/ThemeToggle';
+
+interface SiteHeaderProps {
+  activeSection: string;
+}
+
+export function SiteHeader({ activeSection }: SiteHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  const handleNavClick = () => {
+    setMenuOpen(false);
+  };
+
+  return (
+    <header
+      className="theme-transition sticky top-0 z-40 border-b border-[var(--color-border)] backdrop-blur-md"
+      style={{ backgroundColor: 'var(--header-bg)' }}
+    >
+      <div className="portfolio-container flex h-[4.5rem] items-center justify-between gap-4 lg:h-[4.25rem]">
+        {/* Brand */}
+        <a
+          href="#home"
+          className="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-offset-4"
+        >
+          <BrandLogoMark className="h-7 w-8 shrink-0 transition-transform duration-200 group-hover:scale-105" />
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-bold tracking-tight text-[var(--color-text)] sm:text-[15px]">
+              {PROFILE.fullName}
+            </span>
+            <span className="block truncate text-[11px] font-medium text-[var(--color-text-muted)]">
+              {PROFILE.role}
+            </span>
+          </div>
+        </a>
+
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
+          {PROFILE.navLinks.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={`theme-transition whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium ${
+                  isActive
+                    ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Actions */}
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+          <ThemeToggle />
+
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mawliid Mahamed Abdi on GitHub"
+            title="GitHub (@Somali-programmer)"
+            className="theme-transition hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:inline-flex"
+          >
+            <GitHubIcon className="h-4 w-4" />
+          </a>
+
+          <a
+            href="#contact"
+            className="theme-transition hidden whitespace-nowrap shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-transparent px-4 py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white xl:inline-flex"
+          >
+            Let’s Talk
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="theme-transition inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)] lg:hidden"
+          >
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile drawer */}
+      {menuOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="theme-transition border-t border-[var(--color-border)] bg-[var(--color-surface)] lg:hidden"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="portfolio-container flex flex-col gap-1 py-4"
+          >
+            {PROFILE.navLinks.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={handleNavClick}
+                  className={`theme-transition flex min-h-[44px] items-center rounded-lg px-4 text-sm font-medium ${
+                    isActive
+                      ? 'bg-[var(--color-primary)] text-white'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <div className="mt-3 flex items-center gap-3 border-t border-[var(--color-border)] pt-3">
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleNavClick}
+                className="theme-transition inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                GitHub
+              </a>
+              <a
+                href="#contact"
+                onClick={handleNavClick}
+                className="theme-transition inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+              >
+                Let’s Talk
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
