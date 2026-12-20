@@ -1,14 +1,19 @@
+'use client';
+
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ArrowUpRight, CheckCircle2, FolderGit2, X } from 'lucide-react';
-import { PROFILE, PROJECTS } from '../../data/portfolio';
-import type { ProjectItem } from '../../types/portfolio';
+import { PROFILE, PROJECTS } from '@/data/portfolio';
+import type { ProjectItem } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 
 function ProjectThumbnail({
   project,
-  className = 'h-48 w-full',
+  sizes,
+  className = 'h-full w-full',
 }: {
   project: ProjectItem;
+  sizes: string;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -25,11 +30,11 @@ function ProjectThumbnail({
   }
 
   return (
-    <img
+    <Image
       src={project.coverImage}
       alt={project.coverAlt}
-      loading="lazy"
-      referrerPolicy="no-referrer"
+      fill
+      sizes={sizes}
       onError={() => setFailed(true)}
       className={`object-cover transition-transform duration-300 group-hover:scale-[1.03] ${className}`}
     />
@@ -99,8 +104,11 @@ export function ProjectsSection() {
                 onClick={() => setSelectedProject(project)}
                 className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-offset-[-2px]"
               >
-                <div className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)]">
-                  <ProjectThumbnail project={project} className="aspect-[16/9] w-full" />
+                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)]">
+                  <ProjectThumbnail
+                    project={project}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  />
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
@@ -149,12 +157,15 @@ export function ProjectsSection() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)]">
-              <ProjectThumbnail project={selectedProject} className="h-full w-full" />
+              <ProjectThumbnail
+                project={selectedProject}
+                sizes="(max-width: 768px) 100vw, 672px"
+              />
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="theme-transition absolute top-4 right-4 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/65 text-white hover:bg-black/85"
+                className="theme-transition absolute top-4 right-4 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/65 text-white hover:bg-black/85"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

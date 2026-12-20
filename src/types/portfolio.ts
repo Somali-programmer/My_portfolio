@@ -1,3 +1,5 @@
+import type { StaticImageData } from 'next/image';
+
 export type ThemeMode = 'dark' | 'light';
 
 export type SkillCategory = 'all' | 'frontend' | 'backend' | 'database' | 'tools';
@@ -37,7 +39,7 @@ export interface ProjectItem {
   role: string;
   statusLabel: string;
   category: string;
-  coverImage: string;
+  coverImage: StaticImageData | string;
   coverAlt: string;
   technologies: string[];
   highlights: string[];

@@ -1,5 +1,5 @@
 import { ArrowUp } from 'lucide-react';
-import { PROFILE } from '../../data/portfolio';
+import { PROFILE } from '@/data/portfolio';
 import { BrandLogoMark, GitHubIcon } from '../icons/BrandIcons';
 
 export function SiteFooter() {

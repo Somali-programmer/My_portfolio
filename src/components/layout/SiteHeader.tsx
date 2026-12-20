@@ -1,6 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import { PROFILE } from '../../data/portfolio';
+import { PROFILE } from '@/data/portfolio';
 import { BrandLogoMark, GitHubIcon } from '../icons/BrandIcons';
 import { ThemeToggle } from '../theme/ThemeToggle';
 

@@ -1,7 +1,9 @@
+'use client';
+
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, CheckCircle2, Send } from 'lucide-react';
-import { PROFILE } from '../../data/portfolio';
-import type { ContactSubmission } from '../../types/portfolio';
+import { ArrowUpRight, Info, Save } from 'lucide-react';
+import { PROFILE } from '@/data/portfolio';
+import type { ContactSubmission } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 
 const SUBMISSIONS_STORAGE_KEY = 'mawliid-contact-submissions';
@@ -18,7 +20,7 @@ export function ContactSection() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [savedLocally, setSavedLocally] = useState(false);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -40,7 +42,7 @@ export function ContactSection() {
     const validation = validate();
     setErrors(validation);
     if (Object.keys(validation).length > 0) {
-      setSubmitted(false);
+      setSavedLocally(false);
       return;
     }
 
@@ -68,7 +70,7 @@ export function ContactSection() {
     setEmail('');
     setSubject('');
     setMessage('');
-    setSubmitted(true);
+    setSavedLocally(true);
   };
 
   return (
@@ -99,7 +101,7 @@ export function ContactSection() {
               </div>
 
               <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-[15px]">
-                Interested in collaborating on a full-stack web application, discussing software architecture, or connecting about engineering opportunities? Send a message below.
+                Interested in collaborating on a full-stack web application, discussing software architecture, or connecting about engineering opportunities? Reach out on GitHub or test the inquiry form below.
               </p>
             </div>
 
@@ -122,18 +124,32 @@ export function ContactSection() {
 
           {/* Right Form */}
           <div className="lg:col-span-7">
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+              <Info
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
+              <span>
+                <strong className="font-semibold text-[var(--color-text)]">Preview Mode:</strong>{' '}
+                This contact form validates your input and saves a local browser draft in{' '}
+                <code className="font-mono text-[11px]">localStorage</code> only. Messages are{' '}
+                <strong className="font-semibold text-[var(--color-text)]">not delivered</strong>{' '}
+                to Mawliid until a backend endpoint is configured.
+              </span>
+            </div>
+
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {submitted && (
+              {savedLocally && (
                 <div
                   role="status"
                   className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-4 text-sm text-[var(--color-text)]"
                 >
-                  <CheckCircle2
+                  <Info
                     className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
                     aria-hidden="true"
                   />
                   <span>
-                    Message validated and saved locally in this preview. Connect a backend route or email service before publishing live.
+                    Saved locally in preview mode only. This inquiry was <strong>not sent or delivered</strong> to the portfolio owner.
                   </span>
                 </div>
               )}
@@ -250,8 +266,8 @@ export function ContactSection() {
                 className="theme-transition inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
                 style={{ boxShadow: 'var(--shadow-button)' }}
               >
-                Send Message
-                <Send className="h-4 w-4" aria-hidden="true" />
+                Save Preview Draft
+                <Save className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
           </div>

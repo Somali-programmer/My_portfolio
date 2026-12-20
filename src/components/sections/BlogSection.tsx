@@ -1,7 +1,9 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, X } from 'lucide-react';
-import { BLOG_ARTICLES } from '../../data/portfolio';
-import type { BlogArticle } from '../../types/portfolio';
+import { BLOG_ARTICLES } from '@/data/portfolio';
+import type { BlogArticle } from '@/types/portfolio';
 
 export function BlogSection() {
   const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);

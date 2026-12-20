@@ -1,11 +1,9 @@
-import { useState } from 'react';
-import { ArrowRight, Mail, Server } from 'lucide-react';
-import { HERO_TECH_BADGES, PROFILE, SKILLS } from '../../data/portfolio';
+import { ArrowRight, Mail } from 'lucide-react';
+import { HERO_TECH_BADGES, PROFILE, SKILLS } from '@/data/portfolio';
 import { TechGlyph } from '../icons/BrandIcons';
+import { HeroPortrait } from './HeroPortrait';
 
 export function HeroSection() {
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-
   const badgeSkills = HERO_TECH_BADGES.map((id) =>
     SKILLS.find((skill) => skill.id === id),
   ).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -19,20 +17,14 @@ export function HeroSection() {
       <div className="portfolio-container relative grid min-h-[560px] items-stretch gap-8 py-8 lg:min-h-[540px] lg:grid-cols-12 lg:gap-0 lg:py-0">
         {/* Mobile Portrait (visible below lg) */}
         <div className="relative h-[300px] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-[360px] lg:hidden">
-          {!heroImgFailed ? (
-            <img
-              src={PROFILE.heroImage}
-              alt={PROFILE.heroImageAlt}
-              referrerPolicy="no-referrer"
-              onError={() => setHeroImgFailed(true)}
-              className="h-full w-full object-cover object-top"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--color-surface-soft)] text-[var(--color-text-muted)]">
-              <Server className="h-10 w-10 text-[var(--color-primary)]" aria-hidden="true" />
-              <span className="text-sm font-medium">{PROFILE.fullName}</span>
-            </div>
-          )}
+          <HeroPortrait
+            src={PROFILE.heroImage}
+            alt={PROFILE.heroImageAlt}
+            fallbackLabel={PROFILE.fullName}
+            sizes="100vw"
+            className="object-cover object-top"
+            iconClassName="h-10 w-10"
+          />
           <div className="hero-scrim-mobile pointer-events-none absolute inset-0" />
         </div>
 
@@ -101,20 +93,14 @@ export function HeroSection() {
         {/* Right Full-Height Portrait Column (lg+) */}
         <div className="relative hidden lg:col-span-5 lg:block">
           <div className="absolute inset-y-0 right-0 -mr-14 w-[calc(100%+7.5rem)] overflow-hidden">
-            {!heroImgFailed ? (
-              <img
-                src={PROFILE.heroImage}
-                alt={PROFILE.heroImageAlt}
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="h-full w-full object-cover object-[50%_18%]"
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--color-surface-soft)] text-[var(--color-text-muted)]">
-                <Server className="h-12 w-12 text-[var(--color-primary)]" aria-hidden="true" />
-                <span className="text-sm font-medium">{PROFILE.fullName}</span>
-              </div>
-            )}
+            <HeroPortrait
+              src={PROFILE.heroImage}
+              alt={PROFILE.heroImageAlt}
+              fallbackLabel={PROFILE.fullName}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-cover object-[50%_18%]"
+              iconClassName="h-12 w-12"
+            />
             <div className="hero-scrim-desktop pointer-events-none absolute inset-0" />
             <div className="hero-scrim-bottom pointer-events-none absolute inset-0" />
           </div>

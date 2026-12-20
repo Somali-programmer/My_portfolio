@@ -1,4 +1,4 @@
-import { EXPERIENCE } from '../../data/portfolio';
+import { EXPERIENCE } from '@/data/portfolio';
 
 export function ExperienceSection() {
   return (

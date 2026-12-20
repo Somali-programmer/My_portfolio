@@ -1,9 +1,11 @@
+'use client';
+
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 
 export function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const { theme, mounted, toggleTheme } = useTheme();
+  const isDark = mounted ? theme === 'dark' : true;
 
   return (
     <button

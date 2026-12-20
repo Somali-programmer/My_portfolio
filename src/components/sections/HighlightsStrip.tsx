@@ -1,5 +1,5 @@
 import { Code2, GraduationCap, HeartPulse, Layers } from 'lucide-react';
-import { HIGHLIGHTS } from '../../data/portfolio';
+import { HIGHLIGHTS } from '@/data/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 
 function HighlightIcon({ icon }: { icon: (typeof HIGHLIGHTS)[number]['icon'] }) {
