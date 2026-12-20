@@ -11,25 +11,25 @@
       "name": "Dark Premium",
       "description": "Bold, powerful, cinematic technology aesthetic",
       "color": {
-        "background": "#0B0D10",
-        "surface": "#15191F",
-        "surfaceElevated": "#1B2028",
-        "surfaceSoft": "#202630",
+        "background": "#000000",
+        "surface": "#0B0B0D",
+        "surfaceElevated": "#141417",
+        "surfaceSoft": "#1A1A1F",
         "primary": "#FF7900",
         "primaryHover": "#E86F00",
         "accent": "#FF9A32",
-        "accentSoft": "rgba(255, 121, 0, 0.12)",
-        "text": "#F5F5F5",
-        "textSecondary": "#B8C0CC",
-        "textMuted": "#8993A1",
-        "border": "#2A303A",
-        "borderStrong": "#414956",
+        "accentSoft": "rgba(255, 121, 0, 0.14)",
+        "text": "#F8FAFC",
+        "textSecondary": "#C9CDD4",
+        "textMuted": "#969CA6",
+        "border": "#26262B",
+        "borderStrong": "#3A3A42",
         "focusRing": "#FF9A32"
       },
       "shadow": {
-        "card": "0 12px 32px rgba(0, 0, 0, 0.28)",
+        "card": "0 12px 32px rgba(0, 0, 0, 0.60)",
         "accentGlow": "0 0 22px rgba(255, 121, 0, 0.22)",
-        "button": "0 6px 18px rgba(255, 121, 0, 0.20)"
+        "button": "0 6px 18px rgba(255, 121, 0, 0.22)"
       }
     },
     "light": {

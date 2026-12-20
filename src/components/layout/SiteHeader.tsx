@@ -37,19 +37,19 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
       className="theme-transition sticky top-0 z-40 border-b border-[var(--color-border)] backdrop-blur-md"
       style={{ backgroundColor: 'var(--header-bg)' }}
     >
-      <div className="portfolio-container flex h-[4.5rem] items-center justify-between gap-4 lg:h-[4.25rem]">
+      <div className="portfolio-container flex h-[3.75rem] items-center justify-between gap-3 sm:h-[4.25rem] sm:gap-4">
         {/* Brand */}
         <a
           href="#home"
           onClick={() => handleNavClick('home')}
-          className="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-offset-4"
+          className="group flex min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-offset-4 sm:shrink-0 sm:gap-2.5"
         >
-          <BrandLogoMark className="h-7 w-8 shrink-0 transition-transform duration-200 group-hover:scale-105" />
+          <BrandLogoMark className="h-6 w-7 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:h-7 sm:w-8" />
           <div className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-bold tracking-tight text-[var(--color-text)] sm:text-[15px]">
+            <span className="block truncate text-[13px] font-bold tracking-tight text-[var(--color-text)] sm:text-[15px]">
               {PROFILE.fullName}
             </span>
-            <span className="block truncate text-[11px] font-medium text-[var(--color-text-muted)]">
+            <span className="block truncate text-[10px] font-medium text-[var(--color-text-muted)] sm:text-[11px]">
               {PROFILE.role}
             </span>
           </div>

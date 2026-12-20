@@ -90,76 +90,76 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 py-12 lg:py-16"
+      className="scroll-mt-20 py-8 lg:py-16"
     >
       <div className="portfolio-container">
         <div
-          className="theme-transition grid gap-10 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10 lg:grid-cols-12 lg:gap-12"
+          className="theme-transition grid gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:gap-10 sm:rounded-3xl sm:p-10 lg:grid-cols-12 lg:gap-12"
           style={{ boxShadow: 'var(--shadow-card)' }}
         >
           {/* Left Intro */}
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <span
-                  className="h-0.5 w-8 rounded-full bg-[var(--color-primary)]"
+                  className="h-0.5 w-6 rounded-full bg-[var(--color-primary)] sm:w-8"
                   aria-hidden="true"
                 />
                 <h2
                   id="contact-heading"
-                  className="text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl"
+                  className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-2xl lg:text-3xl"
                 >
                   Let’s Connect
                 </h2>
               </div>
 
-              <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-[15px]">
+              <p className="mt-2.5 max-w-[46ch] text-xs leading-relaxed text-[var(--color-text-secondary)] sm:mt-4 sm:text-[15px]">
                 Interested in collaborating on a full-stack web application, discussing software architecture, or connecting about engineering opportunities? Reach out on GitHub or test the inquiry form below.
               </p>
             </div>
 
-            <div className="mt-8 border-t border-[var(--color-border)] pt-6">
-              <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            <div className="mt-5 border-t border-[var(--color-border)] pt-4 sm:mt-8 sm:pt-6">
+              <p className="text-[11px] font-medium text-[var(--color-text-muted)] sm:text-xs">
                 Verified profile
               </p>
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="theme-transition mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                className="theme-transition mt-2.5 inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:mt-3 sm:min-h-[44px] sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-sm"
               >
                 <GitHubIcon className="h-4 w-4" />
                 github.com/{PROFILE.handle}
-                <ArrowUpRight className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--color-text-muted)] sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
 
           {/* Right Form */}
           <div className="lg:col-span-7">
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+            <div className="mb-3.5 flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)] sm:mb-4 sm:gap-2.5 sm:p-3.5 sm:text-xs">
               <Info
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
                 aria-hidden="true"
               />
               <span>
                 <strong className="font-semibold text-[var(--color-text)]">Preview Mode:</strong>{' '}
                 This contact form validates your input and saves a local browser draft in{' '}
-                <code className="font-mono text-[11px]">localStorage</code> only. Messages are{' '}
+                <code className="font-mono text-[10px] sm:text-[11px]">localStorage</code> only. Messages are{' '}
                 <strong className="font-semibold text-[var(--color-text)]">not delivered</strong>{' '}
                 to Mawliid until a backend endpoint is configured.
               </span>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-4">
               {saveState === 'saved' && (
                 <div
                   role="status"
                   aria-live="polite"
-                  className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-4 text-sm text-[var(--color-text)]"
+                  className="flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-3 text-xs text-[var(--color-text)] sm:gap-2.5 sm:p-4 sm:text-sm"
                 >
                   <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
                   <span>
@@ -171,21 +171,21 @@ export function ContactSection() {
               {saveState === 'error' && storageError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface-soft)] p-4 text-sm text-[var(--color-text)]"
+                  className="flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface-soft)] p-3 text-xs text-[var(--color-text)] sm:gap-2.5 sm:p-4 sm:text-sm"
                 >
                   <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
                   <span>{storageError}</span>
                 </div>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                    className="mb-1 block text-[11px] font-semibold text-[var(--color-text)] sm:mb-1.5 sm:text-xs"
                   >
                     Name
                   </label>
@@ -199,12 +199,12 @@ export function ContactSection() {
                     placeholder="Your full name"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                    className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                    className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:px-3.5 sm:py-2.5 sm:text-sm"
                   />
                   {errors.name && (
                     <p
                       id="contact-name-error"
-                      className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                      className="mt-1 text-[11px] font-medium text-[var(--color-primary)] sm:text-xs"
                     >
                       {errors.name}
                     </p>
@@ -214,7 +214,7 @@ export function ContactSection() {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                    className="mb-1 block text-[11px] font-semibold text-[var(--color-text)] sm:mb-1.5 sm:text-xs"
                   >
                     Email
                   </label>
@@ -228,12 +228,12 @@ export function ContactSection() {
                     placeholder="you@example.com"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                    className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                    className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:px-3.5 sm:py-2.5 sm:text-sm"
                   />
                   {errors.email && (
                     <p
                       id="contact-email-error"
-                      className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                      className="mt-1 text-[11px] font-medium text-[var(--color-primary)] sm:text-xs"
                     >
                       {errors.email}
                     </p>
@@ -244,7 +244,7 @@ export function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                  className="mb-1 block text-[11px] font-semibold text-[var(--color-text)] sm:mb-1.5 sm:text-xs"
                 >
                   Subject <span className="font-normal text-[var(--color-text-muted)]">(optional)</span>
                 </label>
@@ -255,14 +255,14 @@ export function ContactSection() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Project collaboration, inquiry, or question"
-                  className="theme-transition min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                  className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:px-3.5 sm:py-2.5 sm:text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+                  className="mb-1 block text-[11px] font-semibold text-[var(--color-text)] sm:mb-1.5 sm:text-xs"
                 >
                   Message
                 </label>
@@ -276,12 +276,12 @@ export function ContactSection() {
                   placeholder="Share a brief note about your project or question..."
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                  className="theme-transition w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+                  className="theme-transition w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:px-3.5 sm:py-2.5 sm:text-sm"
                 />
                 {errors.message && (
                   <p
                     id="contact-message-error"
-                    className="mt-1 text-xs font-medium text-[var(--color-primary)]"
+                    className="mt-1 text-[11px] font-medium text-[var(--color-primary)] sm:text-xs"
                   >
                     {errors.message}
                   </p>
@@ -290,11 +290,11 @@ export function ContactSection() {
 
               <button
                 type="submit"
-                className="theme-transition inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                className="theme-transition inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[46px] sm:px-7 sm:py-2.5 sm:text-sm"
                 style={{ boxShadow: 'var(--shadow-button)' }}
               >
                 Save Preview Draft
-                <Save className="h-4 w-4" aria-hidden="true" />
+                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
               </button>
             </form>
           </div>

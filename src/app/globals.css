@@ -34,29 +34,29 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0B0D10;
-  --color-surface: #15191F;
-  --color-surface-elevated: #1B2028;
-  --color-surface-soft: #202630;
-  --color-accent-soft: rgba(255, 121, 0, 0.12);
+  --color-bg: #000000;
+  --color-surface: #0B0B0D;
+  --color-surface-elevated: #141417;
+  --color-surface-soft: #1A1A1F;
+  --color-accent-soft: rgba(255, 121, 0, 0.14);
   --color-primary: #FF7900;
   --color-primary-hover: #E86F00;
   --color-accent: #FF9A32;
-  --color-text: #F5F5F5;
-  --color-text-secondary: #B8C0CC;
-  --color-text-muted: #8993A1;
-  --color-border: #2A303A;
-  --color-border-strong: #414956;
+  --color-text: #F8FAFC;
+  --color-text-secondary: #C9CDD4;
+  --color-text-muted: #969CA6;
+  --color-border: #26262B;
+  --color-border-strong: #3A3A42;
   --color-focus: #FF9A32;
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.60);
   --shadow-accent-glow: 0 0 22px rgba(255, 121, 0, 0.22);
-  --shadow-button: 0 6px 18px rgba(255, 121, 0, 0.20);
-  --hero-fade-start: #0B0D10;
-  --hero-fade-mid: rgba(11, 13, 16, 0.86);
-  --hero-fade-transparent: rgba(11, 13, 16, 0);
-  --hero-glow: radial-gradient(circle at 6% 18%, rgba(255, 121, 0, 0.15), transparent 44%),
+  --shadow-button: 0 6px 18px rgba(255, 121, 0, 0.22);
+  --hero-fade-start: #000000;
+  --hero-fade-mid: rgba(0, 0, 0, 0.88);
+  --hero-fade-transparent: rgba(0, 0, 0, 0);
+  --hero-glow: radial-gradient(circle at 6% 18%, rgba(255, 121, 0, 0.16), transparent 44%),
                radial-gradient(circle at 96% 88%, rgba(255, 121, 0, 0.18), transparent 42%);
-  --header-bg: rgba(11, 13, 16, 0.86);
+  --header-bg: rgba(0, 0, 0, 0.88);
 }
 
 @layer base {
