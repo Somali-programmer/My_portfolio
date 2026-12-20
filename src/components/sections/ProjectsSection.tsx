@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight, CheckCircle2, FolderGit2, X } from 'lucide-react';
 import { PROFILE, PROJECTS } from '@/data/portfolio';
 import type { ProjectItem } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
+import { AccessibleDialog } from '../ui/AccessibleDialog';
 
 function ProjectThumbnail({
   project,
@@ -43,17 +44,16 @@ function ProjectThumbnail({
 
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!selectedProject) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedProject(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
+  const handleOpen = (project: ProjectItem, trigger: HTMLButtonElement) => {
+    triggerRef.current = trigger;
+    setSelectedProject(project);
+  };
+
+  const handleClose = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
 
   return (
     <section
@@ -101,7 +101,8 @@ export function ProjectsSection() {
             >
               <button
                 type="button"
-                onClick={() => setSelectedProject(project)}
+                onClick={(event) => handleOpen(project, event.currentTarget)}
+                aria-haspopup="dialog"
                 className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-offset-[-2px]"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)]">
@@ -144,18 +145,16 @@ export function ProjectsSection() {
       </div>
 
       {/* Project Case Study Modal */}
-      {selectedProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="theme-transition relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AccessibleDialog
+        open={Boolean(selectedProject)}
+        onClose={handleClose}
+        labelledBy="project-modal-title"
+        describedBy="project-modal-description"
+        triggerRef={triggerRef}
+        panelClassName="theme-transition relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-2xl focus:outline-none"
+      >
+        {selectedProject && (
+          <>
             <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)]">
               <ProjectThumbnail
                 project={selectedProject}
@@ -163,7 +162,7 @@ export function ProjectsSection() {
               />
               <button
                 type="button"
-                onClick={() => setSelectedProject(null)}
+                onClick={handleClose}
                 aria-label="Close project details"
                 className="theme-transition absolute top-4 right-4 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/65 text-white hover:bg-black/85"
               >
@@ -185,7 +184,10 @@ export function ProjectsSection() {
                 {selectedProject.subtitle}
               </p>
 
-              <p className="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              <p
+                id="project-modal-description"
+                className="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]"
+              >
                 {selectedProject.description}
               </p>
 
@@ -227,16 +229,16 @@ export function ProjectsSection() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setSelectedProject(null)}
+                  onClick={handleClose}
                   className="theme-transition inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[var(--color-border-strong)] px-5 py-2 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
                 >
                   Close
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
     </section>
   );
 }

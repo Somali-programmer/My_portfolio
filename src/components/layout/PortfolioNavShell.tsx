@@ -33,5 +33,10 @@ export function PortfolioNavShell() {
     return () => observer.disconnect();
   }, []);
 
-  return <SiteHeader activeSection={activeSection} />;
+  return (
+    <SiteHeader
+      activeSection={activeSection}
+      onSelectSection={setActiveSection}
+    />
+  );
 }

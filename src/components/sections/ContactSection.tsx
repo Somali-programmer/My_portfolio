@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Info, Save } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Info, Save } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
 import type { ContactSubmission } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
@@ -14,13 +14,16 @@ interface FormErrors {
   message?: string;
 }
 
+type SaveState = 'idle' | 'saved' | 'error';
+
 export function ContactSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
-  const [savedLocally, setSavedLocally] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -42,7 +45,8 @@ export function ContactSection() {
     const validation = validate();
     setErrors(validation);
     if (Object.keys(validation).length > 0) {
-      setSavedLocally(false);
+      setSaveState('idle');
+      setStorageError(null);
       return;
     }
 
@@ -57,20 +61,29 @@ export function ContactSection() {
 
     try {
       const existingRaw = window.localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
-      const existing: ContactSubmission[] = existingRaw ? JSON.parse(existingRaw) : [];
+      let existing: ContactSubmission[] = [];
+      if (existingRaw) {
+        const parsed: unknown = JSON.parse(existingRaw);
+        if (Array.isArray(parsed)) {
+          existing = parsed as ContactSubmission[];
+        }
+      }
       window.localStorage.setItem(
         SUBMISSIONS_STORAGE_KEY,
         JSON.stringify([entry, ...existing].slice(0, 20)),
       );
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+      setStorageError(null);
+      setSaveState('saved');
     } catch {
-      // Proceed even if localStorage is unavailable
+      setSaveState('error');
+      setStorageError(
+        'Unable to save your preview draft because browser storage is unavailable or full. Your text has been kept in the form. Please note this form is in preview mode and does not deliver messages to the owner.',
+      );
     }
-
-    setName('');
-    setEmail('');
-    setSubject('');
-    setMessage('');
-    setSavedLocally(true);
   };
 
   return (
@@ -139,9 +152,10 @@ export function ContactSection() {
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {savedLocally && (
+              {saveState === 'saved' && (
                 <div
                   role="status"
+                  aria-live="polite"
                   className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-4 text-sm text-[var(--color-text)]"
                 >
                   <Info
@@ -151,6 +165,19 @@ export function ContactSection() {
                   <span>
                     Saved locally in preview mode only. This inquiry was <strong>not sent or delivered</strong> to the portfolio owner.
                   </span>
+                </div>
+              )}
+
+              {saveState === 'error' && storageError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface-soft)] p-4 text-sm text-[var(--color-text)]"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
+                  <span>{storageError}</span>
                 </div>
               )}
 

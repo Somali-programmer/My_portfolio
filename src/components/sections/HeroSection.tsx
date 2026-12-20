@@ -14,47 +14,60 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="theme-transition hero-backdrop-glow relative overflow-hidden"
     >
-      <div className="portfolio-container relative grid min-h-[560px] items-stretch gap-8 py-8 lg:min-h-[540px] lg:grid-cols-12 lg:gap-0 lg:py-0">
-        {/* Mobile Portrait (visible below lg) */}
-        <div className="relative h-[300px] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-[360px] lg:hidden">
-          <HeroPortrait
-            src={PROFILE.heroImage}
-            alt={PROFILE.heroImageAlt}
-            fallbackLabel={PROFILE.fullName}
-            sizes="100vw"
-            className="object-cover object-top"
-            iconClassName="h-10 w-10"
-          />
-          <div className="hero-scrim-mobile pointer-events-none absolute inset-0" />
-        </div>
+      {/* Mobile / Tablet full-bleed background portrait matching dark-mode-mobile-reference.png */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 left-[12%] overflow-hidden sm:left-[26%] lg:hidden"
+      >
+        <HeroPortrait
+          src={PROFILE.heroImage}
+          alt={PROFILE.heroImageAlt}
+          fallbackLabel={PROFILE.fullName}
+          sizes="(max-width: 1023px) 100vw, 45vw"
+          className="object-cover object-[66%_16%]"
+          iconClassName="h-10 w-10"
+        />
+        <div className="hero-scrim-mobile absolute inset-0" />
+      </div>
 
+      {/* Subtle left-edge seamless backdrop fade on mobile */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[26%] lg:hidden"
+        style={{
+          background:
+            'linear-gradient(90deg, var(--hero-fade-start) 52%, var(--hero-fade-transparent) 100%)',
+        }}
+      />
+
+      <div className="portfolio-container relative grid min-h-[430px] items-stretch py-10 sm:min-h-[490px] sm:py-12 lg:min-h-[540px] lg:grid-cols-12 lg:gap-0 lg:py-0">
         {/* Left Content Column */}
         <div className="relative z-10 flex flex-col justify-center lg:col-span-7 lg:py-16 lg:pr-10">
-          <p className="mb-3 inline-flex w-fit items-center gap-2 text-xs font-semibold tracking-wide text-[var(--color-primary)] sm:text-sm">
+          <p className="mb-2.5 inline-flex w-fit items-center gap-2 text-xs font-semibold tracking-wide text-[var(--color-primary)] sm:mb-3 sm:text-sm">
             {PROFILE.greeting}
           </p>
 
           <h1
             id="hero-heading"
-            className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[var(--color-text)] sm:text-5xl xl:text-[3.75rem]"
+            className="max-w-[12ch] text-[2.35rem] font-extrabold leading-[1.06] tracking-tight text-[var(--color-text)] sm:max-w-none sm:text-5xl xl:text-[3.75rem]"
           >
             {PROFILE.firstName}{' '}
             <span className="text-[var(--color-primary)]">{PROFILE.lastName}</span>
           </h1>
 
-          <p className="mt-3 text-xl font-bold tracking-tight text-[var(--color-text)] sm:text-2xl xl:text-[1.75rem]">
+          <p className="mt-2.5 text-lg font-bold tracking-tight text-[var(--color-text)] sm:mt-3 sm:text-2xl xl:text-[1.75rem]">
             {PROFILE.role}
           </p>
 
-          <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-[var(--color-text-secondary)] sm:mt-4 sm:max-w-[42ch] sm:text-base lg:max-w-[54ch]">
             {PROFILE.tagline}
           </p>
 
           {/* CTAs */}
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-3.5">
             <a
               href="#projects"
-              className="theme-transition inline-flex min-h-[46px] whitespace-nowrap shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+              className="theme-transition inline-flex min-h-[44px] whitespace-nowrap shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[46px] sm:px-6"
               style={{ boxShadow: 'var(--shadow-button)' }}
             >
               View My Projects
@@ -63,7 +76,7 @@ export function HeroSection() {
 
             <a
               href="#contact"
-              className="theme-transition inline-flex min-h-[46px] whitespace-nowrap shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              className="theme-transition inline-flex min-h-[44px] whitespace-nowrap shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/90 px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] backdrop-blur-sm hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:min-h-[46px] sm:px-6"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               Get in Touch
@@ -73,7 +86,7 @@ export function HeroSection() {
           {/* Technology badge strip */}
           <ul
             aria-label="Core technologies"
-            className="mt-8 flex flex-wrap items-center gap-2.5"
+            className="mt-6 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-2.5"
           >
             {badgeSkills.map((skill) => (
               <li key={skill.id}>
@@ -81,9 +94,9 @@ export function HeroSection() {
                   href="#skills"
                   title={`${skill.name} — ${skill.role}`}
                   aria-label={`${skill.name}: ${skill.role}`}
-                  className="theme-transition flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)]"
+                  className="theme-transition flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-sm hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:h-11 sm:w-11"
                 >
-                  <TechGlyph glyph={skill.glyph} className="h-6 w-6" />
+                  <TechGlyph glyph={skill.glyph} className="h-5 w-5 sm:h-6 sm:w-6" />
                 </a>
               </li>
             ))}

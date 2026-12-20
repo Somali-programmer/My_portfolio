@@ -1,23 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, X } from 'lucide-react';
 import { BLOG_ARTICLES } from '@/data/portfolio';
 import type { BlogArticle } from '@/types/portfolio';
+import { AccessibleDialog } from '../ui/AccessibleDialog';
 
 export function BlogSection() {
   const [selectedArticle, setSelectedArticle] = useState<BlogArticle | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!selectedArticle) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedArticle(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedArticle]);
+  const handleOpen = (article: BlogArticle, trigger: HTMLButtonElement) => {
+    triggerRef.current = trigger;
+    setSelectedArticle(article);
+  };
+
+  const handleClose = useCallback(() => {
+    setSelectedArticle(null);
+  }, []);
 
   return (
     <section
@@ -54,7 +54,8 @@ export function BlogSection() {
             >
               <button
                 type="button"
-                onClick={() => setSelectedArticle(article)}
+                onClick={(event) => handleOpen(article, event.currentTarget)}
+                aria-haspopup="dialog"
                 className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-offset-[-2px]"
               >
                 <p className="text-xs font-medium text-[var(--color-text-muted)]">
@@ -81,21 +82,19 @@ export function BlogSection() {
         </div>
       </div>
 
-      {selectedArticle && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="blog-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedArticle(null)}
-        >
-          <div
-            className="theme-transition relative w-full max-w-xl rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-6 shadow-2xl sm:p-7"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AccessibleDialog
+        open={Boolean(selectedArticle)}
+        onClose={handleClose}
+        labelledBy="blog-modal-title"
+        describedBy="blog-modal-description"
+        triggerRef={triggerRef}
+        panelClassName="theme-transition relative w-full max-w-xl rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-6 shadow-2xl focus:outline-none sm:p-7"
+      >
+        {selectedArticle && (
+          <>
             <button
               type="button"
-              onClick={() => setSelectedArticle(null)}
+              onClick={handleClose}
               aria-label="Close article outline"
               className="theme-transition absolute top-5 right-5 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text)]"
             >
@@ -114,7 +113,10 @@ export function BlogSection() {
               {selectedArticle.title}
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            <p
+              id="blog-modal-description"
+              className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]"
+            >
               {selectedArticle.excerpt}
             </p>
 
@@ -141,15 +143,15 @@ export function BlogSection() {
             <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                onClick={() => setSelectedArticle(null)}
+                onClick={handleClose}
                 className="theme-transition inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[var(--color-border-strong)] px-5 py-2 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
               >
                 Close
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
     </section>
   );
 }

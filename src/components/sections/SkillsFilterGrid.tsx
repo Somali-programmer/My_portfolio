@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { SkillCategory, SkillItem } from '@/types/portfolio';
 import { TechGlyph } from '../icons/BrandIcons';
 
-const FILTER_TABS: { id: SkillCategory; label: string }[] = [
+const FILTER_BUTTONS: { id: SkillCategory; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'frontend', label: 'Frontend' },
   { id: 'backend', label: 'Backend' },
@@ -34,26 +34,25 @@ export function SkillsFilterGrid({ skills }: { skills: SkillItem[] }) {
         </div>
 
         <div
-          role="tablist"
+          role="group"
           aria-label="Filter skills by category"
           className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1"
         >
-          {FILTER_TABS.map((tab) => {
-            const isActive = activeCategory === tab.id;
+          {FILTER_BUTTONS.map((button) => {
+            const isActive = activeCategory === button.id;
             return (
               <button
-                key={tab.id}
+                key={button.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(tab.id)}
+                aria-pressed={isActive}
+                onClick={() => setActiveCategory(button.id)}
                 className={`theme-transition whitespace-nowrap shrink-0 cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${
                   isActive
                     ? 'bg-[var(--color-primary)] text-white'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
                 }`}
               >
-                {tab.label}
+                {button.label}
               </button>
             );
           })}

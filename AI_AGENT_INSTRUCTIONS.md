@@ -1,51 +1,53 @@
 # AI Coding Agent Instructions — Mawliid Portfolio
 
 ## Read before coding
-Read `README.md`, `technical-architecture.md`, `implementation-plan.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `qa-checklist.md` and `agent-start-prompt.md`.
+Read `README.md`, `technical-architecture.md`, `implementation-plan.md`, `system-design.md`, `design-tokens.json`, `theme-specification.md`, `component-specification.md`, `qa-checklist.md`, `google-ai-studio-handoff.md`, and `GOOGLE_AI_STUDIO_START_PROMPT.md`.
 
 ## Approved stack
-Next.js App Router, TypeScript strict, Tailwind CSS, Supabase (PostgreSQL, Auth, Storage, RLS), Vercel. Use shadcn/ui selectively and Lucide icons. Do not change the stack or add a separate backend without owner approval.
+- **Next.js App Router** (currently `next` 16.x + React 19)
+- **TypeScript** with strict mode
+- **Tailwind CSS v4** via `@tailwindcss/postcss`
+- **ESLint** (`eslint-config-next`) and **npm** (`package-lock.json`)
+- **Planned backend/hosting:** Supabase (PostgreSQL, Auth, Storage, RLS) and Vercel
 
-## Product
-One Next.js application:
-- Public: Home, About, Skills, Projects, project detail, Blog, blog detail, Contact.
-- Private owner dashboard: login, overview, project CRUD, blog CRUD, media and contact inbox.
-- Supabase stores editable projects, blog posts and contact messages.
-- Public pages show published content only and render it server-side.
-- Server Components by default; Client Components only for genuine interactions.
+Do not reintroduce Vite or switch frameworks without explicit owner approval.
 
-## Preflight and safe changes
-The repository has no detected package manifest or Next.js app scaffold. Inspect current tree and assets before changes. Work on `feature/app-foundation`; do not overwrite or delete existing reference assets/docs. State planned file changes before implementation.
+## Current product state
+The repository now contains a working **Next.js App Router** single-page public portfolio (no Supabase, Admin Dashboard, or live Blog backend yet):
+- **Implemented:** Dual-theme shell (`data-theme` + `.dark`), Header with scroll-spy & accessible mobile drawer, Split Hero (`next/image`), Verified Highlights Strip, About & Education + Quote, filterable Skills (`aria-pressed` buttons), Featured Projects with focus-trapped modal (`AccessibleDialog`), Experience & Foundation, Technical Writing outline modal, Preview-Mode Contact Form (`localStorage` draft only), Footer, Metadata API SEO, and verified `Person` JSON-LD.
+- **Deferred:** Supabase schema/migrations/RLS, Auth, Storage, Owner Admin Dashboard, Project/Blog CMS CRUD, live Blog & project detail routes, server-side `/api/contact` route, `sitemap.ts`, `robots.ts`, and production deployment.
 
-## Security
+## Working branch & safe changes
+- Owner-approved active branch: **`main`**.
+- Do not force-push, reset, or rewrite Git history.
+- Do not overwrite or delete original reference documents or assets under root `assets/`.
+- Keep Server Components as the default; use `'use client'` only for genuine browser interactions.
+- Never claim a message was delivered when the contact form is in preview mode (`localStorage`).
+
+## Security (for future backend phases)
 - Use `@supabase/ssr` and `@supabase/supabase-js`.
-- Verify session and owner authorization on every admin page and mutation, server-side.
+- Verify session and owner authorization server-side on every admin page and mutation.
 - Enable and test RLS on every exposed table.
-- No public sign-up initially; provision one owner account through a controlled process.
+- No public sign-up initially; provision one controlled owner account.
 - Never expose or commit service-role credentials.
 - Validate server inputs; contact route requires abuse/rate protection.
-- Validate media MIME type, size and authorization.
-- Robots rules are not access control.
+- Validate media MIME type, size, and authorization.
+- `robots.txt` is not an access-control mechanism.
 
-## SEO
-Unique metadata for public routes and published content; canonical URLs; Open Graph/social metadata; sitemap and robots; accurate JSON-LD only; semantic HTML; optimized images; crawlable server-rendered content. Include only published content in sitemap. Never fabricate professional claims or structured-data properties.
+## SEO & content integrity
+Use unique metadata, canonical URLs once `NEXT_PUBLIC_SITE_URL` is confirmed, Open Graph/social metadata, sitemap/robots (in the SEO phase), and accurate JSON-LD only. Never invent or silently alter education credentials, project roles, technologies, live URLs, metrics, or achievements — flag unverified items for owner confirmation.
 
 ## Design
-- Single shared component tree with Dark (black/orange) and Light (white/electric-blue) themes.
+- Single shared component tree with Dark (`#0B0D10` / `#FF7900`) and Light (`#F8FAFC` / `#0C24FB`) themes.
 - `design-tokens.json` is canonical.
-- Use CSS custom properties and root `data-theme`.
-- Preserve existing visual identity and reference assets in `assets/`.
-- Use owner-approved photos only.
-- Respect reduced motion, keyboard access, contrast and responsive widths.
+- Use CSS custom properties, root `data-theme`, and `@custom-variant dark (&:where(.dark, .dark *));`.
+- Preserve reduced motion, keyboard focus management (including modal focus traps and restore), contrast, and responsive widths.
 
-## Workflow
-1. Inspect repository, runtime and available assets.
-2. Scaffold in small, reviewable phases on the feature branch.
-3. Do not let multiple AI agents edit the same files concurrently.
-4. Keep migrations in version control.
-5. Run lint, typecheck, tests and production build; report only actual results.
-6. Review Vercel Preview before production.
-7. Keep docs synchronized with code.
+## Validation workflow
+Run and report actual results only:
+1. `npm run lint`
+2. `npm run typecheck`
+3. `npm run build` (use `NODE_ENV=production` if shell forces `NODE_ENV=development`)
 
 ## Final report
-List changed files, delivered functionality, commands/tests actually run and outcomes, deployment state, security considerations and unresolved owner decisions.
+List changed files, bugs fixed, accessibility improvements, documentation synchronized, actual validation outputs, and remaining owner decisions.

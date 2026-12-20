@@ -8,9 +8,10 @@ import { ThemeToggle } from '../theme/ThemeToggle';
 
 interface SiteHeaderProps {
   activeSection: string;
+  onSelectSection?: (id: string) => void;
 }
 
-export function SiteHeader({ activeSection }: SiteHeaderProps) {
+export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -24,7 +25,10 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  const handleNavClick = () => {
+  const handleNavClick = (sectionId?: string) => {
+    if (sectionId && onSelectSection) {
+      onSelectSection(sectionId);
+    }
     setMenuOpen(false);
   };
 
@@ -37,6 +41,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
         {/* Brand */}
         <a
           href="#home"
+          onClick={() => handleNavClick('home')}
           className="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-offset-4"
         >
           <BrandLogoMark className="h-7 w-8 shrink-0 transition-transform duration-200 group-hover:scale-105" />
@@ -61,6 +66,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
               <a
                 key={item.id}
                 href={item.href}
+                onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`theme-transition whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium ${
                   isActive
@@ -91,6 +97,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
 
           <a
             href="#contact"
+            onClick={() => handleNavClick('contact')}
             className="theme-transition hidden whitespace-nowrap shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-transparent px-4 py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white xl:inline-flex"
           >
             Let’s Talk
@@ -130,7 +137,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
                 <a
                   key={item.id}
                   href={item.href}
-                  onClick={handleNavClick}
+                  onClick={() => handleNavClick(item.id)}
                   className={`theme-transition flex min-h-[44px] items-center rounded-lg px-4 text-sm font-medium ${
                     isActive
                       ? 'bg-[var(--color-primary)] text-white'
@@ -146,7 +153,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={handleNavClick}
+                onClick={() => handleNavClick()}
                 className="theme-transition inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
               >
                 <GitHubIcon className="h-4 w-4" />
@@ -154,7 +161,7 @@ export function SiteHeader({ activeSection }: SiteHeaderProps) {
               </a>
               <a
                 href="#contact"
-                onClick={handleNavClick}
+                onClick={() => handleNavClick('contact')}
                 className="theme-transition inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 Let’s Talk
