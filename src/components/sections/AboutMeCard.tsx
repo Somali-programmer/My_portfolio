@@ -286,10 +286,10 @@ export function AboutMeCard({ aboutParagraph, education }: AboutMeCardProps) {
       {/* Right-side graduation cap & books illustration, slightly elevated */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute right-0.5 transition-opacity duration-300 sm:right-2 ${
+        className={`pointer-events-none absolute right-0 transition-opacity duration-300 sm:right-1 ${
           expanded
-            ? 'top-3 h-24 w-28 opacity-15 sm:h-28 sm:w-32'
-            : 'bottom-6 h-[126px] w-[142px] opacity-95 sm:bottom-8 sm:h-[152px] sm:w-[172px] lg:bottom-7 lg:h-[124px] lg:w-[138px]'
+            ? 'top-2 h-28 w-32 opacity-15 sm:h-32 sm:w-36'
+            : 'bottom-4 h-[152px] w-[172px] opacity-95 sm:bottom-6 sm:h-[180px] sm:w-[204px] lg:bottom-5 lg:h-[150px] lg:w-[168px]'
         }`}
       >
         <GraduationBooksArtwork />
