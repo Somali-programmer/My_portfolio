@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import { ArrowUp } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
-import { BrandLogoMark, GitHubIcon } from '../icons/BrandIcons';
+import { GitHubIcon } from '../icons/BrandIcons';
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -10,7 +11,13 @@ export function SiteFooter() {
       <footer className="theme-transition border-t border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="portfolio-container flex flex-col gap-5 py-6 sm:py-8 md:flex-row md:items-center md:justify-between md:gap-6">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <BrandLogoMark className="h-6 w-7 shrink-0" />
+            <Image
+              src="/images/logo.jpg"
+              alt={`${PROFILE.fullName} logo`}
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-[var(--color-primary)]/40"
+            />
             <div className="leading-snug">
               <p className="text-xs font-bold text-[var(--color-text)] sm:text-sm">
                 {PROFILE.fullName}

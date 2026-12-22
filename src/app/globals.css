@@ -120,48 +120,27 @@
   background: linear-gradient(
     90deg,
     var(--hero-fade-start) 0%,
-    var(--hero-fade-mid) 30%,
-    var(--hero-fade-transparent) 72%
-  );
-}
-
-.hero-scrim-bottom {
-  background: linear-gradient(
-    0deg,
-    var(--hero-fade-start) 0%,
-    var(--hero-fade-transparent) 32%
+    var(--hero-fade-mid) 24%,
+    var(--hero-fade-transparent) 52%
   );
 }
 
 .hero-scrim-mobile {
-  background:
-    linear-gradient(
-      90deg,
-      var(--hero-fade-start) 0%,
-      var(--hero-fade-mid) 36%,
-      rgba(0, 0, 0, 0) 78%
-    ),
-    linear-gradient(
-      0deg,
-      var(--hero-fade-start) 0%,
-      var(--hero-fade-transparent) 26%
-    );
+  background: linear-gradient(
+    90deg,
+    var(--hero-fade-start) 0%,
+    var(--hero-fade-mid) 36%,
+    var(--hero-fade-transparent) 62%
+  );
 }
 
 [data-theme="light"] .hero-scrim-mobile {
-  background:
-    linear-gradient(
-      90deg,
-      var(--hero-fade-start) 0%,
-      rgba(248, 250, 252, 0.90) 40%,
-      rgba(248, 250, 252, 0.35) 68%,
-      rgba(248, 250, 252, 0) 88%
-    ),
-    linear-gradient(
-      0deg,
-      var(--hero-fade-start) 0%,
-      var(--hero-fade-transparent) 26%
-    );
+  background: linear-gradient(
+    90deg,
+    var(--hero-fade-start) 0%,
+    rgba(248, 250, 252, 0.9) 36%,
+    rgba(248, 250, 252, 0) 64%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

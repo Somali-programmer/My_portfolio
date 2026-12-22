@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
-import { BrandLogoMark, GitHubIcon } from '../icons/BrandIcons';
+import { GitHubIcon } from '../icons/BrandIcons';
 import { ThemeToggle } from '../theme/ThemeToggle';
 
 interface SiteHeaderProps {
@@ -44,7 +45,14 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
           onClick={() => handleNavClick('home')}
           className="group flex min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-offset-4 sm:shrink-0 sm:gap-2.5"
         >
-          <BrandLogoMark className="h-6 w-7 shrink-0 transition-transform duration-200 group-hover:scale-105 sm:h-7 sm:w-8" />
+          <Image
+            src="/images/logo.jpg"
+            alt={`${PROFILE.fullName} logo`}
+            width={36}
+            height={36}
+            priority
+            className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-[var(--color-primary)]/40 transition-transform duration-200 group-hover:scale-105 sm:h-9 sm:w-9"
+          />
           <div className="min-w-0 leading-tight">
             <span className="block truncate text-[13px] font-bold tracking-tight text-[var(--color-text)] sm:text-[15px]">
               {PROFILE.fullName}

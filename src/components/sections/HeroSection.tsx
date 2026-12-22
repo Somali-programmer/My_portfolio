@@ -1,6 +1,14 @@
 import { ArrowRight, Mail } from 'lucide-react';
 import { HERO_TECH_BADGES, PROFILE, SKILLS } from '@/data/portfolio';
-import { TechGlyph } from '../icons/BrandIcons';
+import {
+  FacebookIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  TechGlyph,
+  TikTokIcon,
+  WhatsAppIcon,
+  XIcon,
+} from '../icons/BrandIcons';
 import { HeroPortrait } from './HeroPortrait';
 
 export function HeroSection() {
@@ -33,10 +41,10 @@ export function HeroSection() {
       {/* Subtle left-edge seamless backdrop fade on mobile */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] lg:hidden"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[28%] sm:w-[34%] lg:hidden"
         style={{
           background:
-            'linear-gradient(90deg, var(--hero-fade-start) 58%, var(--hero-fade-transparent) 100%)',
+            'linear-gradient(90deg, var(--hero-fade-start) 72%, var(--hero-fade-transparent) 100%)',
         }}
       />
 
@@ -83,10 +91,74 @@ export function HeroSection() {
             </a>
           </div>
 
-          {/* Technology badge strip */}
+          {/* Social media links on mobile & tablet (lg:hidden) — only GitHub URL is verified; others point to Contact until owner provides links */}
+          <ul
+            aria-label="Social media profiles"
+            className="mt-4 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-2.5 lg:hidden"
+          >
+            {[
+              {
+                id: 'linkedin',
+                label: 'LinkedIn (link pending confirmation)',
+                href: '#contact',
+                external: false,
+                icon: <LinkedInIcon className="h-[18px] w-[18px] text-[#0A66C2] sm:h-5 sm:w-5" />,
+              },
+              {
+                id: 'x',
+                label: 'X (link pending confirmation)',
+                href: '#contact',
+                external: false,
+                icon: <XIcon className="h-4 w-4 text-[var(--color-text)] sm:h-[18px] sm:w-[18px]" />,
+              },
+              {
+                id: 'github',
+                label: `GitHub — github.com/${PROFILE.handle}`,
+                href: PROFILE.githubUrl,
+                external: true,
+                icon: <GitHubIcon className="h-[18px] w-[18px] text-[var(--color-text)] sm:h-5 sm:w-5" />,
+              },
+              {
+                id: 'tiktok',
+                label: 'TikTok (link pending confirmation)',
+                href: '#contact',
+                external: false,
+                icon: <TikTokIcon className="h-[17px] w-[17px] text-[var(--color-text)] sm:h-5 sm:w-5" />,
+              },
+              {
+                id: 'facebook',
+                label: 'Facebook (link pending confirmation)',
+                href: '#contact',
+                external: false,
+                icon: <FacebookIcon className="h-[18px] w-[18px] text-[#1877F2] sm:h-5 sm:w-5" />,
+              },
+              {
+                id: 'whatsapp',
+                label: 'WhatsApp (link pending confirmation)',
+                href: '#contact',
+                external: false,
+                icon: <WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366] sm:h-5 sm:w-5" />,
+              },
+            ].map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  title={item.label}
+                  aria-label={item.label}
+                  className="theme-transition flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-sm hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:h-11 sm:w-11 sm:rounded-xl"
+                >
+                  {item.icon}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* Technology badge strip on desktop (lg+) */}
           <ul
             aria-label="Core technologies"
-            className="mt-4 flex flex-wrap items-center gap-1.5 sm:mt-8 sm:gap-2.5"
+            className="mt-8 hidden flex-wrap items-center gap-2.5 lg:flex"
           >
             {badgeSkills.map((skill) => (
               <li key={skill.id}>
@@ -94,9 +166,9 @@ export function HeroSection() {
                   href="#skills"
                   title={`${skill.name} — ${skill.role}`}
                   aria-label={`${skill.name}: ${skill.role}`}
-                  className="theme-transition flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-sm hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:h-11 sm:w-11 sm:rounded-xl"
+                  className="theme-transition flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-sm hover:-translate-y-0.5 hover:border-[var(--color-primary)]"
                 >
-                  <TechGlyph glyph={skill.glyph} className="h-4 w-4 sm:h-6 sm:w-6" />
+                  <TechGlyph glyph={skill.glyph} className="h-6 w-6" />
                 </a>
               </li>
             ))}
@@ -115,7 +187,6 @@ export function HeroSection() {
               iconClassName="h-12 w-12"
             />
             <div className="hero-scrim-desktop pointer-events-none absolute inset-0" />
-            <div className="hero-scrim-bottom pointer-events-none absolute inset-0" />
           </div>
         </div>
       </div>

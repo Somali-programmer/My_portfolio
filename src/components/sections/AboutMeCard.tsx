@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import {
   ArrowRight,
   ChevronUp,
@@ -36,223 +37,6 @@ function SolidUserIcon({ className }: { className?: string }) {
   );
 }
 
-function GraduationBooksArtwork() {
-  return (
-    <svg
-      viewBox="0 0 220 190"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-full w-full select-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="aboutCapGlow" cx="56%" cy="62%" r="48%">
-          <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.65" />
-          <stop offset="50%" stopColor="var(--color-primary)" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="streakGrad" x1="0%" y1="100%" x2="88%" y2="30%">
-          <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0" />
-          <stop offset="55%" stopColor="var(--color-primary)" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="capTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#3B3D45" />
-          <stop offset="100%" stopColor="#121317" />
-        </linearGradient>
-        <linearGradient id="capBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#262830" />
-          <stop offset="65%" stopColor="#14151A" />
-          <stop offset="100%" stopColor="#2E2622" />
-        </linearGradient>
-        <linearGradient id="bookCoverTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-primary)" />
-          <stop offset="60%" stopColor="var(--color-accent)" />
-          <stop offset="100%" stopColor="#1B1C22" />
-        </linearGradient>
-        <linearGradient id="bookCoverBottom" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#18191E" />
-          <stop offset="70%" stopColor="var(--color-primary)" />
-          <stop offset="100%" stopColor="var(--color-accent)" />
-        </linearGradient>
-        <linearGradient id="bookPages" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#F1F5F9" />
-          <stop offset="50%" stopColor="#CBD5E1" />
-          <stop offset="100%" stopColor="#94A3B8" />
-        </linearGradient>
-        <filter id="glowBlur" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      {/* Ambient orange/blue glow */}
-      <ellipse cx="132" cy="116" rx="84" ry="64" fill="url(#aboutCapGlow)" />
-
-      {/* Sweeping light trail */}
-      <path
-        d="M8 176 C 48 164, 78 134, 114 96"
-        stroke="url(#streakGrad)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        filter="url(#glowBlur)"
-      />
-      <path
-        d="M16 174 C 54 162, 82 134, 114 96"
-        stroke="var(--color-accent)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
-
-      {/* Spark dots */}
-      <circle cx="94" cy="78" r="1.6" fill="var(--color-accent)" opacity="0.8" />
-      <circle cx="102" cy="106" r="1.2" fill="var(--color-accent)" opacity="0.7" />
-      <circle cx="80" cy="128" r="1.5" fill="var(--color-primary)" opacity="0.65" />
-
-      {/* Bottom Book */}
-      <g>
-        {/* Spine & lower cover */}
-        <path
-          d="M106 138 L162 162 L212 140 L212 150 L162 174 L106 148 Z"
-          fill="url(#bookCoverBottom)"
-          stroke="var(--color-accent)"
-          strokeWidth="0.8"
-          strokeOpacity="0.6"
-        />
-        {/* Pages */}
-        <path
-          d="M110 132 L162 154 L208 134 L208 144 L162 165 L110 142 Z"
-          fill="url(#bookPages)"
-        />
-        <path
-          d="M110 136 L162 158 L208 138"
-          stroke="#64748B"
-          strokeWidth="0.6"
-          opacity="0.55"
-        />
-        <path
-          d="M110 140 L162 162 L208 142"
-          stroke="#64748B"
-          strokeWidth="0.6"
-          opacity="0.45"
-        />
-        {/* Top cover */}
-        <path
-          d="M106 128 L158 106 L212 128 L162 152 Z"
-          fill="#1B1D24"
-          stroke="var(--color-primary)"
-          strokeWidth="1"
-          strokeOpacity="0.75"
-        />
-      </g>
-
-      {/* Top Book */}
-      <g>
-        {/* Left glowing spine */}
-        <path
-          d="M102 108 L158 134 L158 148 L102 120 Z"
-          fill="var(--color-primary)"
-          stroke="var(--color-accent)"
-          strokeWidth="0.9"
-        />
-        {/* Right pages */}
-        <path
-          d="M158 134 L214 110 L214 122 L158 146 Z"
-          fill="url(#bookPages)"
-        />
-        <path
-          d="M158 138 L214 114"
-          stroke="#64748B"
-          strokeWidth="0.6"
-          opacity="0.55"
-        />
-        <path
-          d="M158 142 L214 118"
-          stroke="#64748B"
-          strokeWidth="0.6"
-          opacity="0.45"
-        />
-        {/* Book rim bottom */}
-        <path
-          d="M158 145 L215 121 L215 125 L158 149 L102 121 L102 117 Z"
-          fill="url(#bookCoverBottom)"
-        />
-        {/* Top cover */}
-        <path
-          d="M102 106 L158 84 L214 108 L158 132 Z"
-          fill="url(#bookCoverTop)"
-          stroke="var(--color-accent)"
-          strokeWidth="1"
-        />
-        {/* Dark diagonal accent on cover */}
-        <path
-          d="M158 84 L214 108 L184 121 Z"
-          fill="#15171D"
-          opacity="0.88"
-        />
-      </g>
-
-      {/* Graduation Cap Base */}
-      <path
-        d="M132 58 L182 58 L182 88 C182 96 132 96 132 88 Z"
-        fill="url(#capBaseGrad)"
-        stroke="var(--color-accent)"
-        strokeWidth="0.85"
-        strokeOpacity="0.65"
-      />
-      <ellipse
-        cx="157"
-        cy="88"
-        rx="25"
-        ry="7"
-        fill="none"
-        stroke="var(--color-primary)"
-        strokeWidth="0.8"
-        opacity="0.55"
-      />
-
-      {/* Graduation Cap Mortarboard */}
-      <path
-        d="M100 48 L158 26 L216 48 L158 70 Z"
-        fill="url(#capTopGrad)"
-        stroke="var(--color-accent)"
-        strokeWidth="1.25"
-      />
-      {/* Highlight edge on front mortarboard */}
-      <path
-        d="M100 48 L158 70 L216 48"
-        stroke="var(--color-accent)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity="0.95"
-      />
-
-      {/* Center button */}
-      <ellipse cx="158" cy="47" rx="4.5" ry="2.2" fill="#2A2D36" stroke="var(--color-accent)" strokeWidth="0.8" />
-
-      {/* Tassel cord & drop */}
-      <path
-        d="M158 47 L193 60 L193 84"
-        stroke="var(--color-accent)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="193" cy="84" r="2.2" fill="var(--color-accent)" />
-      <path
-        d="M190.5 85 L195.5 85 L197 101 L189 101 Z"
-        fill="var(--color-primary)"
-        stroke="var(--color-accent)"
-        strokeWidth="0.6"
-      />
-    </svg>
-  );
-}
-
 interface AboutMeCardProps {
   aboutParagraph: string;
   education: EducationItem[];
@@ -277,26 +61,47 @@ export function AboutMeCard({ aboutParagraph, education }: AboutMeCardProps) {
       className="theme-transition relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 pl-5 sm:p-6 sm:pl-7 lg:col-span-4"
       style={{ boxShadow: 'var(--shadow-card)' }}
     >
-      {/* Clean solid orange left vertical line (no glow) */}
+      {/* Clean solid accent left vertical line (no glow) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[4px] bg-[var(--color-primary)] sm:w-[5px]"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[4px] bg-[var(--color-primary)] sm:w-[5px]"
       />
 
-      {/* Right-side graduation cap & books illustration, slightly elevated */}
+      {/* Theme-matched graduation cap images (orange in dark mode, blue in light mode) */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute right-0 transition-opacity duration-300 sm:right-1 ${
+        className={`pointer-events-none absolute inset-y-0 right-0 overflow-hidden transition-opacity duration-300 ${
           expanded
-            ? 'top-2 h-28 w-32 opacity-15 sm:h-32 sm:w-36'
-            : 'bottom-4 h-[152px] w-[172px] opacity-95 sm:bottom-6 sm:h-[180px] sm:w-[204px] lg:bottom-5 lg:h-[150px] lg:w-[168px]'
+            ? 'w-[75%] opacity-15 sm:w-[65%]'
+            : 'w-[58%] opacity-100 sm:w-[56%] lg:w-[58%]'
         }`}
       >
-        <GraduationBooksArtwork />
+        <Image
+          src="/images/orange-graduation-cap.png"
+          alt=""
+          fill
+          sizes="(max-width: 640px) 60vw, (max-width: 1024px) 55vw, 340px"
+          className="hidden object-cover object-[58%_50%] dark:block"
+        />
+        <Image
+          src="/images/blue-graduation-cap.png"
+          alt=""
+          fill
+          sizes="(max-width: 640px) 60vw, (max-width: 1024px) 55vw, 340px"
+          className="block object-cover object-[58%_50%] dark:hidden"
+        />
+        {/* Smooth left-edge blend into card surface */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, var(--color-surface) 0%, color-mix(in srgb, var(--color-surface) 88%, transparent) 18%, transparent 58%)',
+          }}
+        />
       </div>
 
       {/* Content */}
-      <div className={`relative z-10 ${expanded ? 'w-full' : 'max-w-[70%] sm:max-w-[68%] lg:max-w-[72%]'}`}>
+      <div className={`relative z-10 ${expanded ? 'w-full' : 'max-w-[66%] sm:max-w-[62%] lg:max-w-[62%]'}`}>
         <div className="flex items-center gap-2 sm:gap-2.5">
           <SolidUserIcon className="h-5 w-5 shrink-0 text-[var(--color-primary)] sm:h-6 sm:w-6" />
           <h2
@@ -344,7 +149,7 @@ export function AboutMeCard({ aboutParagraph, education }: AboutMeCardProps) {
           aria-expanded={expanded}
           aria-controls="education-details"
           onClick={() => setExpanded((prev) => !prev)}
-          className="theme-transition mt-4 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-transparent px-4 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white sm:mt-5 sm:min-h-[42px] sm:gap-2 sm:px-5 sm:text-sm"
+          className="theme-transition mt-4 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-surface)]/80 px-4 py-1.5 text-xs font-semibold text-[var(--color-primary)] backdrop-blur-sm hover:bg-[var(--color-primary)] hover:text-white sm:mt-5 sm:min-h-[42px] sm:gap-2 sm:px-5 sm:text-sm"
         >
           {expanded ? (
             <>
