@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { ArrowUp } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 
@@ -7,8 +6,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <>
-      <footer className="theme-transition border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+    <footer className="theme-transition border-t border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="portfolio-container flex flex-col gap-5 py-6 sm:py-8 md:flex-row md:items-center md:justify-between md:gap-6">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Image
@@ -50,25 +48,8 @@ export function SiteFooter() {
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
-            <a
-              href="#home"
-              aria-label="Back to top"
-              className="theme-transition inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] sm:h-10 sm:w-10"
-            >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            </a>
           </div>
         </div>
       </footer>
-
-      {/* Mobile floating back-to-top button matching reference */}
-      <a
-        href="#home"
-        aria-label="Back to top"
-        className="theme-transition fixed right-4 bottom-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-lg hover:bg-[var(--color-primary-hover)] lg:hidden"
-      >
-        <ArrowUp className="h-4 w-4" aria-hidden="true" />
-      </a>
-    </>
   );
 }
