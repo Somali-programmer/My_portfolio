@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ArrowUpRight, CheckCircle2, FolderGit2, LayoutGrid, X } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FolderGit2, LayoutGrid, X } from 'lucide-react';
 import { PROFILE, PROJECTS } from '@/data/portfolio';
 import type { ProjectItem } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
@@ -92,8 +92,7 @@ export function ProjectsSection() {
             className="theme-transition inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline sm:min-h-[44px] sm:gap-1.5 sm:text-sm"
           >
             View All
-            <ArrowRight className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" />
-            <ArrowUpRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+            <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           </a>
         </div>
 
@@ -118,23 +117,21 @@ export function ProjectsSection() {
                   />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4 md:p-5">
-                  <div className="flex items-center justify-between gap-2 md:items-start md:gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold tracking-tight text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)] md:text-lg">
-                        {project.title}
-                      </h3>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] font-medium text-[var(--color-text-muted)] md:text-xs">
-                        {project.subtitle}
-                      </p>
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className="theme-transition flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)] group-hover:border-[var(--color-primary)] group-hover:text-[var(--color-primary)] md:h-9 md:w-9 md:rounded-lg"
-                    >
-                      <ArrowRight className="h-3.5 w-3.5 md:hidden" />
-                      <ArrowUpRight className="hidden h-4 w-4 md:block" />
-                    </span>
+                <div className="relative flex min-w-0 flex-1 flex-col justify-center p-3 pr-9 sm:p-4 sm:pr-10 md:p-5 md:pr-11">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2.5 right-2.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:top-3 sm:right-3 sm:h-7 sm:w-7 md:top-3.5 md:right-3.5"
+                  >
+                    <ExternalLink className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                  </span>
+
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold tracking-tight text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)] md:text-lg">
+                      {project.title}
+                    </h3>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] font-medium text-[var(--color-text-muted)] md:text-xs">
+                      {project.subtitle}
+                    </p>
                   </div>
 
                   <p className="mt-3 hidden flex-1 text-sm leading-relaxed text-[var(--color-text-secondary)] md:block">

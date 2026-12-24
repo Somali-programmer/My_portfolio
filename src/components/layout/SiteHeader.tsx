@@ -2,10 +2,39 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Home,
+  LayoutGrid,
+  Mail,
+  Menu,
+  User,
+  X,
+  Zap,
+} from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 import { ThemeToggle } from '../theme/ThemeToggle';
+
+function NavIcon({ id, className }: { id: string; className?: string }) {
+  switch (id) {
+    case 'home':
+      return <Home className={className} aria-hidden="true" />;
+    case 'about':
+      return <User className={className} aria-hidden="true" />;
+    case 'skills':
+      return <Zap className={className} aria-hidden="true" />;
+    case 'projects':
+      return <LayoutGrid className={className} aria-hidden="true" />;
+    case 'blog':
+      return <BookOpen className={className} aria-hidden="true" />;
+    case 'contact':
+      return <Mail className={className} aria-hidden="true" />;
+    default:
+      return null;
+  }
+}
 
 interface SiteHeaderProps {
   activeSection: string;
@@ -76,12 +105,13 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
                 href={item.href}
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`theme-transition whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium ${
+                className={`theme-transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-2 text-sm font-medium xl:px-3.5 ${
                   isActive
                     ? 'bg-[var(--color-primary)] text-white shadow-sm'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]'
                 }`}
               >
+                <NavIcon id={item.id} className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
                 {item.label}
               </a>
             );
@@ -146,12 +176,18 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
                   key={item.id}
                   href={item.href}
                   onClick={() => handleNavClick(item.id)}
-                  className={`theme-transition flex min-h-[44px] items-center rounded-lg px-4 text-sm font-medium ${
+                  className={`theme-transition flex min-h-[44px] items-center gap-3 rounded-lg px-4 text-sm font-medium ${
                     isActive
                       ? 'bg-[var(--color-primary)] text-white'
                       : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-text)]'
                   }`}
                 >
+                  <NavIcon
+                    id={item.id}
+                    className={`h-4 w-4 shrink-0 ${
+                      isActive ? 'text-white' : 'text-[var(--color-primary)]'
+                    }`}
+                  />
                   {item.label}
                 </a>
               );

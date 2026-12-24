@@ -11,7 +11,7 @@ import type {
 } from '../types/portfolio';
 
 export const PROFILE = {
-  greeting: 'Welcome to my portfolio',
+  greeting: "Hello, I'm",
   firstName: 'Mawliid',
   lastName: 'Mahamed Abdi',
   fullName: 'Mawliid Mahamed Abdi',
@@ -62,9 +62,9 @@ export const HIGHLIGHTS: HighlightItem[] = [
   },
   {
     id: 'gh',
-    title: 'Somali-programmer',
-    subtitle: 'Open Source on GitHub',
-    icon: 'github',
+    title: 'Mawliid Mahamed Abdi · Somali-programmer',
+    subtitle: 'Read articles & engineering notes',
+    icon: 'book',
   },
 ];
 

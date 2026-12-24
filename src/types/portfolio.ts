@@ -17,7 +17,7 @@ export interface HighlightItem {
   id: string;
   title: string;
   subtitle: string;
-  icon: 'graduation' | 'heart' | 'code' | 'layers' | 'github';
+  icon: 'graduation' | 'heart' | 'code' | 'layers' | 'github' | 'book';
 }
 
 export interface SkillItem {

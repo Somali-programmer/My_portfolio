@@ -48,10 +48,10 @@ export function HeroSection() {
         }}
       />
 
-      <div className="portfolio-container relative grid min-h-[370px] items-stretch py-7 sm:min-h-[460px] sm:py-12 lg:min-h-[540px] lg:grid-cols-12 lg:gap-0 lg:py-0">
+      <div className="portfolio-container relative grid min-h-[350px] items-stretch pt-5 pb-6 sm:min-h-[460px] sm:py-12 lg:min-h-[540px] lg:grid-cols-12 lg:gap-0 lg:py-0">
         {/* Left Content Column */}
-        <div className="relative z-10 flex flex-col justify-center lg:col-span-7 lg:py-16 lg:pr-10">
-          <p className="mb-1.5 inline-flex w-fit items-center gap-2 text-[11px] font-semibold tracking-wide text-[var(--color-primary)] sm:mb-3 sm:text-sm">
+        <div className="relative z-10 flex flex-col justify-start sm:justify-center lg:col-span-7 lg:py-16 lg:pr-10">
+          <p className="mb-1.5 inline-flex w-fit items-center gap-2 text-sm font-bold tracking-tight text-[var(--color-text)] sm:mb-2.5 sm:text-lg lg:text-xl">
             {PROFILE.greeting}
           </p>
 
