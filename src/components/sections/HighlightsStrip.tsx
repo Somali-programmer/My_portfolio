@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { BookOpen, Code2, ExternalLink, GraduationCap, HeartPulse, Layers } from 'lucide-react';
 import { HIGHLIGHTS } from '@/data/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
@@ -84,9 +85,9 @@ export function HighlightsStrip() {
 
             if (isBlogCard) {
               return (
-                <a
+                <Link
                   key={item.id}
-                  href="#blog"
+                  href="/blog"
                   className={`theme-transition group relative flex items-center gap-2.5 overflow-hidden rounded-t-2xl px-3.5 py-3 hover:bg-[var(--color-surface-soft)] sm:gap-3 sm:rounded-none sm:px-5 sm:py-5 lg:rounded-r-2xl ${getCellClasses(idx)}`}
                 >
                   {/* Theme-matched right-side background artwork (orange in dark mode, blue in light mode) */}
@@ -117,7 +118,7 @@ export function HighlightsStrip() {
                     />
                   </div>
                   {content}
-                </a>
+                </Link>
               );
             }
 

@@ -1,6 +1,10 @@
 import shaamShowCover from '../assets/images/shaam_show_cover_1797725853160.jpg';
 import jigjigaAluminumCover from '../assets/images/jigjiga_aluminum_cover_1797725851985.jpg';
 import h4hSolutionsCover from '../assets/images/h4h_solutions_cover_1797725851790.jpg';
+import blogDualThemeCover from '../assets/images/blog_dual_theme_1798151703818.jpg';
+import blogCsPublicHealthCover from '../assets/images/blog_cs_public_health_1798151705266.jpg';
+import blogNetworkingCover from '../assets/images/blog_networking_fullstack_1798151704184.jpg';
+import blogNextjsPerformanceCover from '../assets/images/blog_nextjs_performance_1798151704994.jpg';
 import type {
   BlogArticle,
   EducationItem,
@@ -297,12 +301,37 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'How to switch between a bold dark orange aesthetic and a crisp electric-blue light mode without duplicating components or causing layout shift.',
     category: 'Design Systems',
-    readTime: 'Planned article',
+    publishedAt: 'Dec 24, 2026',
+    readTime: '6 min read',
     status: 'Coming Soon',
+    coverImage: blogDualThemeCover,
+    coverAlt: 'Dual-monitor minimalist studio desk showing warm amber and electric blue UI layout systems',
+    featured: true,
+    overview:
+      'Most dark/light toggles simply invert grayscale surfaces. This planned article walks through the architecture behind giving a single React and Tailwind layout two distinct visual personalities—pure black with warm orange accents, and crisp slate-white with electric blue—while keeping maintenance effortless.',
     keyPoints: [
       'Defining canonical design tokens in JSON and mapping them cleanly to :root and data-theme selectors',
       'Preventing initial theme flash before first paint with an inline preference script',
       'Keeping contrast, focus rings, and image scrims balanced across both light and dark surfaces',
+    ],
+    sections: [
+      {
+        heading: 'Canonical tokens before component styling',
+        body: 'Separating semantic roles (--color-bg, --color-surface, --color-primary, --color-border) from raw hex values lets every section adopt either palette automatically without scattered dark: overrides.',
+      },
+      {
+        heading: 'Eliminating first-paint flicker',
+        body: 'Reading the saved theme preference in a lightweight inline script before React hydrates ensures visitors never see a brief flash of the wrong background when refreshing the page.',
+      },
+      {
+        heading: 'Pairing photography and scrims per theme',
+        body: 'Images and hero gradients need tailored edge fades so text stays legible against both deep black and bright off-white surfaces while preserving natural warmth and depth.',
+      },
+    ],
+    takeaways: [
+      'Keep one layout structure and let semantic CSS custom properties drive the entire theme switch.',
+      'Sync both data-theme attributes and Tailwind dark class strategies when using Tailwind CSS v4.',
+      'Audit contrast, focus rings, and image edge blending independently in each theme.',
     ],
   },
   {
@@ -312,12 +341,36 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Reflections on bringing clarity, empathy, and evidence-based thinking from public health into software engineering and digital product design.',
     category: 'Engineering Perspective',
-    readTime: 'Planned article',
+    publishedAt: 'Dec 18, 2026',
+    readTime: '5 min read',
     status: 'Coming Soon',
+    coverImage: blogCsPublicHealthCover,
+    coverAlt: 'Minimal desk still life with a laptop displaying network diagrams, a sketch notebook, and a light prism',
+    overview:
+      'Studying Computer Science at Haramaya University alongside Public Health at Horn International College shapes how I think about software. Code is never just syntax—it serves real people operating under diverse languages, devices, and network conditions.',
     keyPoints: [
       'Designing interfaces that stay readable and approachable for diverse audiences',
       'Thinking about accessibility, bandwidth constraints, and real-world community needs',
       'Publishing verified facts and avoiding misleading metrics in digital tools',
+    ],
+    sections: [
+      {
+        heading: 'Evidence and clarity over hype',
+        body: 'Public health emphasizes verified data and clear communication. That discipline translates directly into writing honest copy, surfacing transparent states, and avoiding decorative fake metrics.',
+      },
+      {
+        heading: 'Accessibility as a baseline, not an afterthought',
+        body: 'Readable typography, sensible touch targets, semantic HTML, and balanced contrast ensure digital tools remain welcoming across mobile screens and assistive technologies.',
+      },
+      {
+        heading: 'Designing for real-world constraints',
+        body: 'Optimizing images, keeping payloads lean, and making navigation predictable matter deeply for communities accessing web platforms over varying mobile connections.',
+      },
+    ],
+    takeaways: [
+      'Interdisciplinary backgrounds sharpen product empathy and prioritization.',
+      'Clarity and honesty build more lasting user trust than cluttered interfaces.',
+      'Performance and accessibility directly shape who can benefit from what you build.',
     ],
   },
   {
@@ -327,12 +380,75 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'How hands-on IT support and Linux fundamentals help full-stack developers reason better about deployment, debugging, and reliability.',
     category: 'Systems & Infrastructure',
-    readTime: 'Planned article',
+    publishedAt: 'Dec 10, 2026',
+    readTime: '7 min read',
     status: 'Coming Soon',
+    coverImage: blogNetworkingCover,
+    coverAlt: 'Neatly routed fiber optic server rack cables illuminated by warm amber indicator lights',
+    overview:
+      'Hands-on training as an IT Support Technician at Hurbad Institute of Technology gave me a practical appreciation for the hardware, cables, and Linux servers underneath modern web apps. This outline explores how that systems mindset elevates everyday full-stack work.',
     keyPoints: [
       'Understanding DNS, TLS, and server environments beyond local development',
       'Structuring repeatable workflows with Git, GitHub, and Docker containers',
       'Diagnosing performance bottlenecks with a systems-level mindset',
+    ],
+    sections: [
+      {
+        heading: 'Seeing past localhost',
+        body: 'When a web app breaks in production, knowing how DNS resolution, reverse proxies, TLS certificates, and ports interact turns guesswork into structured diagnosis.',
+      },
+      {
+        heading: 'Consistent environments with Linux and containers',
+        body: 'Comfort with the Linux command line, environment variables, and Docker reduces the classic friction between local development machines and cloud hosts.',
+      },
+      {
+        heading: 'Troubleshooting as an engineering habit',
+        body: 'IT support teaches calm, hypothesis-driven debugging: reproduce the issue, isolate the failing layer, verify logs, and confirm the fix holds across reloads.',
+      },
+    ],
+    takeaways: [
+      'Networking and Linux literacy make full-stack engineers far more independent at deployment time.',
+      'Methodical layer-by-layer debugging saves hours on tricky production issues.',
+      'Version control and reproducible builds protect reliability as projects grow.',
+    ],
+  },
+  {
+    id: 'nextjs-mobile-performance',
+    slug: 'mobile-first-performance-and-media-in-nextjs',
+    title: 'Mobile-First Performance and Image Optimization in Next.js',
+    excerpt:
+      'Practical patterns for responsive layouts, right-sized image delivery, and crisp typography that load fast across mobile networks.',
+    category: 'Frontend Engineering',
+    publishedAt: 'Dec 02, 2026',
+    readTime: '6 min read',
+    status: 'Coming Soon',
+    coverImage: blogNextjsPerformanceCover,
+    coverAlt: 'Black smartphone and aluminum laptop resting on a dark slate desk with warm orange rim lighting',
+    overview:
+      'Most visitors experience modern web portfolios and content sites on phones first. This outline captures the practical Next.js patterns used to balance rich editorial photography, responsive card grids, and fast initial rendering on mobile devices.',
+    keyPoints: [
+      'Matching image aspect ratios and responsive sizes attributes to avoid layout shift',
+      'Prioritizing above-the-fold media while lazy-loading lower gallery sections',
+      'Keeping component trees lean with Server Components and targeted client islands',
+    ],
+    sections: [
+      {
+        heading: 'Aspect-ratio discipline eliminates jumpiness',
+        body: 'Wrapping responsive thumbnails inside fixed 16:9 containers ensures the card grid holds steady before images finish decoding on slower connections.',
+      },
+      {
+        heading: 'Shipping less JavaScript to mobile browsers',
+        body: 'Keeping article pages, headers, and footers as Server Components while isolating search and filter state in small client islands keeps interactions snappy.',
+      },
+      {
+        heading: 'Typography and touch spacing for small screens',
+        body: 'Scaling headings gracefully from mobile to desktop and preserving generous touch targets creates comfortable reading without horizontal overflow.',
+      },
+    ],
+    takeaways: [
+      'Always provide accurate sizes hints on fill images inside responsive CSS grids.',
+      'Use Server Components by default and add client boundaries only where interactivity lives.',
+      'Validate mobile card density and readable contrast before fine-tuning desktop flourishes.',
     ],
   },
 ];

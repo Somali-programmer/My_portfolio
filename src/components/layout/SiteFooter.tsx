@@ -1,9 +1,20 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { PROFILE } from '@/data/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  isSubpage?: boolean;
+}
+
+export function SiteFooter({ isSubpage = false }: SiteFooterProps) {
   const year = new Date().getFullYear();
+
+  const resolveHref = (id: string, hashHref: string) => {
+    if (id === 'blog') return '/blog';
+    if (!isSubpage) return hashHref;
+    return id === 'home' ? '/' : `/${hashHref}`;
+  };
 
   return (
     <footer className="theme-transition border-t border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -28,13 +39,13 @@ export function SiteFooter() {
 
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
             {PROFILE.navLinks.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={item.href}
+                href={resolveHref(item.id, item.href)}
                 className="theme-transition text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 

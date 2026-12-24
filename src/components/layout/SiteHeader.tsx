@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
@@ -39,10 +40,24 @@ function NavIcon({ id, className }: { id: string; className?: string }) {
 interface SiteHeaderProps {
   activeSection: string;
   onSelectSection?: (id: string) => void;
+  isSubpage?: boolean;
 }
 
-export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) {
+export function SiteHeader({
+  activeSection,
+  onSelectSection,
+  isSubpage = false,
+}: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const resolveHref = (id: string, hashHref: string) => {
+    if (id === 'blog') return '/blog';
+    if (!isSubpage) return hashHref;
+    return id === 'home' ? '/' : `/${hashHref}`;
+  };
+
+  const brandHref = isSubpage ? '/' : '#home';
+  const contactHref = isSubpage ? '/#contact' : '#contact';
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -56,7 +71,7 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
   }, [menuOpen]);
 
   const handleNavClick = (sectionId?: string) => {
-    if (sectionId && onSelectSection) {
+    if (sectionId && onSelectSection && sectionId !== 'blog') {
       onSelectSection(sectionId);
     }
     setMenuOpen(false);
@@ -69,8 +84,8 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
     >
       <div className="portfolio-container flex h-[3.75rem] items-center justify-between gap-3 sm:h-[4.25rem] sm:gap-4">
         {/* Brand */}
-        <a
-          href="#home"
+        <Link
+          href={brandHref}
           onClick={() => handleNavClick('home')}
           className="group flex min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-offset-4 sm:shrink-0 sm:gap-2.5"
         >
@@ -90,7 +105,7 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
               {PROFILE.role}
             </span>
           </div>
-        </a>
+        </Link>
 
         {/* Desktop navigation */}
         <nav
@@ -100,9 +115,9 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
           {PROFILE.navLinks.map((item) => {
             const isActive = activeSection === item.id;
             return (
-              <a
+              <Link
                 key={item.id}
-                href={item.href}
+                href={resolveHref(item.id, item.href)}
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`theme-transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-2 text-sm font-medium xl:px-3.5 ${
@@ -113,7 +128,7 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
               >
                 <NavIcon id={item.id} className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -133,14 +148,14 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
             <GitHubIcon className="h-4 w-4" />
           </a>
 
-          <a
-            href="#contact"
+          <Link
+            href={contactHref}
             onClick={() => handleNavClick('contact')}
             className="theme-transition hidden whitespace-nowrap shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-transparent px-4 py-2 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white xl:inline-flex"
           >
             Let’s Talk
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
 
           <button
             type="button"
@@ -172,9 +187,9 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
             {PROFILE.navLinks.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <a
+                <Link
                   key={item.id}
-                  href={item.href}
+                  href={resolveHref(item.id, item.href)}
                   onClick={() => handleNavClick(item.id)}
                   className={`theme-transition flex min-h-[44px] items-center gap-3 rounded-lg px-4 text-sm font-medium ${
                     isActive
@@ -189,7 +204,7 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
                     }`}
                   />
                   {item.label}
-                </a>
+                </Link>
               );
             })}
             <div className="mt-3 flex items-center gap-3 border-t border-[var(--color-border)] pt-3">
@@ -203,14 +218,14 @@ export function SiteHeader({ activeSection, onSelectSection }: SiteHeaderProps) 
                 <GitHubIcon className="h-4 w-4" />
                 GitHub
               </a>
-              <a
-                href="#contact"
+              <Link
+                href={contactHref}
                 onClick={() => handleNavClick('contact')}
                 className="theme-transition inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)]"
               >
                 Let’s Talk
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </nav>
         </div>

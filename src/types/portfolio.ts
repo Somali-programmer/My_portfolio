@@ -56,15 +56,27 @@ export interface ExperienceItem {
   focusAreas: string[];
 }
 
+export interface BlogOutlineSection {
+  heading: string;
+  body: string;
+}
+
 export interface BlogArticle {
   id: string;
   slug: string;
   title: string;
   excerpt: string;
   category: string;
+  publishedAt: string;
   readTime: string;
   status: 'Coming Soon' | 'Draft Outline';
+  coverImage: StaticImageData | string;
+  coverAlt: string;
   keyPoints: string[];
+  featured?: boolean;
+  overview?: string;
+  sections?: BlogOutlineSection[];
+  takeaways?: string[];
 }
 
 export interface ContactSubmission {
