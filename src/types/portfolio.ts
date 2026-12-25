@@ -79,6 +79,14 @@ export interface BlogArticle {
   takeaways?: string[];
 }
 
+export interface BlogComment {
+  id: string;
+  slug: string;
+  name: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface ContactSubmission {
   id: string;
   name: string;

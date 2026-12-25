@@ -16,6 +16,7 @@ import {
 import { PROFILE } from '@/data/portfolio';
 import type { BlogArticle } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
+import { CardLikeButton, CardViewsStat } from './ArticleEngagement';
 
 function BlogCoverImage({
   article,
@@ -175,9 +176,11 @@ export function BlogExplorer({ articles }: BlogExplorerProps) {
           {filteredArticles.map((article, index) => (
             <article
               key={article.id}
-              className="theme-transition group flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:rounded-2xl"
+              className="theme-transition group relative flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:rounded-2xl"
               style={{ boxShadow: 'var(--shadow-card)' }}
             >
+              <CardLikeButton slug={article.slug} title={article.title} />
+
               <Link
                 href={`/blog/${article.slug}`}
                 className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]"
@@ -185,7 +188,7 @@ export function BlogExplorer({ articles }: BlogExplorerProps) {
                 {/* Cover Image with Category overlaid on top */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)] sm:aspect-[16/9]">
                   <BlogCoverImage article={article} priority={index < 2} />
-                  <span className="absolute top-2 left-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-md border border-white/15 bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white uppercase backdrop-blur-xs sm:top-3 sm:left-3 sm:max-w-[calc(100%-1.5rem)] sm:px-2.5 sm:py-1 sm:text-[11px]">
+                  <span className="absolute top-2 left-2 z-10 max-w-[calc(100%-4.25rem)] truncate rounded-md border border-white/15 bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white uppercase backdrop-blur-xs sm:top-3 sm:left-3 sm:max-w-[calc(100%-5.5rem)] sm:px-2.5 sm:py-1 sm:text-[11px]">
                     {article.category}
                   </span>
                 </div>
@@ -216,12 +219,15 @@ export function BlogExplorer({ articles }: BlogExplorerProps) {
                       </span>
                     </div>
 
-                    <span
-                      aria-hidden="true"
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-7 sm:w-7"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
-                    </span>
+                    <div className="flex shrink-0 flex-col items-end justify-between gap-1 sm:gap-1.5">
+                      <CardViewsStat slug={article.slug} />
+                      <span
+                        aria-hidden="true"
+                        className="flex h-5 w-5 items-center justify-center rounded-md text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-6 sm:w-6"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>

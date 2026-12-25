@@ -1,0 +1,813 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
+import {
+  AlertCircle,
+  Check,
+  Eye,
+  Heart,
+  Info,
+  MessageSquare,
+  Send,
+  Share2,
+  Trash2,
+} from 'lucide-react';
+import type { BlogComment } from '@/types/portfolio';
+
+interface StoredEngagementState {
+  views: number;
+  likes: number;
+  liked: boolean;
+  comments: BlogComment[];
+}
+
+interface ArticleEngagementContextValue {
+  hydrated: boolean;
+  views: number;
+  likes: number;
+  liked: boolean;
+  comments: BlogComment[];
+  shareStatus: 'idle' | 'copied' | 'shared' | 'error';
+  storageWarning: string | null;
+  toggleLike: () => void;
+  handleShare: () => Promise<void>;
+  addComment: (name: string, message: string) => boolean;
+  deleteComment: (commentId: string) => void;
+}
+
+const ArticleEngagementContext =
+  createContext<ArticleEngagementContextValue | null>(null);
+
+const STORAGE_PREFIX = 'mawliid-blog-engagement:';
+const SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:';
+
+const EMPTY_STATE: StoredEngagementState = {
+  views: 0,
+  likes: 0,
+  liked: false,
+  comments: [],
+};
+
+const listenersBySlug = new Map<string, Set<() => void>>();
+const snapshotCache = new Map<string, { raw: string | null; value: StoredEngagementState }>();
+
+function emitChange(slug: string) {
+  const listeners = listenersBySlug.get(slug);
+  if (!listeners) return;
+  listeners.forEach((listener) => listener());
+}
+
+function readSnapshot(slug: string): StoredEngagementState {
+  if (typeof window === 'undefined') return EMPTY_STATE;
+  try {
+    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}`);
+    const cached = snapshotCache.get(slug);
+    if (cached && cached.raw === raw) {
+      return cached.value;
+    }
+
+    if (!raw) {
+      snapshotCache.set(slug, { raw: null, value: EMPTY_STATE });
+      return EMPTY_STATE;
+    }
+
+    const parsed = JSON.parse(raw) as Partial<StoredEngagementState>;
+    const value: StoredEngagementState = {
+      views: typeof parsed.views === 'number' && parsed.views >= 0 ? parsed.views : 0,
+      likes: typeof parsed.likes === 'number' && parsed.likes >= 0 ? parsed.likes : 0,
+      liked: Boolean(parsed.liked),
+      comments: Array.isArray(parsed.comments) ? parsed.comments : [],
+    };
+    snapshotCache.set(slug, { raw, value });
+    return value;
+  } catch {
+    return EMPTY_STATE;
+  }
+}
+
+function writeEngagement(slug: string, next: StoredEngagementState): boolean {
+  try {
+    const raw = JSON.stringify(next);
+    window.localStorage.setItem(`${STORAGE_PREFIX}${slug}`, raw);
+    snapshotCache.set(slug, { raw, value: next });
+    emitChange(slug);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const emptySubscribe = () => () => {};
+
+function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'G';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function formatCommentDate(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(iso));
+  } catch {
+    return 'Just now';
+  }
+}
+
+export function ArticleEngagementProvider({
+  slug,
+  title,
+  children,
+}: {
+  slug: string;
+  title: string;
+  children: ReactNode;
+}) {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      let set = listenersBySlug.get(slug);
+      if (!set) {
+        set = new Set();
+        listenersBySlug.set(slug, set);
+      }
+      set.add(onStoreChange);
+
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+          onStoreChange();
+        }
+      };
+      window.addEventListener('storage', onStorage);
+
+      return () => {
+        set?.delete(onStoreChange);
+        window.removeEventListener('storage', onStorage);
+      };
+    },
+    [slug],
+  );
+
+  const state = useSyncExternalStore(
+    subscribe,
+    () => readSnapshot(slug),
+    () => EMPTY_STATE,
+  );
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'shared' | 'error'>('idle');
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
+  const hasRecordedMountView = useRef(false);
+  const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!hasRecordedMountView.current) {
+      hasRecordedMountView.current = true;
+      let alreadyViewedInSession = false;
+      try {
+        alreadyViewedInSession = Boolean(
+          window.sessionStorage.getItem(`${SESSION_VIEW_PREFIX}${slug}`),
+        );
+      } catch {
+        alreadyViewedInSession = false;
+      }
+
+      if (!alreadyViewedInSession) {
+        const current = readSnapshot(slug);
+        writeEngagement(slug, {
+          ...current,
+          views: current.views + 1,
+        });
+        try {
+          window.sessionStorage.setItem(`${SESSION_VIEW_PREFIX}${slug}`, '1');
+        } catch {
+          // Ignore sessionStorage unavailability
+        }
+      }
+    }
+
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, [slug]);
+
+  const toggleLike = useCallback(() => {
+    const current = readSnapshot(slug);
+    const nextLiked = !current.liked;
+    const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
+    const saved = writeEngagement(slug, {
+      ...current,
+      liked: nextLiked,
+      likes: nextLikes,
+    });
+    if (!saved) {
+      setStorageWarning('Browser storage is unavailable; likes cannot be saved.');
+    } else {
+      setStorageWarning(null);
+    }
+  }, [slug]);
+
+  const addComment = useCallback(
+    (name: string, message: string): boolean => {
+      const current = readSnapshot(slug);
+      const newComment: BlogComment = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        slug,
+        name: name.trim(),
+        message: message.trim(),
+        createdAt: new Date().toISOString(),
+      };
+
+      const saved = writeEngagement(slug, {
+        ...current,
+        comments: [newComment, ...current.comments].slice(0, 50),
+      });
+
+      if (!saved) {
+        setStorageWarning(
+          'Unable to persist your comment in browser storage right now.',
+        );
+        return false;
+      }
+      setStorageWarning(null);
+      return true;
+    },
+    [slug],
+  );
+
+  const deleteComment = useCallback(
+    (commentId: string) => {
+      const current = readSnapshot(slug);
+      writeEngagement(slug, {
+        ...current,
+        comments: current.comments.filter((item) => item.id !== commentId),
+      });
+    },
+    [slug],
+  );
+
+  const handleShare = useCallback(async () => {
+    const shareUrl = window.location.href;
+
+    const resetSoon = () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareStatus('idle');
+      }, 2400);
+    };
+
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({
+          title,
+          url: shareUrl,
+        });
+        setShareStatus('shared');
+        resetSoon();
+        return;
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+    }
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareStatus('copied');
+        resetSoon();
+        return;
+      }
+    } catch {
+      // Continue to textarea fallback
+    }
+
+    try {
+      const helper = document.createElement('textarea');
+      helper.value = shareUrl;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(helper);
+      setShareStatus(copied ? 'copied' : 'error');
+      resetSoon();
+    } catch {
+      setShareStatus('error');
+      resetSoon();
+    }
+  }, [title]);
+
+  return (
+    <ArticleEngagementContext.Provider
+      value={{
+        hydrated,
+        views: state.views,
+        likes: state.likes,
+        liked: state.liked,
+        comments: state.comments,
+        shareStatus,
+        storageWarning,
+        toggleLike,
+        handleShare,
+        addComment,
+        deleteComment,
+      }}
+    >
+      {children}
+    </ArticleEngagementContext.Provider>
+  );
+}
+
+function useArticleEngagement() {
+  const ctx = useContext(ArticleEngagementContext);
+  if (!ctx) {
+    throw new Error('useArticleEngagement must be used within ArticleEngagementProvider');
+  }
+  return ctx;
+}
+
+export function ArticleHeaderStats() {
+  const { hydrated, views, likes, liked, comments, shareStatus, toggleLike, handleShare } =
+    useArticleEngagement();
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <span
+        title="Views in this browser"
+        className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[11px] font-medium text-[var(--color-text-secondary)] sm:h-8 sm:px-3 sm:text-xs"
+      >
+        <Eye className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+        <span className="tabular-nums">{hydrated ? views : 0}</span>
+        <span className="sr-only">views</span>
+      </span>
+
+      <button
+        type="button"
+        onClick={toggleLike}
+        aria-pressed={liked}
+        aria-label={liked ? `Unlike article (${likes} likes)` : `Like article (${likes} likes)`}
+        className={`theme-transition inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium sm:h-8 sm:px-3 sm:text-xs ${
+          liked
+            ? 'border-[var(--color-primary)] bg-[var(--color-accent-soft)] text-[var(--color-primary)]'
+            : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text)]'
+        }`}
+      >
+        <Heart
+          className={`h-3.5 w-3.5 ${liked ? 'fill-current text-[var(--color-primary)]' : 'text-[var(--color-primary)]'}`}
+          aria-hidden="true"
+        />
+        <span className="tabular-nums">{hydrated ? likes : 0}</span>
+      </button>
+
+      <a
+        href="#comments"
+        aria-label={`Jump to comments (${comments.length})`}
+        className="theme-transition inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[11px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text)] sm:h-8 sm:px-3 sm:text-xs"
+      >
+        <MessageSquare className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+        <span className="tabular-nums">{hydrated ? comments.length : 0}</span>
+      </a>
+
+      <button
+        type="button"
+        onClick={handleShare}
+        aria-label="Share article link"
+        className="theme-transition inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[11px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:h-8 sm:px-3 sm:text-xs"
+      >
+        {shareStatus === 'copied' || shareStatus === 'shared' ? (
+          <>
+            <Check className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+            <span className="text-[var(--color-primary)]">
+              {shareStatus === 'copied' ? 'Copied' : 'Shared'}
+            </span>
+          </>
+        ) : (
+          <>
+            <Share2 className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+            <span className="hidden sm:inline">Share</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
+export function ArticleEngagementFooter() {
+  const { hydrated, views, likes, liked, comments, shareStatus, toggleLike, handleShare } =
+    useArticleEngagement();
+
+  return (
+    <section
+      aria-label="Article engagement"
+      className="mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-bold text-[var(--color-text)] sm:text-base">
+            Enjoyed reading this article?
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+            <span className="tabular-nums">{hydrated ? views : 0}</span>{' '}
+            {views === 1 ? 'view' : 'views'} ·{' '}
+            <span className="tabular-nums">{hydrated ? likes : 0}</span>{' '}
+            {likes === 1 ? 'like' : 'likes'} ·{' '}
+            <span className="tabular-nums">{hydrated ? comments.length : 0}</span>{' '}
+            {comments.length === 1 ? 'comment' : 'comments'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={toggleLike}
+            aria-pressed={liked}
+            className={`theme-transition inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold sm:min-h-[40px] sm:text-sm ${
+              liked
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-sm'
+                : 'border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+            }`}
+          >
+            <Heart
+              className={`h-4 w-4 ${liked ? 'fill-current' : 'text-[var(--color-primary)]'}`}
+              aria-hidden="true"
+            />
+            <span>{liked ? 'Liked' : 'Like'}</span>
+            <span className="tabular-nums opacity-85">({hydrated ? likes : 0})</span>
+          </button>
+
+          <a
+            href="#comments"
+            className="theme-transition inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:min-h-[40px] sm:text-sm"
+          >
+            <MessageSquare className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+            <span>Comment</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="theme-transition inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:min-h-[40px] sm:text-sm"
+          >
+            {shareStatus === 'copied' || shareStatus === 'shared' ? (
+              <>
+                <Check className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                <span className="text-[var(--color-primary)]">
+                  {shareStatus === 'copied' ? 'Link Copied' : 'Shared'}
+                </span>
+              </>
+            ) : shareStatus === 'error' ? (
+              <>
+                <AlertCircle className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                <span>Copy failed</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                <span>Share</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ArticleCommentsSection() {
+  const { hydrated, comments, storageWarning, addComment, deleteComment } =
+    useArticleEngagement();
+
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; message?: string }>({});
+  const [postedBanner, setPostedBanner] = useState(false);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors: { name?: string; message?: string } = {};
+
+    if (!name.trim() || name.trim().length < 2) {
+      nextErrors.name = 'Please enter your name (at least 2 characters).';
+    }
+    if (!message.trim() || message.trim().length < 4) {
+      nextErrors.message = 'Please write a short comment (at least 4 characters).';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setPostedBanner(false);
+      return;
+    }
+
+    addComment(name, message);
+    setName('');
+    setMessage('');
+    setErrors({});
+    setPostedBanner(true);
+  };
+
+  return (
+    <section
+      id="comments"
+      aria-labelledby="comments-heading"
+      className="mt-10 scroll-mt-24 border-t border-[var(--color-border)] pt-9"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <MessageSquare
+            className="h-4 w-4 shrink-0 text-[var(--color-primary)] sm:h-5 sm:w-5"
+            aria-hidden="true"
+          />
+          <h2
+            id="comments-heading"
+            className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl"
+          >
+            Comments{' '}
+            <span className="font-semibold text-[var(--color-text-muted)] tabular-nums">
+              ({hydrated ? comments.length : 0})
+            </span>
+          </h2>
+        </div>
+      </div>
+
+      {/* Preview Mode Notice */}
+      <div className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)] sm:gap-2.5 sm:p-3.5 sm:text-xs">
+        <Info
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
+          aria-hidden="true"
+        />
+        <span>
+          <strong className="font-semibold text-[var(--color-text)]">UI Preview Mode:</strong>{' '}
+          Views, likes, and comments are stored locally in your browser via{' '}
+          <code className="font-mono text-[10px] sm:text-[11px]">localStorage</code>{' '}
+          until connected to a backend database.
+        </span>
+      </div>
+
+      {storageWarning && (
+        <div
+          role="alert"
+          className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface)] p-3 text-xs text-[var(--color-text)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+          <span>{storageWarning}</span>
+        </div>
+      )}
+
+      {postedBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-3 text-xs text-[var(--color-text)]"
+        >
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+          <span>Your comment has been added to this browser preview.</span>
+        </div>
+      )}
+
+      {/* Comment Form */}
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="mt-5 space-y-3.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
+      >
+        <div>
+          <label
+            htmlFor="comment-author-name"
+            className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+          >
+            Name
+          </label>
+          <input
+            id="comment-author-name"
+            name="name"
+            type="text"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your name"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'comment-name-error' : undefined}
+            className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:text-sm"
+          />
+          {errors.name && (
+            <p id="comment-name-error" className="mt-1 text-xs font-medium text-[var(--color-primary)]">
+              {errors.name}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="comment-body"
+            className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
+          >
+            Comment
+          </label>
+          <textarea
+            id="comment-body"
+            name="message"
+            rows={3}
+            required
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Share your thoughts or ask a question about this topic..."
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? 'comment-body-error' : undefined}
+            className="theme-transition w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:text-sm"
+          />
+          {errors.message && (
+            <p id="comment-body-error" className="mt-1 text-xs font-medium text-[var(--color-primary)]">
+              {errors.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            className="theme-transition inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[44px] sm:px-6 sm:text-sm"
+            style={{ boxShadow: 'var(--shadow-button)' }}
+          >
+            Post Comment
+            <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+
+      {/* Comments List */}
+      <div className="mt-5 space-y-3">
+        {hydrated && comments.length > 0 ? (
+          comments.map((item) => (
+            <div
+              key={item.id}
+              className="theme-transition rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-xs font-bold text-[var(--color-primary)] sm:h-9 sm:w-9"
+                  >
+                    {getInitials(item.name)}
+                  </span>
+                  <div className="leading-snug">
+                    <p className="text-xs font-bold text-[var(--color-text)] sm:text-sm">
+                      {item.name}
+                    </p>
+                    <p className="text-[11px] text-[var(--color-text-muted)]">
+                      {formatCommentDate(item.createdAt)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => deleteComment(item.id)}
+                  aria-label={`Remove comment by ${item.name}`}
+                  className="theme-transition inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-primary)]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-secondary)] sm:text-sm">
+                {item.message}
+              </p>
+            </div>
+          ))
+        ) : (
+          <p className="rounded-2xl border border-dashed border-[var(--color-border)] px-5 py-6 text-center text-xs text-[var(--color-text-muted)] sm:text-sm">
+            No comments yet. Be the first to share your thoughts above.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function useSlugEngagement(slug: string) {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      let set = listenersBySlug.get(slug);
+      if (!set) {
+        set = new Set();
+        listenersBySlug.set(slug, set);
+      }
+      set.add(onStoreChange);
+
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+          onStoreChange();
+        }
+      };
+      window.addEventListener('storage', onStorage);
+
+      return () => {
+        set?.delete(onStoreChange);
+        window.removeEventListener('storage', onStorage);
+      };
+    },
+    [slug],
+  );
+
+  const state = useSyncExternalStore(
+    subscribe,
+    () => readSnapshot(slug),
+    () => EMPTY_STATE,
+  );
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  const toggleLike = useCallback(() => {
+    const current = readSnapshot(slug);
+    const nextLiked = !current.liked;
+    const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
+    writeEngagement(slug, {
+      ...current,
+      liked: nextLiked,
+      likes: nextLikes,
+    });
+  }, [slug]);
+
+  return { hydrated, state, toggleLike };
+}
+
+export function CardLikeButton({
+  slug,
+  title,
+}: {
+  slug: string;
+  title: string;
+}) {
+  const { hydrated, state, toggleLike } = useSlugEngagement(slug);
+  const likesCount = hydrated ? state.likes : 0;
+  const isLiked = hydrated && state.liked;
+
+  return (
+    <button
+      type="button"
+      onClick={toggleLike}
+      aria-pressed={isLiked}
+      aria-label={isLiked ? `Unlike ${title} (${likesCount})` : `Like ${title} (${likesCount})`}
+      className={`theme-transition absolute top-2 right-2 z-20 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold backdrop-blur-xs sm:top-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs ${
+        isLiked
+          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-xs'
+          : 'border-white/15 bg-black/70 text-white hover:border-[var(--color-primary)] hover:bg-black/85'
+      }`}
+    >
+      <Heart
+        className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${isLiked ? 'fill-current' : 'text-[var(--color-primary)]'}`}
+        aria-hidden="true"
+      />
+      <span className="tabular-nums">{likesCount}</span>
+    </button>
+  );
+}
+
+export function CardViewsStat({ slug }: { slug: string }) {
+  const { hydrated, state } = useSlugEngagement(slug);
+  const viewsCount = hydrated ? state.views : 0;
+
+  return (
+    <span
+      title={`${viewsCount} views`}
+      className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-text-muted)] sm:gap-1.5 sm:text-xs"
+    >
+      <Eye className="h-3 w-3 shrink-0 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+      <span className="tabular-nums">{viewsCount}</span>
+      <span className="sr-only">views</span>
+    </span>
+  );
+}

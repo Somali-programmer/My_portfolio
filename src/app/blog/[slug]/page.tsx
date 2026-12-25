@@ -9,11 +9,20 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  PenLine,
 } from 'lucide-react';
 import { BLOG_ARTICLES, PROFILE } from '@/data/portfolio';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { GitHubIcon } from '@/components/icons/BrandIcons';
+import {
+  ArticleCommentsSection,
+  ArticleEngagementFooter,
+  ArticleEngagementProvider,
+  ArticleHeaderStats,
+  CardLikeButton,
+  CardViewsStat,
+} from '@/components/blog/ArticleEngagement';
 
 interface BlogArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -66,7 +75,8 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
       <SiteHeader activeSection="blog" isSubpage />
 
       <main id="main-content" className="pb-12 sm:pb-16 lg:pb-20">
-        <article>
+        <ArticleEngagementProvider slug={article.slug} title={article.title}>
+          <article>
           {/* Full-bleed Hero Cover Image */}
           <div className="relative h-[240px] w-full overflow-hidden bg-[var(--color-surface-soft)] sm:h-[360px] lg:h-[460px]">
             <Image
@@ -105,22 +115,32 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 {article.title}
               </h1>
 
-              {/* Single-line metadata row ending with horizontal divider */}
+              {/* Metadata row + Views / Likes / Comments / Share + @Somali-programmer */}
               <div className="mt-4 w-full border-b border-[var(--color-border)] pb-4 sm:mt-5">
-                <div className="flex flex-nowrap items-center gap-x-2.5 overflow-x-auto whitespace-nowrap text-[11px] font-medium text-[var(--color-text-muted)] [scrollbar-width:none] sm:gap-x-3.5 sm:text-xs md:text-[13px] [&::-webkit-scrollbar]:hidden">
-                  <span className="inline-flex shrink-0 items-center gap-1">
-                    <Calendar className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                    <span>{article.publishedAt}</span>
-                  </span>
-                  <span className="shrink-0 opacity-50" aria-hidden="true">·</span>
-                  <span className="inline-flex shrink-0 items-center gap-1">
-                    <Clock className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                    <span>{article.readTime}</span>
-                  </span>
-                  <span className="shrink-0 opacity-50" aria-hidden="true">·</span>
-                  <span className="shrink-0 font-semibold text-[var(--color-text)]">
-                    @{PROFILE.handle}
-                  </span>
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[var(--color-text-muted)] sm:gap-x-3 sm:text-xs md:text-[13px]">
+                    <span className="font-semibold tracking-normal text-[var(--color-primary)] uppercase sm:tracking-wide">
+                      {article.category}
+                    </span>
+                    <span className="opacity-50" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Calendar className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                      <span>{article.publishedAt}</span>
+                    </span>
+                    <span className="opacity-50" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Clock className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                      <span>{article.readTime}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex w-full items-center justify-between gap-3 lg:w-auto lg:justify-end">
+                    <ArticleHeaderStats />
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--color-text-muted)] sm:text-xs md:text-[13px]">
+                      <PenLine className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                      <span>@{PROFILE.handle}</span>
+                    </span>
+                  </div>
                 </div>
               </div>
             </header>
@@ -226,6 +246,10 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 </section>
               )}
 
+              <ArticleEngagementFooter />
+
+              <ArticleCommentsSection />
+
               {/* Action footer */}
               <div className="mt-10 flex flex-col gap-4 border-t border-[var(--color-border)] pt-7 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs leading-relaxed text-[var(--color-text-muted)] sm:text-sm">
@@ -276,58 +300,68 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
 
                 <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-5">
                   {relatedArticles.map((related) => (
-                    <Link
+                    <article
                       key={related.id}
-                      href={`/blog/${related.slug}`}
-                      className="theme-transition group flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:rounded-2xl"
+                      className="theme-transition group relative flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] sm:rounded-2xl"
                       style={{ boxShadow: 'var(--shadow-card)' }}
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)] sm:aspect-[16/9]">
-                        <Image
-                          src={related.coverImage}
-                          alt={related.coverAlt}
-                          fill
-                          sizes="(max-width: 768px) 50vw, 50vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <span className="absolute top-2 left-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-md border border-white/15 bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white uppercase backdrop-blur-xs sm:top-3 sm:left-3 sm:max-w-[calc(100%-1.5rem)] sm:px-2.5 sm:py-1 sm:text-[11px]">
-                          {related.category}
-                        </span>
-                      </div>
-                      <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                        <h3 className="line-clamp-2 text-[12px] font-bold leading-snug text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)] sm:line-clamp-none sm:text-base">
-                          {related.title}
-                        </h3>
-                        <p className="mt-1.5 line-clamp-2 flex-1 text-[10px] leading-relaxed text-[var(--color-text-secondary)] sm:mt-2 sm:line-clamp-none sm:text-xs">
-                          {related.excerpt}
-                        </p>
-                        <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[var(--color-border)] pt-2 sm:mt-4 sm:gap-2.5 sm:pt-3">
-                          <div className="flex min-w-0 flex-col gap-0.5 text-[9px] font-medium text-[var(--color-text-muted)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5 sm:text-[11px]">
-                            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                              <Calendar className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
-                              <span className="truncate">{related.publishedAt}</span>
-                            </span>
-                            <span className="hidden sm:inline" aria-hidden="true">·</span>
-                            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                              <Clock className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
-                              <span className="truncate">{related.readTime}</span>
-                            </span>
-                          </div>
-                          <span
-                            aria-hidden="true"
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-7 sm:w-7"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <CardLikeButton slug={related.slug} title={related.title} />
+
+                      <Link
+                        href={`/blog/${related.slug}`}
+                        className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]"
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)] sm:aspect-[16/9]">
+                          <Image
+                            src={related.coverImage}
+                            alt={related.coverAlt}
+                            fill
+                            sizes="(max-width: 768px) 50vw, 50vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                          <span className="absolute top-2 left-2 z-10 max-w-[calc(100%-4.25rem)] truncate rounded-md border border-white/15 bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white uppercase backdrop-blur-xs sm:top-3 sm:left-3 sm:max-w-[calc(100%-5.5rem)] sm:px-2.5 sm:py-1 sm:text-[11px]">
+                            {related.category}
                           </span>
                         </div>
-                      </div>
-                    </Link>
+                        <div className="flex flex-1 flex-col p-2.5 sm:p-5">
+                          <h3 className="line-clamp-2 text-[12px] font-bold leading-snug text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)] sm:line-clamp-none sm:text-base">
+                            {related.title}
+                          </h3>
+                          <p className="mt-1.5 line-clamp-2 flex-1 text-[10px] leading-relaxed text-[var(--color-text-secondary)] sm:mt-2 sm:line-clamp-none sm:text-xs">
+                            {related.excerpt}
+                          </p>
+                          <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[var(--color-border)] pt-2 sm:mt-4 sm:gap-2.5 sm:pt-3">
+                            <div className="flex min-w-0 flex-col gap-0.5 text-[9px] font-medium text-[var(--color-text-muted)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5 sm:text-[11px]">
+                              <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                                <Calendar className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
+                                <span className="truncate">{related.publishedAt}</span>
+                              </span>
+                              <span className="hidden sm:inline" aria-hidden="true">·</span>
+                              <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                                <Clock className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
+                                <span className="truncate">{related.readTime}</span>
+                              </span>
+                            </div>
+                            <div className="flex shrink-0 flex-col items-end justify-between gap-1 sm:gap-1.5">
+                              <CardViewsStat slug={related.slug} />
+                              <span
+                                aria-hidden="true"
+                                className="flex h-5 w-5 items-center justify-center rounded-md text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-6 sm:w-6"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    </article>
                   ))}
                 </div>
               </section>
             )}
           </div>
         </article>
+        </ArticleEngagementProvider>
       </main>
 
       <SiteFooter isSubpage />
