@@ -98,24 +98,16 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
             </div>
           </div>
 
-          {/* Title + Excerpt + Single-Line Metadata Bar + Horizontal Line */}
+          {/* Title + Single-Line Metadata Bar + Horizontal Line */}
           <div className="portfolio-container">
-            <header className="mx-auto max-w-[74ch] -mt-6 relative z-10 sm:-mt-10">
-              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-[var(--color-text)] sm:text-3xl lg:text-[2.6rem]">
+            <header className="relative z-10 -mt-6 w-full sm:-mt-10">
+              <h1 className="w-full text-[clamp(1.4rem,3vw,2.75rem)] font-extrabold leading-[1.15] tracking-tight text-[var(--color-text)] [text-wrap:initial]">
                 {article.title}
               </h1>
 
-              <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)] sm:mt-4 sm:text-base lg:text-lg">
-                {article.excerpt}
-              </p>
-
               {/* Single-line metadata row ending with horizontal divider */}
-              <div className="mt-6 border-b border-[var(--color-border)] pb-4">
+              <div className="mt-4 w-full border-b border-[var(--color-border)] pb-4 sm:mt-5">
                 <div className="flex flex-nowrap items-center gap-x-2.5 overflow-x-auto whitespace-nowrap text-[11px] font-medium text-[var(--color-text-muted)] [scrollbar-width:none] sm:gap-x-3.5 sm:text-xs md:text-[13px] [&::-webkit-scrollbar]:hidden">
-                  <span className="shrink-0 font-semibold tracking-wide text-[var(--color-primary)] uppercase">
-                    {article.category}
-                  </span>
-                  <span className="shrink-0 opacity-50" aria-hidden="true">·</span>
                   <span className="inline-flex shrink-0 items-center gap-1">
                     <Calendar className="h-3 w-3 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                     <span>{article.publishedAt}</span>
@@ -134,7 +126,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
             </header>
 
             {/* Article Body */}
-            <div className="mx-auto max-w-[74ch]">
+            <div className="max-w-4xl">
               {/* Overview */}
               {article.overview && (
                 <section aria-labelledby="overview-heading" className="mt-8 sm:mt-10">
@@ -264,7 +256,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
             {relatedArticles.length > 0 && (
               <section
                 aria-labelledby="related-heading"
-                className="mx-auto mt-14 max-w-5xl border-t border-[var(--color-border)] pt-10"
+                className="mt-14 w-full border-t border-[var(--color-border)] pt-10"
               >
                 <div className="flex items-center justify-between gap-4">
                   <h2
