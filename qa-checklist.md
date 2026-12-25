@@ -4,8 +4,8 @@
 - [ ] Dark desktop compared with `assets/dark-mode-desktop-reference.png`.
 - [ ] Dark mobile compared with `assets/dark-mode-mobile-reference.png`.
 - [ ] Light desktop compared with `assets/light-mode-desktop-reference.png`.
-- [ ] Light mobile reviewed against the shared mobile layout and available light desktop reference; no dedicated light mobile reference currently exists.
-- [ ] Header, hero, highlights, About, Skills and Projects align consistently.
+- [ ] Light mobile reviewed against the shared responsive layout; no dedicated light mobile reference exists.
+- [ ] Header, Hero, highlights, About, Skills, Projects and Blog align consistently.
 - [ ] No excessive glow, gradients or decorative clutter.
 
 ## Theme behavior
@@ -22,27 +22,35 @@
 - [ ] No horizontal overflow.
 - [ ] Mobile menu works; touch targets are at least 44×44px.
 
-## Asset paths
-- [ ] All repository documentation references use `assets/<exact-filename>`.
-- [ ] Referenced assets exist in the current `assets/` directory.
-- [ ] No references remain to missing `light-mode-mobile-reference.png` or `light-mode-reference-combined.png`.
-- [ ] Website code uses public URL paths only after assets are intentionally copied into the website's `public/` directory.
+## Asset integrity
+- [ ] Three canonical references exist under root `assets/`.
+- [ ] Original source/identity assets under root `assets/` remain intact.
+- [ ] Active website images under `public/images/` and `src/assets/images/` resolve correctly.
+- [ ] No temporary AI Studio screenshots are imported or referenced by application code.
+- [ ] Website uses public URL paths for files in `public/` and imports files from `src/assets/` correctly.
 
 ## Content integrity
-- [ ] Name and role approved.
+- [ ] Name and professional title approved.
 - [ ] Education wording approved.
 - [ ] Skills confirmed.
-- [ ] Project descriptions/roles/links confirmed.
-- [ ] Experience dates/wording confirmed.
+- [ ] Project descriptions, roles and links confirmed.
+- [ ] Experience wording/dates confirmed.
 - [ ] Email/social links verified.
 - [ ] No invented metrics, testimonials, credentials or claims.
 - [ ] Real owner-approved photo used.
 
+## Blog and contact preview behavior
+- [ ] Blog listing and article routes render.
+- [ ] Search and category filters work.
+- [ ] Browser-local engagement is clearly understood as preview-only, not globally persistent.
+- [ ] Contact preview does not claim messages are delivered.
+
 ## Accessibility and quality
 - [ ] Semantic headings and landmarks.
 - [ ] Keyboard navigation and visible focus work.
+- [ ] Dialog focus trap, Escape close and focus restoration work.
 - [ ] Contrast checked in both themes.
 - [ ] Images have appropriate alt text.
 - [ ] Reduced motion respected.
 - [ ] Forms have labels and validation.
-- [ ] Lint, typecheck, tests and production build pass.
+- [ ] Lint, typecheck, tests and production build pass in the project runtime.

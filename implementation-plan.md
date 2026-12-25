@@ -1,172 +1,142 @@
-# Repository Implementation Plan
+# Mawliid Portfolio — Implementation Plan
 
 **Repository:** `Somali-programmer/My_portfolio`  
-**Branch:** `main` (documentation baseline only)  
-**Approved stack:** Next.js App Router, TypeScript, Tailwind CSS, Supabase, Vercel  
-**Scope:** Public portfolio + full Supabase CMS/Admin Dashboard + Blog
+**Active branch:** `main` (owner-approved)  
+**Approved stack:** Next.js App Router, React 19, TypeScript strict, Tailwind CSS v4, Supabase and Vercel  
+**Goal:** Evolve the implemented public portfolio into a secure, maintainable full-stack portfolio with an owner-only Admin Dashboard and CMS.
 
-## 0. Current repository status
-The repository currently contains the design/specification pack and `assets/` references. It does not yet have an established application scaffold or package manifest. Do not assume an existing framework or overwrite application code. First inspect the repository tree, then scaffold the application in a reviewed feature branch.
+## 0. Current repository baseline
 
-## 1. Branch and commit workflow
-- Keep `main` production-ready.
-- Create `feature/app-foundation`, then focused branches such as `feature/theme-system`, `feature/public-pages`, `feature/supabase-auth`, `feature/cms-projects`, `feature/cms-blog`, `feature/contact-form` and `feature/seo`.
-- Use small commits with descriptive messages.
-- Open PRs to `main`; review build, lint, typecheck, tests, security and Vercel preview before merge.
-- Do not let multiple AI tools edit the same files concurrently.
-- Keep these documents as shared source of truth for ChatGPT, Claude and Google AI Studio.
+The repository contains a Next.js App Router application; it is no longer documentation-only.
 
-## 2. Planned repository structure
+### Implemented
+- Next.js root layout and public home route.
+- Dark/Light theme system and responsive navigation.
+- Hero, highlights, About/Education, Skills, Projects, Experience, Blog preview, Contact preview and Footer.
+- Blog listing at `/blog` and article route at `/blog/[slug]`.
+- Blog search/category filtering and browser-local engagement preview.
+- Metadata API and Person JSON-LD baseline.
+- Typed local portfolio data and service modules.
+
+### Known preview limitations
+- Portfolio and Blog content are currently local source data, not CMS-managed.
+- Blog likes, views and comments use browser storage and are not shared across visitors.
+- Contact form stores preview drafts locally; it does not deliver or persist messages on a server.
+- Supabase, Admin Dashboard, CMS, server-side contact delivery and production deployment verification are not implemented.
+- Automated test suite and CI workflow still need to be established/verified.
+
+## 1. Development rules
+- Work on owner-approved `main` unless the owner changes the branch workflow.
+- Never force-push, reset or rewrite Git history.
+- Use focused commits and inspect diffs before each change.
+- Do not let multiple AI agents edit the same files concurrently.
+- Keep Server Components as default and add client boundaries only for browser interactions.
+- Do not invent personal facts, project metrics, credentials, URLs or achievements.
+- Preserve active assets and the three canonical references.
+
+## 2. Actual application structure
 
 ```text
-my_portfolio/
-├── assets/                         # Existing design/reference assets
-├── public/
-│   ├── images/                     # Approved production images only
-│   ├── fonts/
-│   └── favicon.ico
-├── src/
-│   ├── app/
-│   │   ├── (public)/
-│   │   │   ├── page.tsx
-│   │   │   ├── about/page.tsx
-│   │   │   ├── skills/page.tsx
-│   │   │   ├── projects/page.tsx
-│   │   │   ├── projects/[slug]/page.tsx
-│   │   │   ├── blog/page.tsx
-│   │   │   ├── blog/[slug]/page.tsx
-│   │   │   └── contact/page.tsx
-│   │   ├── admin/
-│   │   │   ├── login/page.tsx
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx
-│   │   │   ├── projects/
-│   │   │   ├── blog/
-│   │   │   ├── messages/
-│   │   │   └── media/
-│   │   ├── api/contact/route.ts
-│   │   ├── sitemap.ts
-│   │   ├── robots.ts
-│   │   ├── layout.tsx
-│   │   └── globals.css
-│   ├── components/{ui,layout,sections,projects,blog,admin}/
-│   ├── lib/{supabase,data,validation,seo,security}/
-│   ├── hooks/
-│   ├── types/
-│   └── config/
-├── supabase/migrations/
-├── tests/{unit,integration,e2e}/
-├── .env.example
-├── .gitignore
-├── package.json
-└── README.md
+assets/                    # Canonical visual references + original identity/source images
+public/images/             # Active logo, favicon and hero imagery
+src/
+  app/                     # Home, Blog listing, Blog article, root layout and CSS
+  assets/images/           # Imported project and Blog preview covers
+  components/               # Blog, icons, layout, sections, theme and UI
+  data/portfolio.ts        # Typed local preview content
+  services/                # Local data access modules
+  types/portfolio.ts       # Domain types
 ```
 
-## 3. Phased implementation
+## 3. Phased roadmap and gates
 
-### Phase 0 — Preflight and content audit
-- Confirm repository is documentation-first; inspect GitHub tree before scaffolding.
-- Confirm package manager and supported Node.js runtime.
-- Confirm public domain, owner-approved hero photo, CV, email, social URLs and exact biography.
-- Confirm factual project details and links for JAC, AllaaHub, Shaam Show and other approved projects.
-- Create issues and acceptance criteria.
-**Gate:** no invented content; scaffold plan approved.
+### Phase 1 — Public portfolio and Blog UI
+**Status: Implemented; feature-by-feature review remains.**
+- Home and portfolio sections.
+- Both themes and responsive navigation.
+- Projects presentation and case-study modal.
+- Blog listing, article route, search and category filtering.
+- Contact preview form.
+**Gate:** feature-specific visual, functional, responsive and accessibility review.
 
-### Phase 1 — Application foundation
-- Scaffold current stable Next.js App Router with TypeScript and Tailwind CSS.
-- Configure strict TypeScript, linting and formatting.
-- Configure path aliases, fonts, global layout and error/not-found boundaries.
-- Add scripts: dev, build, start, lint, typecheck and test.
-- Copy only approved production images from root `assets/` into `public/images/`; keep design reference mockups in `assets/`.
-**Gate:** clean install, lint, typecheck and production build.
+### Phase 2 — Repository quality baseline
+**Status: Documentation and repository cleanup baseline refreshed.**
+- Remove verified duplicate references and obsolete one-time prompts.
+- Remove temporary AI Studio screenshots only after checking repository references.
+- Keep original source assets, canonical design references and active website images.
+- Run lint, typecheck and production build in the project runtime.
+- Add unit/integration/E2E testing strategy and CI workflow.
+**Gate:** clean repository, synchronized docs and recorded real validation results.
 
-### Phase 2 — Design system and themes
-- Translate `design-tokens.json` into CSS custom properties.
-- Implement shared design primitives and responsive container.
-- Add accessible system/light/dark theme preference and no-flash initialization.
-- Implement shared header, mobile navigation, footer, buttons, cards and typography.
-- Compare both themes against available reference images.
-**Gate:** both themes coherent, same content/layout, no flash or layout shift.
-
-### Phase 3 — Public website
-- Implement Home, About, Skills, Projects and Contact.
-- Build project listing and detail routes with stable slugs.
-- Use Server Components and server-side data access.
-- Use verified facts, images, skills and links only.
-- Add loading, empty, error and not-found states.
-**Gate:** responsive public pages with crawlable content and functional links.
-
-### Phase 4 — Supabase foundation and security
-- Create Supabase project and configure local, preview and production environment variables.
-- Install `@supabase/supabase-js` and `@supabase/ssr`.
+### Phase 3 — Supabase foundation
+- Create Supabase project and environment configuration.
+- Add `@supabase/supabase-js` and `@supabase/ssr`.
 - Implement browser/server clients and cookie-based session handling.
-- Add SQL migrations for `projects`, `blog_posts` and `contact_messages`.
-- Enable and test RLS policies.
-- Create media storage bucket and policies.
-- Provision one owner account; disable public sign-up.
-**Gate:** anon cannot read drafts/private messages or mutate CMS; owner can perform authorized operations.
+- Create SQL migrations for projects, blog posts, contact messages and any required engagement model.
+- Enable and test RLS.
+**Gate:** anonymous users can read only public published content; private records and mutations are protected.
 
-### Phase 5 — Admin dashboard and Projects CMS
-- Build login/logout and protected admin layout.
-- Add dashboard overview.
-- Implement project create/read/update/delete, draft/publish, featured ordering, slug validation and image upload.
-- Revalidate project routes after successful changes.
-- Add confirmation for destructive actions and useful form errors.
-**Gate:** owner manages projects end-to-end; public sees published projects only.
+### Phase 4 — Authentication and authorization
+- Provision one owner account; disable public registration.
+- Implement login/logout and session refresh.
+- Enforce owner authorization on every protected page, Server Action and Route Handler.
+**Gate:** unauthenticated and non-owner users cannot access admin data or mutations.
 
-### Phase 6 — Blog CMS
-- Implement blog post CRUD, draft/publish, slug, excerpt, body, cover image and SEO fields.
-- Add public blog index and post detail pages.
-- Generate per-post metadata and accurate BlogPosting JSON-LD.
-- Revalidate listing/detail pages after publish or edit.
-- Ensure drafts are not accessible publicly.
-**Gate:** owner publishes and updates articles; public pages have stable URLs and metadata.
+### Phase 5 — Admin Dashboard foundation
+- Protected Admin layout and navigation.
+- Overview page and operational states.
+- Accessible forms, loading, empty and error states.
+**Gate:** owner-only dashboard works securely on mobile and desktop.
 
-### Phase 7 — Contact workflow
-- Build accessible contact form with server-side schema validation.
-- Add abuse/rate protection, safe response messages and spam controls.
-- Store messages in `contact_messages`.
-- Show messages in owner-only admin with unread/read/archive status.
-- Ensure messages are never exposed through public queries.
-**Gate:** valid messages persist; invalid/spam requests are rejected; messages remain private.
+### Phase 6 — Projects CMS
+- Project CRUD, draft/publish, slug validation, featured ordering and image association.
+- Public pages query only published projects.
+- Revalidate affected routes after mutations.
+**Gate:** owner manages projects end-to-end; public visitors cannot mutate or read drafts.
 
-### Phase 8 — SEO and performance
-- Add metadataBase, title template, canonical metadata and Open Graph/Twitter cards.
-- Implement sitemap and robots routes; include published content only.
-- Add truthful Person, BlogPosting and BreadcrumbList JSON-LD where appropriate.
-- Optimize images, fonts, caching and client bundle size.
-- Validate semantic HTML, headings, internal links and alt text.
-- Connect Google Search Console after production domain verification.
-**Gate:** metadata and sitemap verified; private/draft URLs excluded; performance issues addressed.
+### Phase 7 — Blog CMS
+- Article CRUD, draft/publish, categories, slug, excerpt, content, cover and SEO fields.
+- Safe Markdown/editor rendering.
+- Public Blog routes read published content only.
+- Replace browser-local engagement preview with a deliberate, abuse-protected persistence design only if the owner approves likes/comments/views as product features.
+**Gate:** owner can publish and edit articles; drafts remain private; public metadata is accurate.
 
-### Phase 9 — QA, security and deployment
-- Unit tests for validation, slug helpers and content utilities.
-- Integration tests for data access, authorization and RLS.
-- E2E tests for navigation, theme, contact, login, project CRUD and blog publishing.
-- Test widths 320, 360, 375, 390, 768, 1024, 1280 and 1440px.
-- Test keyboard, focus, contrast and reduced motion.
-- Connect GitHub to Vercel; configure Preview and Production environment variables separately.
-- Verify preview deployment before production release.
-- Confirm HTTPS, domain, redirects, sitemap, robots and production logs.
-**Gate:** no critical security or functional bugs; CI checks and production build pass.
+### Phase 8 — Contact workflow
+- Server-side validation and abuse/rate protection.
+- Persist messages in a private table.
+- Owner-only inbox with unread/read/archive states.
+- Add delivery provider only after provider and sender identity are confirmed.
+**Gate:** messages persist privately and the UI reports truthful submission status.
 
-## 4. Quality gates and CI
-For every PR: install dependencies using the committed lockfile; run lint, TypeScript typecheck, unit/integration tests and production build; review Vercel Preview; inspect changed files and security-sensitive code. Never mark a test as passed unless it actually ran and passed.
+### Phase 9 — Storage and media management
+- Supabase Storage bucket and access policies.
+- MIME/size validation, safe filenames and owner-only upload/delete.
+- Associate media with projects and Blog posts.
+**Gate:** only authorized owner can mutate media; public reads are limited to intended published assets.
 
-## 5. Environment management
-- `.env.local` is local-only and ignored by Git.
-- `.env.example` contains variable names and empty placeholders only.
-- Configure Preview and Production secrets independently in Vercel.
-- Never paste secrets into prompts, commits, screenshots or logs.
-- Prefer anon/public key with RLS for normal user-scoped requests.
-- Service-role credentials are server-only and should be avoided unless a specific trusted operation requires them.
+### Phase 10 — SEO, QA, CI/CD and deployment
+- Canonical URL, metadataBase, Open Graph/Twitter, sitemap and robots.
+- Accurate Article/BlogPosting structured data.
+- Unit, integration and E2E coverage.
+- GitHub Actions checks and Vercel Preview validation.
+- Accessibility, responsive, performance and security audits.
+**Gate:** checks pass in CI; preview verified; production launch approved by owner.
 
-## 6. Out of scope unless separately approved
-- Public user accounts or multi-author roles.
-- Payments, newsletter provider, analytics platform and comments.
-- Complex rich-text editor beyond a safe Markdown/content editor.
-- Separate backend service.
-- Framer as a second editor for the same codebase.
+## 4. Required checks
+Run in the real project environment:
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Relevant automated tests once configured.
 
-## 7. Definition of done
-The public website is fast, accessible, responsive and SEO-ready; both themes work consistently; the owner can securely manage projects and blog posts; contact messages are private; media upload policies are enforced; RLS and server authorization are tested; GitHub PR checks pass; Vercel preview and production deployments are verified.
+Never report a command as passed unless it actually ran and completed successfully.
+
+## 5. Environment and secrets
+- Keep local secrets in ignored `.env.local`.
+- `.env.example` contains variable names with empty placeholders only.
+- Configure Preview and Production environment variables separately.
+- Never commit service-role credentials or expose them to client bundles.
+- Prefer user-scoped server clients and RLS.
+
+## 6. Explicitly out of scope until approved
+Public user accounts, multi-author workflows, payments, newsletter provider, third-party analytics, complex rich-text editing and a separate backend service.

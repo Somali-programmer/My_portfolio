@@ -2,86 +2,67 @@
 
 **Repository:** `Somali-programmer/My_portfolio`  
 **Active branch:** `main` (owner-approved)  
-**Current architecture:** Next.js App Router (`next` 16.5.3) + React 19 + TypeScript (strict) + Tailwind CSS v4 (PostCSS) + ESLint + npm  
-**Status:** Public dual-theme portfolio migrated and polished; backend/CMS deferred.
+**Current architecture:** Next.js 16 App Router + React 19 + strict TypeScript + Tailwind CSS v4 + ESLint + npm  
+**Current phase:** Public portfolio and local-data Blog experience implemented; backend/CMS remain deferred.
 
-## 1. Source-of-truth documents
-Keep these aligned when making changes:
+## 1. Source of truth
+Keep these current:
 - `README.md`
-- `technical-architecture.md`
+- `AI_AGENT_INSTRUCTIONS.md`
 - `implementation-plan.md`
+- `technical-architecture.md`
 - `system-design.md`
 - `design-tokens.json`
 - `theme-specification.md`
 - `component-specification.md`
 - `qa-checklist.md`
-- `AI_AGENT_INSTRUCTIONS.md`
-- `GOOGLE_AI_STUDIO_START_PROMPT.md`
 
-Original reference imagery under root `assets/` is preserved intact and must not be deleted or overwritten.
+Do not rely on retired one-time start prompts. Read the persistent instructions and current repository state before editing.
 
-## 2. Approved technology & architecture rules
-- Next.js App Router with Server Components by default and minimal `'use client'` islands.
-- TypeScript with strict mode (`tsconfig.json`, `@/*` path alias).
-- Tailwind CSS v4 via `@tailwindcss/postcss` and `postcss.config.mjs`.
-- ESLint flat config (`eslint.config.mjs`) with `eslint-config-next`.
-- Single npm lockfile (`package-lock.json`). Do not reintroduce Vite or `bun.lock`.
-- Default Next.js Image optimization (`next/image`) enabled — disable only if a verified runtime incompatibility requires it.
-- Planned backend/hosting: Supabase (PostgreSQL, Auth, Storage, RLS) and Vercel.
+## 2. Current implemented scope
+- Next.js App Router home route and shared root layout.
+- Dual-theme design system using canonical tokens, CSS variables and persistent theme preference.
+- Responsive navigation, mobile drawer and scroll-spy.
+- Hero, highlights, About/Education, filterable Skills, Projects case-study dialog, Experience, Blog preview, Contact preview and Footer.
+- Blog listing route `/blog`, article route `/blog/[slug]`, search and category filtering.
+- Blog engagement interactions currently use browser-local storage; they are not globally persistent.
+- Contact form is preview-only and stores local drafts; no message delivery is implemented.
+- Next.js Metadata API and Person JSON-LD baseline.
 
-## 3. Completed vs. deferred phases
+## 3. Approved architecture
+- Next.js App Router; Server Components by default.
+- Strict TypeScript.
+- Tailwind CSS v4 via `@tailwindcss/postcss`.
+- ESLint flat config and npm.
+- Future backend: Supabase PostgreSQL, Auth, Storage and RLS.
+- Future hosting: Vercel.
 
-### Completed
-- **Next.js App Router migration:** Replaced the previous Vite + React SPA with Next.js App Router (`src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`).
-- **Dual-theme design system:** Exact `design-tokens.json` tokens (Dark `#0B0D10`/`#FF7900`, Light `#F8FAFC`/`#0C24FB`), `@custom-variant dark`, pre-paint `beforeInteractive` script, `suppressHydrationWarning`, and SSR-safe `ThemeProvider` + `ThemeToggle`.
-- **Public single-page portfolio UI:** Header with scroll-spy & accessible mobile drawer, Split Hero (`HeroPortrait` with `next/image`), Verified Highlights Strip, About & Education + Quote, filterable Skills (`role="group"` + `aria-pressed`), Featured Projects + focus-trapped modal (`AccessibleDialog`), Experience & Foundation, Technical Writing outline modal, Preview-Mode Contact Form (`localStorage` draft only with explicit error handling and never implying delivery), and Footer.
-- **Metadata & baseline SEO:** Next.js Metadata API tags and verified `Person` JSON-LD.
+## 4. Deferred work
+1. Supabase schema, migrations, server/browser clients and RLS.
+2. Owner-only authentication and authorization.
+3. Admin Dashboard.
+4. Projects CMS.
+5. Blog CMS and persistent engagement.
+6. Contact submission, private inbox and server-side delivery.
+7. Storage/media management.
+8. SEO completion, automated tests, CI/CD and production deployment.
 
-### Deferred (do not start without owner approval)
-- **Supabase foundation:** Database schema, migrations, types, Auth, Storage, RLS, and server data helpers.
-- **Owner Admin Dashboard & CMS:** Login, overview, project CRUD, blog CRUD, media uploads, and contact inbox.
-- **Multi-route expansion & live Blog:** `/projects/[slug]`, `/blog/[slug]`, published article publishing workflow.
-- **Live Contact endpoint:** `/api/contact` with server-side validation, spam/rate protection, and persistence.
-- **Production SEO & Deployment:** `sitemap.ts`, `robots.ts`, `NEXT_PUBLIC_SITE_URL`, Vercel preview/production setup.
+## 5. Asset rules
+- Canonical design references retained: `assets/dark-mode-desktop-reference.png`, `assets/dark-mode-mobile-reference.png`, `assets/light-mode-desktop-reference.png`.
+- Original owner/source identity images under root `assets/` are retained.
+- Active website assets are under `public/images/` and `src/assets/images/`.
+- Do not recreate temporary AI Studio screenshots or duplicate reference copies in the repository.
+- No dedicated light-mode mobile reference exists.
 
-## 4. Actual current project layout
-```text
-src/
-  app/                layout.tsx, page.tsx, globals.css
-  assets/images/      Three generated preview project cover images
-  components/
-    icons/            BrandIcons.tsx
-    layout/           PortfolioNavShell.tsx, SiteHeader.tsx, SiteFooter.tsx
-    sections/         HeroSection.tsx, HeroPortrait.tsx, HighlightsStrip.tsx,
-                      AboutAndSkillsSection.tsx, SkillsFilterGrid.tsx,
-                      ProjectsSection.tsx, ExperienceSection.tsx,
-                      BlogSection.tsx, ContactSection.tsx
-    theme/            ThemeProvider.tsx, ThemeToggle.tsx
-    ui/               AccessibleDialog.tsx
-  data/portfolio.ts   Typed local preview data
-  types/portfolio.ts  TypeScript domain models
-public/images/        favicon.png, logo.jpg, mawliid-hero.png
-assets/               Original reference images (preserved)
-```
+## 6. Git and safety
+- Work on owner-approved `main` using the connected repository workflow.
+- Never force-push, reset or rewrite history.
+- Do not delete active website assets or canonical references.
+- Do not commit secrets. `.env.example` must contain placeholders only.
+- Do not let multiple agents edit the same files concurrently.
 
-## 5. Git and safety contract
-- Work directly on the owner-approved connected **`main`** branch (note: sandbox containers without `.git` sync externally).
-- Do not force-push, reset, or rewrite Git history.
-- Do not delete original docs or reference assets.
-- Do not commit secrets; keep `.env.example` placeholder-only (`NEXT_PUBLIC_SITE_URL=`).
+## 7. Validation
+Run `npm run lint`, `npm run typecheck` and `npm run build` in the actual project runtime. Report exact outputs; repository inspection is not a substitute for executing checks.
 
-## 6. Pending owner confirmations (content integrity)
-Before public production launch, verify:
-- Education qualification wording and institutions.
-- Skills list, roles, and category assignments.
-- Project descriptions, roles, technologies, real URLs, and approval/replacement of the three preview cover visuals (**Shaam Show**, **Jigjiga Aluminum Co.**, **H4H Solutions**).
-- Experience entries (independent practice and academic/technical training wording).
-- Verified contact email, social links (LinkedIn/YouTube), real CV PDF, and production domain.
-- Public use of `public/images/mawliid-hero.png` (copied from `assets/Mawliid.png`).
-
-## 7. Security rules for upcoming backend phases
-- Use `@supabase/ssr` and `@supabase/supabase-js`.
-- Enforce server-side session & owner authorization on every admin page and mutation.
-- Enable and test RLS on every exposed table; no public sign-up initially.
-- Never expose service-role keys to browser bundles.
-- Validate server inputs, rate-limit contact submissions, and enforce upload MIME/size checks.
+## 8. Owner confirmations before production
+Verify education wording, project roles/descriptions/technologies/URLs, skills, experience wording, contact email, social URLs, production domain, CV and hero-photo approval.

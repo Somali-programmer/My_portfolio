@@ -1,87 +1,84 @@
-# Mawliid Portfolio — Next.js App Router Project
+# Mawliid Portfolio — Next.js App Router
 
-A responsive dual-theme personal portfolio for **Mawliid Mahamed Abdi** (**Full-Stack Software Engineer**), implemented with Next.js App Router, React 19, TypeScript strict mode, and Tailwind CSS v4.
+A responsive dual-theme personal portfolio for **Mawliid Mahamed Abdi**, **Full-Stack Software Engineer**, built with Next.js App Router, React 19, strict TypeScript and Tailwind CSS v4.
 
-## Approved technology stack
-- **Next.js 16 App Router** + **React 19** (Server Components by default, minimal Client Components)
-- **TypeScript** (strict mode, `@/*` path alias)
-- **Tailwind CSS v4** via `@tailwindcss/postcss`
-- **ESLint** (`eslint-config-next` flat config) and **npm** (`package-lock.json`)
-- **Planned / Deferred:** Supabase (PostgreSQL, Auth, Storage, RLS) and Vercel production deployment
+## Stack
+- Next.js 16 App Router + React 19
+- TypeScript strict mode
+- Tailwind CSS v4 via `@tailwindcss/postcss`
+- ESLint flat config and npm
+- Planned: Supabase (PostgreSQL, Auth, Storage, RLS) and Vercel production deployment
 
-## Current implementation status
-**Working branch:** `main` (owner-approved)
+## Current status
 
-### Completed
-- Next.js App Router foundation (`output: 'standalone'`, default `next/image` optimization, `next/font/google` for Inter and Playfair Display).
-- Dual-theme system using canonical tokens from `design-tokens.json`, root `data-theme` + `.dark` class, `@custom-variant dark`, pre-paint `beforeInteractive` init script, and persistent `ThemeToggle`.
-- Public single-page portfolio sections: Header (scroll-spy + accessible mobile drawer), Split Hero, Highlights Strip, About & Education + Editorial Quote, filterable Skills (`aria-pressed` toggle buttons), Featured Projects with focus-trapped case-study modal, Experience & Foundation, Technical Writing outline preview modal, Preview-Mode Contact Form (`localStorage` draft only, never claims delivery), and Footer.
-- Metadata API SEO tags and verified `Person` JSON-LD.
+**Active branch:** `main` (owner-approved)
 
-### Deferred (not implemented yet)
-- Supabase PostgreSQL schema, Auth, Storage, and Row Level Security (RLS).
-- Owner-only Admin Dashboard, Project/Blog CRUD CMS, and media uploads.
-- Live Blog backend and dedicated `/projects/[slug]` / `/blog/[slug]` sub-routes.
-- Server-side `/api/contact` delivery route with rate limiting and abuse protection.
-- `sitemap.ts`, `robots.ts`, canonical production `NEXT_PUBLIC_SITE_URL`, and real CV / additional social links.
+### Implemented public experience
+- Next.js App Router root layout and home route.
+- Shared Dark/Light theme system using canonical design tokens, CSS variables, pre-paint theme initialization and persistent theme selection.
+- Responsive navigation, mobile menu and scroll-spy.
+- Hero, highlights, About/Education, Skills filtering, Projects with case-study dialog, Experience, Blog preview, Contact preview and Footer.
+- Dedicated Blog listing at `/blog` and article route at `/blog/[slug]`.
+- Blog search/category filtering and client-side engagement preview. Likes, views and comments currently use browser storage; they are not shared server records.
+- Contact form is preview-only and stores drafts locally; it does not deliver messages.
+- Next.js Metadata API and Person JSON-LD baseline.
 
-## Actual project structure
+### Not implemented yet
+- Supabase database schema/migrations, Auth, Storage and RLS.
+- Owner-only Admin Dashboard and Projects/Blog CMS.
+- Persistent, shared blog engagement and comments.
+- Server-side contact submission, message inbox and delivery.
+- Project detail routes, production sitemap/robots/canonical configuration, automated test suite and production deployment verification.
+
+## Repository layout
 ```text
 .
-├── assets/                          # Original design references & identity imagery (preserved)
-├── public/images/                   # Active favicon, logo, and hero portrait (/images/mawliid-hero.png)
+├── assets/                       # Three retained design references + original identity/source images
+├── public/images/                # Active website images, logo and favicon
 ├── src/
-│   ├── app/
-│   │   ├── globals.css              # Tailwind v4 + canonical dual-theme CSS variables
-│   │   ├── layout.tsx               # Root layout, Metadata API, next/font, ThemeProvider, JSON-LD
-│   │   └── page.tsx                 # Server Component home route
-│   ├── assets/images/               # Generated preview covers imported via next/image
-│   ├── components/
-│   │   ├── icons/BrandIcons.tsx     # Brand mark, social icons, technology glyphs
-│   │   ├── layout/                  # PortfolioNavShell, SiteHeader, SiteFooter
-│   │   ├── sections/                # Hero, HeroPortrait, Highlights, AboutAndSkills, SkillsFilterGrid, Projects, Experience, Blog, Contact
-│   │   ├── theme/                   # ThemeProvider, ThemeToggle
-│   │   └── ui/AccessibleDialog.tsx  # Focus-trapped modal with Escape/backdrop close & focus restore
-│   ├── data/portfolio.ts            # Typed local preview content
-│   └── types/portfolio.ts           # Domain interfaces
-├── .env.example                     # Empty variable placeholder (NEXT_PUBLIC_SITE_URL)
-├── eslint.config.mjs                # Next.js + TypeScript ESLint flat config
-├── next.config.ts                   # Next.js configuration
-├── package.json / package-lock.json # npm scripts and lockfile
-├── postcss.config.mjs               # Tailwind CSS v4 PostCSS plugin
-└── tsconfig.json                    # Strict TypeScript configuration
+│   ├── app/                      # App Router: home, blog, blog/[slug], layout and global CSS
+│   ├── assets/images/            # Imported project/blog preview covers
+│   ├── components/               # Blog, icons, layout, sections, theme and UI
+│   ├── data/portfolio.ts         # Typed local preview content
+│   ├── services/                 # Local data access/service layer
+│   └── types/portfolio.ts       # Domain types
+├── README.md
+└── project specification documents
 ```
 
-## Scripts
-- `npm run dev` — Start Next.js dev server on `0.0.0.0:3000`
-- `npm run lint` — Run ESLint (`eslint .`)
-- `npm run typecheck` — Run strict TypeScript check (`tsc --noEmit`)
-- `npm run build` — Run production Next.js build (set `NODE_ENV=production` if your shell overrides it)
-- `npm run start` — Start production Next.js server on `0.0.0.0:3000`
+## Commands
+- `npm run dev` — development server
+- `npm run lint` — ESLint
+- `npm run typecheck` — strict TypeScript check
+- `npm run build` — production build
+- `npm run start` — production server
 
-## Source documents
-- `technical-architecture.md` — target full-stack system, routes, database, security, SEO and storage architecture.
-- `implementation-plan.md` — phased delivery plan and acceptance gates.
-- `system-design.md` — product and visual specification.
+Run these commands in the project environment before claiming the corresponding checks pass. Repository inspection alone does not establish build success.
+
+## Project documentation
+- `technical-architecture.md` — target full-stack architecture, data model and security design.
+- `implementation-plan.md` — current implementation status and phased roadmap.
+- `system-design.md` — product and visual design specification.
 - `design-tokens.json` — canonical design tokens.
 - `theme-specification.md` — theme behavior.
-- `component-specification.md` — UI and responsive requirements.
-- `AI_AGENT_INSTRUCTIONS.md` — rules for coding agents.
-- `google-ai-studio-handoff.md` — active handoff status and phase gates.
-- `GOOGLE_AI_STUDIO_START_PROMPT.md` — updated implementation context on `main`.
-- `qa-checklist.md` — verification criteria.
+- `component-specification.md` — component and responsive requirements.
+- `AI_AGENT_INSTRUCTIONS.md` — persistent rules for coding agents.
+- `google-ai-studio-handoff.md` — current handoff and phase gates.
+- `qa-checklist.md` — verification checklist.
 
 ## Visual identity
-One shared component tree and layout geometry with:
-- **Dark:** near-black surfaces (`#0B0D10`) and orange accents (`#FF7900`).
-- **Light:** soft-white surfaces (`#F8FAFC`) and electric-blue accents (`#0C24FB`).
+One shared component tree and layout:
+- Dark: near-black `#0B0D10`, orange `#FF7900`.
+- Light: soft white `#F8FAFC`, electric blue `#0C24FB`.
 
-## Content integrity & pending owner confirmations
-The approved professional title is **Full-Stack Software Engineer**, and GitHub is verified as `https://github.com/Somali-programmer`. Before public launch, the owner must confirm:
-- Exact wording of education credentials (Haramaya University, Horn International College, Hurbad Institute of Technology).
-- Final project descriptions, roles, technologies, live URLs, and approval/replacement of the 3 generated preview cover images (**Shaam Show**, **Jigjiga Aluminum Co.**, **H4H Solutions**).
-- Confirmed skills list and proficiency categories.
-- Contact email, LinkedIn/YouTube URLs, production domain, and real CV file (if a Download CV button is desired).
-- Public launch approval for the hero photograph (`assets/Mawliid.png` copied to `public/images/mawliid-hero.png`).
+## Content integrity and owner confirmations
+The approved title is **Full-Stack Software Engineer**. GitHub: https://github.com/Somali-programmer
 
-Original reference assets remain preserved under root `assets/`. No dedicated light-mode mobile reference exists in the repository.
+Before public launch, confirm exact education wording, skills, project roles/descriptions/technologies/URLs, experience wording, contact email, social links, production domain, CV and public photo approval. Generated project cover images remain preview artwork until approved.
+
+## Asset policy
+- Keep the three canonical references: `assets/dark-mode-desktop-reference.png`, `assets/dark-mode-mobile-reference.png`, and `assets/light-mode-desktop-reference.png`.
+- Keep original source/identity assets under `assets/`.
+- Use `public/images/` and imported files under `src/assets/images/` for active website imagery.
+- Temporary AI Studio screenshots and duplicate reference copies are not part of the website runtime and are not retained in the cleaned repository.
+- There is no dedicated light-mode mobile reference; assess mobile layout using the shared responsive design and available references.

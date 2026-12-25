@@ -2,7 +2,7 @@
 
 **Document type:** Product, visual, interaction, responsive and technical specification  
 **Status:** Dual-theme implementation specification  
-**Primary identity:** Full-Stack Developer  
+**Primary identity:** Full-Stack Software Engineer  
 **Brand concept:** One portfolio, two coordinated visual identities
 
 ## 1. Product vision
