@@ -34,7 +34,7 @@ export const PROFILE = {
     { id: 'about', label: 'About', href: '#about' },
     { id: 'skills', label: 'Skills', href: '#skills' },
     { id: 'projects', label: 'Projects', href: '#projects' },
-    { id: 'blog', label: 'Blog', href: '#blog' },
+    { id: 'blog', label: 'Blogs', href: '#blog' },
     { id: 'contact', label: 'Contact', href: '#contact' },
   ] as const,
 };

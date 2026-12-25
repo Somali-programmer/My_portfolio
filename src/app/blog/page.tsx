@@ -6,11 +6,11 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { BlogExplorer } from '@/components/blog/BlogExplorer';
 
 export const metadata: Metadata = {
-  title: `Blog — ${PROFILE.fullName}`,
+  title: `Blogs — ${PROFILE.fullName}`,
   description:
     'Technical writing, architecture notes, and planned engineering outlines on dual-theme design systems, full-stack development, and human-centered software.',
   openGraph: {
-    title: `Blog — ${PROFILE.fullName}`,
+    title: `Blogs — ${PROFILE.fullName}`,
     description:
       'Engineering notes and planned articles by Mawliid Mahamed Abdi (Somali-programmer).',
     type: 'website',

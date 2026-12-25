@@ -93,7 +93,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 className="theme-transition inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-sm hover:border-white/40 hover:bg-black/75 sm:px-4 sm:py-2 sm:text-sm"
               >
                 <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-                Back to Blog
+                Back to Blogs
               </Link>
             </div>
           </div>
@@ -253,7 +253,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                     href="/#contact"
                     className="theme-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
                   >
-                    Get in Touch
+                    Let’s Talk
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

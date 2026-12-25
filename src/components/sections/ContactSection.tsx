@@ -109,7 +109,7 @@ export function ContactSection() {
                   id="contact-heading"
                   className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-2xl lg:text-3xl"
                 >
-                  Let’s Connect
+                  Let’s Talk
                 </h2>
               </div>
 

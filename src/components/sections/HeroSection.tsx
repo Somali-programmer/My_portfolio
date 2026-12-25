@@ -87,7 +87,7 @@ export function HeroSection() {
               className="theme-transition inline-flex min-h-[40px] whitespace-nowrap shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/90 px-4 py-2 text-xs font-semibold text-[var(--color-text)] backdrop-blur-sm hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:min-h-[46px] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-sm"
             >
               <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-              Get in Touch
+              Let’s Talk
             </a>
           </div>
 

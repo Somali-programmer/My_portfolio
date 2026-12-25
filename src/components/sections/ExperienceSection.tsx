@@ -1,3 +1,4 @@
+import { Briefcase } from 'lucide-react';
 import { EXPERIENCE } from '@/data/portfolio';
 
 export function ExperienceSection() {
@@ -8,16 +9,16 @@ export function ExperienceSection() {
       className="scroll-mt-20 py-7 lg:py-14"
     >
       <div className="portfolio-container">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <span
-            className="h-0.5 w-6 rounded-full bg-[var(--color-primary)] sm:w-8"
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <Briefcase
+            className="h-4 w-4 shrink-0 text-[var(--color-primary)] sm:h-5 sm:w-5 lg:h-6 lg:w-6"
             aria-hidden="true"
           />
           <h2
             id="experience-heading"
             className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-2xl lg:text-3xl"
           >
-            Experience & Foundation
+            My Experience &amp; Recommendations
           </h2>
         </div>
         <p className="mt-1.5 max-w-[62ch] text-xs leading-relaxed text-[var(--color-text-secondary)] sm:mt-2 sm:text-sm">
