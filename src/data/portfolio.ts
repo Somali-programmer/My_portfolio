@@ -7,6 +7,7 @@ import blogNetworkingCover from '../assets/images/blog_networking_fullstack_1798
 import blogNextjsPerformanceCover from '../assets/images/blog_nextjs_performance_1798151704994.jpg';
 import type {
   BlogArticle,
+  BlogCategory,
   EducationItem,
   ExperienceItem,
   HighlightItem,
@@ -207,7 +208,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Full-Stack Software Engineer',
     statusLabel: 'Featured Portfolio Project',
     category: 'Web Platform',
-    coverImage: shaamShowCover,
+    coverImage: shaamShowCover.src,
     coverAlt: 'Editorial preview visual for the Shaam Show media and entertainment platform',
     technologies: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'],
     highlights: [
@@ -216,6 +217,9 @@ export const PROJECTS: ProjectItem[] = [
       'Responsive component system designed for low-latency browsing across devices',
     ],
     repositoryUrl: 'https://github.com/Somali-programmer',
+    featured: true,
+    published: true,
+    sortOrder: 1,
   },
   {
     id: 'jigjiga-aluminum',
@@ -229,7 +233,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Web Developer & Designer',
     statusLabel: 'Featured Portfolio Project',
     category: 'Corporate Site',
-    coverImage: jigjigaAluminumCover,
+    coverImage: jigjigaAluminumCover.src,
     coverAlt: 'Architectural preview photo representing Jigjiga Aluminum Co. corporate website',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'SEO'],
     highlights: [
@@ -238,6 +242,9 @@ export const PROJECTS: ProjectItem[] = [
       'Semantic HTML and structured metadata supporting search discoverability',
     ],
     repositoryUrl: 'https://github.com/Somali-programmer',
+    featured: true,
+    published: true,
+    sortOrder: 2,
   },
   {
     id: 'h4h-solutions',
@@ -251,7 +258,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Full-Stack Developer',
     statusLabel: 'Featured Portfolio Project',
     category: 'Community Platform',
-    coverImage: h4hSolutionsCover,
+    coverImage: h4hSolutionsCover.src,
     coverAlt: 'Community-focused visual representing H4H Hope for the Horn initiative',
     technologies: ['Next.js', 'TypeScript', 'PostgreSQL', 'Supabase'],
     highlights: [
@@ -260,6 +267,9 @@ export const PROJECTS: ProjectItem[] = [
       'Modular content design ready for structured database-backed publishing',
     ],
     repositoryUrl: 'https://github.com/Somali-programmer',
+    featured: true,
+    published: true,
+    sortOrder: 3,
   },
 ];
 
@@ -272,6 +282,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     summary:
       'Designing, building, and iterating on responsive web platforms, corporate websites, and content-driven applications using modern TypeScript and React workflows.',
     focusAreas: ['Full-Stack Architecture', 'Dual-Theme Design Systems', 'Responsive UI'],
+    published: true,
+    sortOrder: 1,
   },
   {
     id: 'cs-training',
@@ -281,6 +293,8 @@ export const EXPERIENCE: ExperienceItem[] = [
     summary:
       'Developing strong grounding in software engineering principles, relational databases, data structures, and collaborative version-controlled development.',
     focusAreas: ['Data Structures & Algorithms', 'Relational Databases', 'Software Engineering'],
+    published: true,
+    sortOrder: 2,
   },
   {
     id: 'it-support-training',
@@ -290,7 +304,16 @@ export const EXPERIENCE: ExperienceItem[] = [
     summary:
       'Hands-on exposure to server racks, networking infrastructure, Linux environments, and troubleshooting workflows that bridge software and systems.',
     focusAreas: ['Networking & Infrastructure', 'Linux Systems', 'Technical Troubleshooting'],
+    published: true,
+    sortOrder: 3,
   },
+];
+
+export const BLOG_CATEGORIES: readonly BlogCategory[] = [
+  'Engineering',
+  'UI & Design',
+  'Tech Industry',
+  'Lifestyle',
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
@@ -300,13 +323,15 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Building One Layout with Two Distinct Themes Using CSS Variables',
     excerpt:
       'How to switch between a bold dark orange aesthetic and a crisp electric-blue light mode without duplicating components or causing layout shift.',
-    category: 'Design Systems',
+    category: 'UI & Design',
     publishedAt: 'Dec 24, 2026',
     readTime: '6 min read',
     status: 'Coming Soon',
-    coverImage: blogDualThemeCover,
+    coverImage: blogDualThemeCover.src,
     coverAlt: 'Dual-monitor minimalist studio desk showing warm amber and electric blue UI layout systems',
     featured: true,
+    published: true,
+    sortOrder: 1,
     overview:
       'Most dark/light toggles simply invert grayscale surfaces. This planned article walks through the architecture behind giving a single React and Tailwind layout two distinct visual personalities—pure black with warm orange accents, and crisp slate-white with electric blue—while keeping maintenance effortless.',
     keyPoints: [
@@ -340,12 +365,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Why Studying Both Computer Science and Public Health Changes How I Build',
     excerpt:
       'Reflections on bringing clarity, empathy, and evidence-based thinking from public health into software engineering and digital product design.',
-    category: 'Engineering Perspective',
+    category: 'Lifestyle',
     publishedAt: 'Dec 18, 2026',
     readTime: '5 min read',
     status: 'Coming Soon',
-    coverImage: blogCsPublicHealthCover,
+    coverImage: blogCsPublicHealthCover.src,
     coverAlt: 'Minimal desk still life with a laptop displaying network diagrams, a sketch notebook, and a light prism',
+    published: true,
+    sortOrder: 2,
     overview:
       'Studying Computer Science at Haramaya University alongside Public Health at Horn International College shapes how I think about software. Code is never just syntax—it serves real people operating under diverse languages, devices, and network conditions.',
     keyPoints: [
@@ -379,12 +406,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'From Networking Racks to Full-Stack Web Applications',
     excerpt:
       'How hands-on IT support and Linux fundamentals help full-stack developers reason better about deployment, debugging, and reliability.',
-    category: 'Systems & Infrastructure',
+    category: 'Tech Industry',
     publishedAt: 'Dec 10, 2026',
     readTime: '7 min read',
     status: 'Coming Soon',
-    coverImage: blogNetworkingCover,
+    coverImage: blogNetworkingCover.src,
     coverAlt: 'Neatly routed fiber optic server rack cables illuminated by warm amber indicator lights',
+    published: true,
+    sortOrder: 3,
     overview:
       'Hands-on training as an IT Support Technician at Hurbad Institute of Technology gave me a practical appreciation for the hardware, cables, and Linux servers underneath modern web apps. This outline explores how that systems mindset elevates everyday full-stack work.',
     keyPoints: [
@@ -418,12 +447,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Mobile-First Performance and Image Optimization in Next.js',
     excerpt:
       'Practical patterns for responsive layouts, right-sized image delivery, and crisp typography that load fast across mobile networks.',
-    category: 'Frontend Engineering',
+    category: 'Engineering',
     publishedAt: 'Dec 02, 2026',
     readTime: '6 min read',
     status: 'Coming Soon',
-    coverImage: blogNextjsPerformanceCover,
+    coverImage: blogNextjsPerformanceCover.src,
     coverAlt: 'Black smartphone and aluminum laptop resting on a dark slate desk with warm orange rim lighting',
+    published: true,
+    sortOrder: 4,
     overview:
       'Most visitors experience modern web portfolios and content sites on phones first. This outline captures the practical Next.js patterns used to balance rich editorial photography, responsive card grids, and fast initial rendering on mobile devices.',
     keyPoints: [

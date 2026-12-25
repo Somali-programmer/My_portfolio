@@ -1,3 +1,5 @@
+import { PROFILE } from '@/data/portfolio';
+import { getHomePortfolioData } from '@/services/portfolio.service';
 import { PortfolioNavShell } from '@/components/layout/PortfolioNavShell';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { HeroSection } from '@/components/sections/HeroSection';
@@ -8,7 +10,9 @@ import { ExperienceSection } from '@/components/sections/ExperienceSection';
 import { BlogSection } from '@/components/sections/BlogSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { projects, experience, blogs } = await getHomePortfolioData();
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       <a
@@ -24,9 +28,9 @@ export default function HomePage() {
         <HeroSection />
         <HighlightsStrip />
         <AboutAndSkillsSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <BlogSection />
+        <ProjectsSection projects={projects} githubUrl={PROFILE.githubUrl} />
+        <ExperienceSection items={experience} />
+        <BlogSection articles={blogs} />
         <ContactSection />
       </main>
 

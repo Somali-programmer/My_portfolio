@@ -1,8 +1,14 @@
-import type { StaticImageData } from 'next/image';
-
 export type ThemeMode = 'dark' | 'light';
 
 export type SkillCategory = 'all' | 'frontend' | 'backend' | 'database' | 'tools';
+
+export type BlogCategory =
+  | 'Engineering'
+  | 'UI & Design'
+  | 'Tech Industry'
+  | 'Lifestyle';
+
+export type BlogPublishStatus = 'Draft Outline' | 'Coming Soon' | 'Published';
 
 export interface EducationItem {
   id: string;
@@ -39,12 +45,17 @@ export interface ProjectItem {
   role: string;
   statusLabel: string;
   category: string;
-  coverImage: StaticImageData | string;
+  coverImage: string;
   coverAlt: string;
   technologies: string[];
   highlights: string[];
   repositoryUrl?: string;
   liveUrl?: string;
+  featured?: boolean;
+  published?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ExperienceItem {
@@ -54,6 +65,11 @@ export interface ExperienceItem {
   typeLabel: string;
   summary: string;
   focusAreas: string[];
+  period?: string;
+  published?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface BlogOutlineSection {
@@ -66,17 +82,21 @@ export interface BlogArticle {
   slug: string;
   title: string;
   excerpt: string;
-  category: string;
+  category: BlogCategory;
   publishedAt: string;
   readTime: string;
-  status: 'Coming Soon' | 'Draft Outline';
-  coverImage: StaticImageData | string;
+  status: BlogPublishStatus;
+  coverImage: string;
   coverAlt: string;
   keyPoints: string[];
   featured?: boolean;
+  published?: boolean;
+  sortOrder?: number;
   overview?: string;
   sections?: BlogOutlineSection[];
   takeaways?: string[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface BlogComment {

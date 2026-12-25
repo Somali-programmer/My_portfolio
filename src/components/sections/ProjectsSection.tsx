@@ -3,7 +3,6 @@
 import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import { CheckCircle2, ExternalLink, FolderGit2, LayoutGrid, X } from 'lucide-react';
-import { PROFILE, PROJECTS } from '@/data/portfolio';
 import type { ProjectItem } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 import { AccessibleDialog } from '../ui/AccessibleDialog';
@@ -19,7 +18,7 @@ function ProjectThumbnail({
 }) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  if (failed || !project.coverImage) {
     return (
       <div
         className={`flex flex-col items-center justify-center gap-1.5 bg-[var(--color-surface-soft)] text-[var(--color-text-muted)] ${className}`}
@@ -42,7 +41,12 @@ function ProjectThumbnail({
   );
 }
 
-export function ProjectsSection() {
+interface ProjectsSectionProps {
+  projects: ProjectItem[];
+  githubUrl: string;
+}
+
+export function ProjectsSection({ projects, githubUrl }: ProjectsSectionProps) {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -86,7 +90,7 @@ export function ProjectsSection() {
           </div>
 
           <a
-            href={PROFILE.githubUrl}
+            href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="theme-transition inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline sm:min-h-[44px] sm:gap-1.5 sm:text-sm"
@@ -97,8 +101,9 @@ export function ProjectsSection() {
         </div>
 
         {/* Horizontal compact cards on mobile matching reference, vertical 3-col grid on md+/lg */}
+        {projects.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:mt-7 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
-          {PROJECTS.map((project) => (
+          {projects.map((project) => (
             <article
               key={project.id}
               className="theme-transition group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)]"
@@ -146,6 +151,11 @@ export function ProjectsSection() {
             </article>
           ))}
         </div>
+        ) : (
+          <p className="mt-4 rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-10 text-center text-xs text-[var(--color-text-muted)] sm:mt-7 sm:text-sm">
+            No projects published yet.
+          </p>
+        )}
       </div>
 
       {/* Project Case Study Modal */}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { BLOG_ARTICLES, PROFILE } from '@/data/portfolio';
+import { PROFILE } from '@/data/portfolio';
+import { getPublishedBlogs } from '@/services/blogs.service';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { BlogExplorer } from '@/components/blog/BlogExplorer';
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const articles = await getPublishedBlogs();
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <a
@@ -81,7 +84,7 @@ export default function BlogPage() {
         {/* Interactive Explorer */}
         <section id="articles" className="scroll-mt-20 py-6 sm:py-10 lg:py-14">
           <div className="portfolio-container">
-            <BlogExplorer articles={BLOG_ARTICLES} />
+            <BlogExplorer articles={articles} />
           </div>
         </section>
       </main>

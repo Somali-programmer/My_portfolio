@@ -11,7 +11,12 @@ import {
   ExternalLink,
   PenLine,
 } from 'lucide-react';
-import { BLOG_ARTICLES, PROFILE } from '@/data/portfolio';
+import { PROFILE } from '@/data/portfolio';
+import {
+  getAllBlogSlugs,
+  getBlogBySlug,
+  getRelatedBlogs,
+} from '@/services/blogs.service';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { GitHubIcon } from '@/components/icons/BrandIcons';
@@ -20,23 +25,24 @@ import {
   ArticleEngagementFooter,
   ArticleEngagementProvider,
   ArticleHeaderStats,
-  CardLikeButton,
-  CardViewsStat,
 } from '@/components/blog/ArticleEngagement';
+import { BlogCard } from '@/components/blog/BlogCard';
+import { BlogCategoryIcon } from '@/components/blog/BlogCategoryIcon';
 
 interface BlogArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return BLOG_ARTICLES.map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  const slugs = await getAllBlogSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: BlogArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = BLOG_ARTICLES.find((item) => item.slug === slug);
+  const article = await getBlogBySlug(slug);
 
   if (!article) {
     return { title: `Article Not Found — ${PROFILE.fullName}` };
@@ -55,13 +61,13 @@ export async function generateMetadata({
 
 export default async function BlogArticlePage({ params }: BlogArticlePageProps) {
   const { slug } = await params;
-  const article = BLOG_ARTICLES.find((item) => item.slug === slug);
+  const article = await getBlogBySlug(slug);
 
   if (!article) {
     notFound();
   }
 
-  const relatedArticles = BLOG_ARTICLES.filter((item) => item.id !== article.id);
+  const relatedArticles = await getRelatedBlogs(article.id);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -119,8 +125,12 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
               <div className="mt-4 w-full border-b border-[var(--color-border)] pb-4 sm:mt-5">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[var(--color-text-muted)] sm:gap-x-3 sm:text-xs md:text-[13px]">
-                    <span className="font-semibold tracking-normal text-[var(--color-primary)] uppercase sm:tracking-wide">
-                      {article.category}
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold tracking-normal text-[var(--color-primary)] uppercase sm:gap-1.5 sm:tracking-wide">
+                      <BlogCategoryIcon
+                        category={article.category}
+                        className="h-3 w-3 shrink-0 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5"
+                      />
+                      <span>{article.category}</span>
                     </span>
                     <span className="opacity-50" aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -300,60 +310,12 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
 
                 <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-5">
                   {relatedArticles.map((related) => (
-                    <article
+                    <BlogCard
                       key={related.id}
-                      className="theme-transition group relative flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-[var(--color-primary)] sm:rounded-2xl"
-                      style={{ boxShadow: 'var(--shadow-card)' }}
-                    >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-soft)] sm:aspect-[16/9]">
-                        <Image
-                          src={related.coverImage}
-                          alt={related.coverAlt}
-                          fill
-                          sizes="(max-width: 768px) 50vw, 50vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <span className="absolute top-2 left-2 z-10 max-w-[calc(100%-3rem)] truncate rounded-md border border-white/15 bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white uppercase backdrop-blur-xs sm:top-3 sm:left-3 sm:max-w-[calc(100%-4rem)] sm:px-2.5 sm:py-1 sm:text-[11px]">
-                          {related.category}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="theme-transition absolute top-2 right-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/15 bg-black/70 text-white backdrop-blur-xs group-hover:border-[var(--color-primary)] sm:top-3 sm:right-3 sm:h-7 sm:w-7"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
-                        </span>
-                      </div>
-                      <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                        <h3 className="line-clamp-2 text-[12px] font-bold leading-snug text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)] sm:line-clamp-none sm:text-base">
-                          <Link
-                            href={`/blog/${related.slug}`}
-                            className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none"
-                          >
-                            {related.title}
-                          </Link>
-                        </h3>
-                        <p className="mt-1.5 line-clamp-2 flex-1 text-[10px] leading-relaxed text-[var(--color-text-secondary)] sm:mt-2 sm:line-clamp-none sm:text-xs">
-                          {related.excerpt}
-                        </p>
-                        <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[var(--color-border)] pt-2 sm:mt-4 sm:gap-2.5 sm:pt-3">
-                          <div className="flex min-w-0 flex-col gap-0.5 text-[9px] font-medium text-[var(--color-text-muted)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5 sm:text-[11px]">
-                            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                              <Calendar className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
-                              <span className="truncate">{related.publishedAt}</span>
-                            </span>
-                            <span className="hidden sm:inline" aria-hidden="true">·</span>
-                            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                              <Clock className="h-2.5 w-2.5 shrink-0 text-[var(--color-primary)] sm:h-3 sm:w-3" aria-hidden="true" />
-                              <span className="truncate">{related.readTime}</span>
-                            </span>
-                          </div>
-                          <div className="flex shrink-0 flex-col items-end justify-between gap-1 sm:gap-1.5">
-                            <CardViewsStat slug={related.slug} />
-                            <CardLikeButton slug={related.slug} title={related.title} />
-                          </div>
-                        </div>
-                      </div>
-                    </article>
+                      article={related}
+                      headingLevel="h3"
+                      variant="compact"
+                    />
                   ))}
                 </div>
               </section>
