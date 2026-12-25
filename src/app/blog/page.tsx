@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { BLOG_ARTICLES, PROFILE } from '@/data/portfolio';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -29,36 +30,56 @@ export default function BlogPage() {
       <SiteHeader activeSection="blog" isSubpage />
 
       <main id="main-content">
-        {/* Editorial Blog Header */}
-        <section className="hero-backdrop-glow border-b border-[var(--color-border)] pt-7 pb-8 sm:pt-11 sm:pb-12">
-          <div className="portfolio-container">
-            <div className="max-w-3xl">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <span
-                  className="h-0.5 w-6 rounded-full bg-[var(--color-primary)] sm:w-8"
-                  aria-hidden="true"
-                />
-                <p className="text-xs font-semibold tracking-wide text-[var(--color-primary)] uppercase sm:text-sm">
-                  @{PROFILE.handle} · Blog
-                </p>
-              </div>
+        {/* Editorial Blog Hero with Dual-Theme Card Backgrounds */}
+        <section className="relative flex min-h-[250px] flex-col overflow-hidden border-b border-[var(--color-border)] pt-5 pb-2 sm:min-h-[320px] sm:pt-8 sm:pb-2.5 lg:min-h-[360px]">
+          {/* Theme-matched background artwork (orange in dark mode, blue in light mode) */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <Image
+              src="/images/orange_card_background.png"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="hidden scale-[1.06] object-cover object-[78%_58%] dark:block"
+            />
+            <Image
+              src="/images/blue_card_background.png"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="block scale-[1.06] object-cover object-[78%_58%] dark:hidden"
+            />
+          </div>
 
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl lg:text-5xl">
+          <div className="portfolio-container relative z-10 flex flex-1 flex-col justify-between gap-8">
+            <div className="mx-auto w-full max-w-4xl px-3 text-center sm:px-6">
+              <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] sm:text-[2.75rem] lg:text-[3.4rem]">
                 Technical Writing &amp;{' '}
-                <span className="font-editorial-quote font-semibold italic text-[var(--color-primary)]">
+                <span className="font-editorial-quote font-semibold italic text-white">
                   Engineering Notes
                 </span>
               </h1>
+            </div>
 
-              <p className="mt-3 max-w-[60ch] line-clamp-2 text-sm leading-relaxed text-[var(--color-text-secondary)] sm:mt-4 sm:text-base">
-                Documenting design-system decisions, full-stack architecture, and practical lessons from software engineering.
+            <div className="flex w-full items-center justify-center gap-3 px-3 sm:gap-4 sm:px-6">
+              <span
+                className="h-0.5 w-9 rounded-full bg-white/90 sm:w-14"
+                aria-hidden="true"
+              />
+              <p className="text-[13px] font-semibold tracking-wider text-white uppercase [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] sm:text-base">
+                @{PROFILE.handle} · Blogs
               </p>
+              <span
+                className="h-0.5 w-9 rounded-full bg-white/90 sm:w-14"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </section>
 
         {/* Interactive Explorer */}
-        <section className="py-6 sm:py-10 lg:py-14">
+        <section id="articles" className="scroll-mt-20 py-6 sm:py-10 lg:py-14">
           <div className="portfolio-container">
             <BlogExplorer articles={BLOG_ARTICLES} />
           </div>
