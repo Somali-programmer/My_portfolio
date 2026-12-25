@@ -781,10 +781,10 @@ export function CardLikeButton({
       onClick={toggleLike}
       aria-pressed={isLiked}
       aria-label={isLiked ? `Unlike ${title} (${likesCount})` : `Like ${title} (${likesCount})`}
-      className={`theme-transition absolute top-2 right-2 z-20 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold backdrop-blur-xs sm:top-3 sm:right-3 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs ${
+      className={`theme-transition relative z-20 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold shadow-xs sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs ${
         isLiked
-          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-xs'
-          : 'border-white/15 bg-black/70 text-white hover:border-[var(--color-primary)] hover:bg-black/85'
+          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+          : 'border-[var(--color-border)] bg-[var(--color-surface-soft)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-text)]'
       }`}
     >
       <Heart
@@ -803,7 +803,7 @@ export function CardViewsStat({ slug }: { slug: string }) {
   return (
     <span
       title={`${viewsCount} views`}
-      className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-text-muted)] sm:gap-1.5 sm:text-xs"
+      className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-secondary)] shadow-xs sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
     >
       <Eye className="h-3 w-3 shrink-0 text-[var(--color-primary)] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
       <span className="tabular-nums">{viewsCount}</span>
