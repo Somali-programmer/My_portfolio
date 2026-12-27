@@ -93,6 +93,11 @@ function readSnapshot(articleId: string, legacySlug?: string): StoredEngagementS
         window.localStorage.setItem(storageKey, raw);
       }
     }
+    const cached = snapshotCache.get(articleId);
+    if (cached && cached.raw === raw) {
+      return cached.value;
+    }
+
     if (!raw) {
       snapshotCache.set(articleId, { raw: null, value: EMPTY_STATE });
       return EMPTY_STATE;
