@@ -179,7 +179,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
             {/* Article Body: Editorial Reading Column + Sticky Table of Contents */}
             <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-12">
               {/* Primary Reading Column (~68–72ch optimal measure) */}
-              <div className="min-w-0 lg:col-span-8">
+              <div className={article.contentStyle === "lifestyle" ? "min-w-0 lg:col-span-12" : "min-w-0 lg:col-span-8"}>
                 {/* Mobile / Tablet Compact On-This-Page Jump Links */}
                 {tocItems.length > 2 && (
                   <nav
