@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
-import { CheckCircle2, ExternalLink, FolderGit2, LayoutGrid, X } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FolderGit2, Globe, LayoutGrid, X } from 'lucide-react';
 import type { ProjectItem } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 import { AccessibleDialog } from '../ui/AccessibleDialog';
@@ -230,15 +230,26 @@ export function ProjectsSection({ projects, githubUrl }: ProjectsSectionProps) {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3">
+                {selectedProject.liveUrl && (
+                  <a
+                    href={selectedProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="theme-transition inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[44px] sm:text-sm"
+                  >
+                    <Globe className="h-4 w-4" aria-hidden="true" />
+                    Live Demo
+                  </a>
+                )}
                 {selectedProject.repositoryUrl && (
                   <a
                     href={selectedProject.repositoryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="theme-transition inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[44px] sm:text-sm"
+                    className="theme-transition inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[var(--color-border-strong)] px-5 py-2 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] sm:min-h-[44px] sm:text-sm"
                   >
                     <GitHubIcon className="h-4 w-4" />
-                    Visit GitHub
+                    View Source
                   </a>
                 )}
                 <button
