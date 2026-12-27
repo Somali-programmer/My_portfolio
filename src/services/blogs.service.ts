@@ -13,7 +13,7 @@ function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
  * so a database/API implementation can replace it without UI changes.
  */
 export async function getPublishedBlogs(): Promise<BlogArticle[]> {
-  const published = BLOG_ARTICLES.filter((article) => article.published !== false);
+  const published = BLOG_ARTICLES.filter((article) => article.status !== 'Draft');
   return sortByDisplayOrder(published);
 }
 
@@ -27,7 +27,10 @@ export async function getRelatedBlogs(
   limit = 4,
 ): Promise<BlogArticle[]> {
   const articles = await getPublishedBlogs();
-  return articles.filter((article) => article.id !== excludeId).slice(0, limit);
+  return articles
+    .filter((article) => article.id !== excludeId)
+    .sort((a, b) => Number(b.category === articles.find((item) => item.id === excludeId)?.category) - Number(a.category === articles.find((item) => item.id === excludeId)?.category))
+    .slice(0, limit);
 }
 
 export async function getAllBlogSlugs(): Promise<string[]> {
