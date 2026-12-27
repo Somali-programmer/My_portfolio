@@ -7,7 +7,6 @@ import blogNetworkingCover from '../assets/images/blog_networking_fullstack_1798
 import blogNextjsPerformanceCover from '../assets/images/blog_nextjs_performance_1798151704994.jpg';
 import type {
   BlogArticle,
-  BlogCategory,
   CredentialItem,
   EducationItem,
   HighlightItem,
