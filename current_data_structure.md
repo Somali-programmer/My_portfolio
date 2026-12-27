@@ -417,3 +417,12 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
 - **Comments:** simple public flow, no Pending/Approved/Rejected statuses; valid comments isla markiiba way muuqdaan. Form-ku wuxuu leeyahay name, email iyo message; browser-ku wuu xasuusan karaa name/email, authentication mustaqbalka profile ayuu ka soo qaadan karaa. Email-ka public ma aha.
 - **Comment security:** server-side validation, strict length limits, output escaping, rate limiting, honeypot + Turnstile (ama bot challenge u dhigma), origin/CSRF protection iyo database constraints. localStorage ma xaqiijin karo email ownership.
 - **P0 implementation:** blog visibility waxaa hadda xukuma status; Draft Outline waa hidden, Coming Soon iyo Published waa public. Engagement key-gu waa articleId, legacy slug storage-na migration fallback ayuu leeyahay. Credential preview dimensions waa record-specific.
+
+
+## 9. P1 implementation update (December 27, 2026)
+
+- `ProjectsSection` now renders `Live Demo` only when `liveUrl` exists and `View Source` only when `repositoryUrl` exists. The fields remain independently optional; no public URLs were fabricated or added to project records without verification.
+- Blog filter categories are now derived from the categories present in the supplied article data. The listing page layout and its existing content presentation have not been redesigned.
+- `BlogCategory` now accepts data-driven string values rather than a closed union, allowing categories to be introduced from a future CMS/database.
+- `sortByDisplayOrder` was extracted to `src/services/shared.ts` and reused by project, experience, and blog services.
+- No About page was added. Lifestyle-specific article detail rendering and the comments redesign remain outside this P1 change set.
