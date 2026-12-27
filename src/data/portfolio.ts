@@ -403,37 +403,22 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Reflections on bringing clarity, empathy, and evidence-based thinking from public health into software engineering and digital product design.',
     category: 'Lifestyle',
+    contentStyle: 'lifestyle',
     publishedAt: 'Dec 18, 2026',
     readTime: '5 min read',
     status: 'Coming Soon',
     coverImage: blogCsPublicHealthCover.src,
     coverAlt: 'Minimal desk still life with a laptop displaying network diagrams, a sketch notebook, and a light prism',
     sortOrder: 2,
-    overview:
-      'Studying Computer Science at Haramaya University alongside Public Health at Horn International College shapes how I think about software. Code is never just syntax—it serves real people operating under diverse languages, devices, and network conditions.',
-    keyPoints: [
-      'Designing interfaces that stay readable and approachable for diverse audiences',
-      'Thinking about accessibility, bandwidth constraints, and real-world community needs',
-      'Publishing verified facts and avoiding misleading metrics in digital tools',
-    ],
-    sections: [
-      {
-        heading: 'Evidence and clarity over hype',
-        body: 'Public health emphasizes verified data and clear communication. That discipline translates directly into writing honest copy, surfacing transparent states, and avoiding decorative fake metrics.',
-      },
-      {
-        heading: 'Accessibility as a baseline, not an afterthought',
-        body: 'Readable typography, sensible touch targets, semantic HTML, and balanced contrast ensure digital tools remain welcoming across mobile screens and assistive technologies.',
-      },
-      {
-        heading: 'Designing for real-world constraints',
-        body: 'Optimizing images, keeping payloads lean, and making navigation predictable matter deeply for communities accessing web platforms over varying mobile connections.',
-      },
-    ],
-    takeaways: [
-      'Interdisciplinary backgrounds sharpen product empathy and prioritization.',
-      'Clarity and honesty build more lasting user trust than cluttered interfaces.',
-      'Performance and accessibility directly shape who can benefit from what you build.',
+    contentBlocks: [
+      { type: 'paragraph', text: 'Studying Computer Science alongside Public Health has changed the way I look at technology. I used to think about software mainly through the lens of code, architecture, and functionality. Over time, I began to pay closer attention to the people who use the systems we build and the circumstances in which they use them.' },
+      { type: 'paragraph', text: 'Computer Science teaches me how to design and build reliable systems. Public Health encourages me to ask different questions: who benefits, who might be excluded, and whether the information presented can be trusted. These perspectives are not separate in practice. They influence the same product decisions.' },
+      { type: 'heading', text: 'Technology should make sense in the real world' },
+      { type: 'paragraph', text: 'A product can be technically impressive and still fail the people it was meant to serve. A slow connection, an unfamiliar interface, unclear language, or inaccessible controls can turn a useful application into a frustrating experience. Those details deserve attention from the beginning, not after development is complete.' },
+      { type: 'quote', text: 'Good software is not measured only by what it can do, but also by how well it serves the people who depend on it.' },
+      { type: 'paragraph', text: 'This combination has also influenced how I approach information. Public-facing digital products should communicate clearly, distinguish verified facts from assumptions, and avoid presenting attractive numbers that have no meaningful basis. Trust is part of the product, not a decoration added to its interface.' },
+      { type: 'heading', text: 'A broader way of thinking' },
+      { type: 'paragraph', text: 'I do not see these two fields as competing directions. They give me complementary ways to understand problems: one helps me engineer a solution, while the other reminds me to examine its human context. I want that balance to remain part of the way I learn, build, and make decisions as a software engineer.' },
     ],
   },
   {
