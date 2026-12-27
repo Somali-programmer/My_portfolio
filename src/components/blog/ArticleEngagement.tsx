@@ -74,11 +74,6 @@ function readSnapshot(articleId: string, legacySlug?: string): StoredEngagementS
   try {
     const storageKey = `${STORAGE_PREFIX}${articleId}`;
     let raw = window.localStorage.getItem(storageKey);
-    const cached = snapshotCache.get(articleId);
-    if (cached && cached.raw === raw) {
-      return cached.value;
-    }
-
     if (!raw && legacySlug) {
       const legacyRaw = window.localStorage.getItem(`${LEGACY_STORAGE_PREFIX}${legacySlug}`);
       if (legacyRaw) {
