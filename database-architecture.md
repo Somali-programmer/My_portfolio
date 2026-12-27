@@ -1,7 +1,7 @@
 # P3.1 — Database Architecture
 
 **Project:** Mawliid Mahamed Abdi Portfolio  
-**Status:** Architecture proposal — owner review required before migrations  
+**Status:** P3.1 decisions confirmed; P3.2 type/data alignment in progress; migrations not yet approved  
 **Target stack:** Next.js App Router, TypeScript, Supabase PostgreSQL, Auth, Storage and Vercel  
 **Scope:** Public portfolio content, Blogs, comments, engagement, contact inbox and owner-only CMS foundation.
 
@@ -149,8 +149,9 @@ Paths should be scoped, e.g. projects/<project-uuid>/cover.webp, blogs/<post-uui
 
 ## 9. Migration and delivery sequence
 
-P3.1 (this document): approve the model and security/access rules. No database changes.
-P3.2: reconcile TypeScript types and seed records with the approved model; decide media visibility and confirm Supabase project/environment.
+P3.1 (this document): approve the model and security/access rules. Owner decisions recorded; no database changes.
+P3.2: reconcile TypeScript types and seed records with the approved model. Credential issuer context is now explicit in the TypeScript model and seed records. Supabase project access is still pending.
+P3.3: confirm the existing Supabase project and environment before generating migrations.
 P3.3: create Supabase local configuration and versioned migrations; implement tables, constraints, indexes and RLS; verify with anon, authenticated non-owner and owner test cases.
 P3.4: implement server-side data repositories and move content reads from local seed data to Supabase.
 P3.5: comments/contact/engagement handlers, spam controls and private inbox.
@@ -158,10 +159,10 @@ P4: owner authentication and Admin Dashboard/CMS.
 
 ## 10. Owner decisions required before migrations
 
-1. Are credential PDFs themselves public, or are only preview images public? The current UI links to documents, but public access should be explicitly approved.
-2. Should email remain only in each visitor's browser (recommended for the initial anonymous comment flow), or should it be stored privately server-side? It must never be public.
-3. Are persistent likes/views required at launch, or can they be deferred until the core content CMS and comments are stable?
-4. Which Supabase project and region should be used? Do not create a new paid project without explicit cost/organization confirmation.
+1. **Confirmed — credential documents:** preview images and PDF documents are public. Store both in the public portfolio bucket only after verifying that every uploaded file is approved for public distribution; use stable Storage object keys in the database.
+2. **Confirmed — commenter email:** remember name/email in the visitor's browser only. Do not persist email in the comments database table and never include it in public comment payloads. This is convenience, not identity or email verification.
+3. **Confirmed — engagement metrics:** defer persistent Views and Likes. Keep the existing local preview behavior for now; do not create a production metrics table or migrate local counts in this phase.
+4. **Confirmed — Supabase project:** use the user's existing project. The connected Supabase account currently returns no projects, so the project must be connected/selected before any remote inspection or migration. Do not create a replacement project.
 
 ## 11. P3.1 acceptance criteria
 
@@ -173,3 +174,11 @@ P4: owner authentication and Admin Dashboard/CMS.
 - Private email/contact data is not exposed through public queries.
 - RLS, Storage visibility, server-side validation and owner authorization are documented.
 - No hosted database, migration, Auth setting, Storage bucket or production code has been changed during P3.1.
+
+
+## 12. Owner decisions recorded (P3.1)
+
+- Credential documents: public preview images and PDF documents.
+- Commenter email: browser storage only; never stored in the public comments table or returned to public readers.
+- Views and Likes: persistent database-backed metrics deferred.
+- Supabase: use the existing project; no new project creation authorized.
