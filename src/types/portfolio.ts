@@ -8,7 +8,7 @@ export type BlogCategory =
   | 'Tech Industry'
   | 'Lifestyle';
 
-export type BlogPublishStatus = 'Draft' | 'Coming Soon' | 'Published';
+export type BlogPublishStatus = 'Draft Outline' | 'Coming Soon' | 'Published';
 
 export interface EducationItem {
   id: string;
