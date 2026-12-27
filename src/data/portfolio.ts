@@ -272,6 +272,7 @@ export const PROJECTS: ProjectItem[] = [
 export const CREDENTIALS: CredentialItem[] = [
   {
     id: 'jigjiga-project-experience',
+    issuerContext: 'company',
     slug: 'jigjiga-aluminum-project-experience',
     type: 'Experience Letter',
     orientation: 'portrait',
@@ -299,6 +300,7 @@ export const CREDENTIALS: CredentialItem[] = [
   },
   {
     id: 'haramaya-recommendation',
+    issuerContext: 'academic',
     slug: 'haramaya-university-cs-recommendation',
     type: 'Recommendation Letter',
     orientation: 'portrait',
@@ -326,6 +328,7 @@ export const CREDENTIALS: CredentialItem[] = [
   },
   {
     id: 'jigjiga-appreciation',
+    issuerContext: 'company',
     slug: 'jigjiga-aluminum-certificate-of-appreciation',
     type: 'Certificate of Appreciation',
     orientation: 'landscape',
