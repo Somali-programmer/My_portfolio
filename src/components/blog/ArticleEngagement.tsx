@@ -540,7 +540,7 @@ export function ArticleCommentsSection() {
     if (!name.trim() || name.trim().length < 2) {
       nextErrors.name = 'Please enter your name (at least 2 characters).';
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
     }
     if (!message.trim() || message.trim().length < 4 || message.trim().length > 2000) {
@@ -712,8 +712,6 @@ export function ArticleCommentsSection() {
                     </p>
                   </div>
                 </div>
-
-       </button>
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-secondary)] sm:text-sm">
