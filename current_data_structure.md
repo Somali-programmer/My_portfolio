@@ -448,3 +448,21 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
 - P3.2 added `CredentialIssuerContext = 'academic' | 'company' | 'other'` to the domain types and populated the current seed records: Haramaya recommendation = academic; Jigjiga Aluminum experience and appreciation records = company. Existing `department` and `role` fields remain distinct.
 - Supabase project discovery currently returns no projects for the connected Supabase account. Do not create a new project or attempt migrations. Project selection/connection is a blocker for remote schema inspection and subsequent migration work.
 - No Supabase packages, environment variables, remote schema, Auth settings, Storage buckets or database migrations were changed in P3.2.
+
+
+---
+
+## 7. P3.2.2 — Go'aannada Database-ka ee la ansixiyey
+
+Qaybaha kore waa audit-ka xaaladdii code-ka iyo talooyinkii hore; qodobadan hoose ayaa ah go'aannada ugu dambeeya ee database-ka, waxayna ka sarreeyaan talo kasta oo hore oo ka hor imanaysa:
+
+1. **Blog comments:** `blog_comments` ma laha `status` moderation ah, mana kaydiso `author_email`. Comment la aqbalay kadib server-side validation iyo abuse checks si toos ah ayuu u muuqanayaa. Name/email convenience waxaa lagu hayaa browser-ka oo keliya.
+2. **Views iyo Likes:** persistent database metrics waa la dib dhigay. Lama abuurayo `blog_post_metrics` ama counters table marxaladdan.
+3. **Blog publication:** hal source of truth ayaa ah `status` (`draft`, `published`, `archived`) iyo `published_at`; public query-gu wuxuu soo celiyaa oo keliya published records waqtigoodu gaaray. `Coming Soon` ma aha database status.
+4. **Credential fields:** `issuer_context` wuxuu kala saarayaa academic/company/other. Academic record-ku wuxuu adeegsadaa `department`; company record-ku wuxuu adeegsadaa `role`.
+5. **Projects:** `repository_url` iyo `live_url` waa independently nullable.
+6. **Storage:** hal public bucket ayaa loo qorsheeyey assets-ka la oggolaaday. Credential PDF/image kasta waa in la xaqiijiyaa inuu public distribution u fasaxan yahay ka hor upload. Private bucket waa deferred ilaa baahi dhab ahi timaaddo.
+7. **Supabase:** waxaa la adeegsanayaa project-ka jira `My_portfolio` (`ynfjveoiilzqtsjtwkgv`); project cusub lama abuurayo.
+8. **Execution gate:** migration plan-ku wuxuu yaal `supabase/MIGRATION_PLAN.md`. SQL migration generation iyo hosted execution waa marxalado kala duwan; wax SQL ah weli laguma fulin Supabase.
+
+Faahfaahinta migration order, RLS/grants, Storage policies, test matrix iyo rollback waxay ku qoran yihiin `supabase/MIGRATION_PLAN.md`.
