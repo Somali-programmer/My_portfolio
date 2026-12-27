@@ -1,7 +1,7 @@
 # P3.1 — Database Architecture
 
 **Project:** Mawliid Mahamed Abdi Portfolio  
-**Status:** P3.1 decisions confirmed; P3.2 type/data alignment in progress; migrations not yet approved  
+**Status:** P3.1 and P3.2.1 approved; P3.2.2 migration plan prepared; SQL migrations not yet generated or executed  
 **Target stack:** Next.js App Router, TypeScript, Supabase PostgreSQL, Auth, Storage and Vercel  
 **Scope:** Public portfolio content, Blogs, comments, engagement, contact inbox and owner-only CMS foundation.
 
@@ -25,7 +25,7 @@
 - Projects have optional media assets and independent optional repository/live URLs.
 - Credentials represent Experience Letters, Recommendation Letters and Certificates of Appreciation.
 - Blog Categories classify Blog Posts and define the detail-page content style (technical or lifestyle).
-- Blog Posts own ordered Content Blocks, Comments, Metrics and Tag relationships.
+- Blog Posts own ordered Content Blocks, Comments and Tag relationships. Persistent Views/Likes metrics are deferred.
 - Contact Submissions are private records and are independent of Blog/Project content.
 - Supabase Auth identifies the single owner; authorization is enforced server-side and by RLS.
 
@@ -75,11 +75,9 @@ Anonymous comment submission goes through a Next.js server Route Handler, not a 
 
 Name/email convenience: anonymous users' name and email can be remembered in browser storage. When owner-only authentication or visitor accounts are added later, profile values can prefill the form. This is not proof of email ownership; email verification is a separate future decision.
 
-### 3.8 blog_post_metrics
+### 3.8 Persistent engagement metrics (deferred)
 
-Fields: post_id UUID primary key/FK; views_count BIGINT default 0; likes_count BIGINT default 0; updated_at.
-
-Do not grant direct public UPDATE. Increment metrics through a validated server-side operation/RPC with abuse controls. Per-browser like state is not a trustworthy identity; define a durable visitor identity/idempotency approach before enabling persistent likes. Views should be deduplicated within a chosen time window.
+Do not create a database table for Views or Likes in the initial schema. The current local preview behavior remains until a separate design defines durable visitor identity, deduplication, abuse controls and aggregation.
 
 ### 3.9 contact_submissions
 
@@ -122,7 +120,6 @@ Enable RLS on every table in exposed schemas. Keep private data in a non-exposed
 | Blog content blocks | SELECT blocks of published posts | SELECT blocks of published posts | CRUD |
 | Comments | SELECT public fields only | SELECT public fields only | SELECT + DELETE |
 | Comment INSERT | Server handler only | Server handler only | Owner tools |
-| Metrics | Read safe counts only | Read safe counts only | Read/manage |
 | Contact submissions | No access | No access | SELECT/UPDATE |
 | Public media | Read approved public objects | Read approved public objects | Upload/update/delete |
 | Private documents | No access | No access | Owner only |
@@ -150,11 +147,12 @@ Paths should be scoped, e.g. projects/<project-uuid>/cover.webp, blogs/<post-uui
 ## 9. Migration and delivery sequence
 
 P3.1 (this document): approve the model and security/access rules. Owner decisions recorded; no database changes.
-P3.2: reconcile TypeScript types and seed records with the approved model. Credential issuer context is now explicit in the TypeScript model and seed records. Supabase project access is still pending.
-P3.3: confirm the existing Supabase project and environment before generating migrations.
-P3.3: create Supabase local configuration and versioned migrations; implement tables, constraints, indexes and RLS; verify with anon, authenticated non-owner and owner test cases.
+P3.2: reconcile TypeScript types and seed records with the approved model. Credential issuer context is explicit in the TypeScript model and seed records.
+P3.2.1: approve the database schema design (approved).
+P3.2.2: prepare and review the migration plan (documented in supabase/MIGRATION_PLAN.md); no remote SQL execution is included.
+P3.3: generate timestamped SQL migrations, run local/disposable migration and RLS tests, then request separate explicit approval before hosted Supabase execution.
 P3.4: implement server-side data repositories and move content reads from local seed data to Supabase.
-P3.5: comments/contact/engagement handlers, spam controls and private inbox.
+P3.5: implement comments/contact handlers, spam controls and private inbox. Persistent Views/Likes remain deferred.
 P4: owner authentication and Admin Dashboard/CMS.
 
 ## 10. Owner decisions required before migrations
@@ -162,7 +160,7 @@ P4: owner authentication and Admin Dashboard/CMS.
 1. **Confirmed — credential documents:** preview images and PDF documents are public. Store both in the public portfolio bucket only after verifying that every uploaded file is approved for public distribution; use stable Storage object keys in the database.
 2. **Confirmed — commenter email:** remember name/email in the visitor's browser only. Do not persist email in the comments database table and never include it in public comment payloads. This is convenience, not identity or email verification.
 3. **Confirmed — engagement metrics:** defer persistent Views and Likes. Keep the existing local preview behavior for now; do not create a production metrics table or migrate local counts in this phase.
-4. **Confirmed — Supabase project:** use the user's existing project. The connected Supabase account currently returns no projects, so the project must be connected/selected before any remote inspection or migration. Do not create a replacement project.
+4. **Confirmed — Supabase project:** use the user's existing project. The existing Supabase project My_portfolio (ref: ynfjveoiilzqtsjtwkgv) is connected and was inspected read-only. Do not create a replacement project.
 
 ## 11. P3.1 acceptance criteria
 
@@ -173,7 +171,7 @@ P4: owner authentication and Admin Dashboard/CMS.
 - Comment publishing has no moderation status workflow and valid comments appear immediately.
 - Private email/contact data is not exposed through public queries.
 - RLS, Storage visibility, server-side validation and owner authorization are documented.
-- No hosted database, migration, Auth setting, Storage bucket or production code has been changed during P3.1.
+- No hosted database migration, Auth setting or Storage bucket was changed during P3.1/P3.2.2 planning.
 
 
 ## 12. Owner decisions recorded (P3.1)
