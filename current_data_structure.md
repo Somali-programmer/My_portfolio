@@ -426,3 +426,14 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
 - `BlogCategory` now accepts data-driven string values rather than a closed union, allowing categories to be introduced from a future CMS/database.
 - `sortByDisplayOrder` was extracted to `src/services/shared.ts` and reused by project, experience, and blog services.
 - No About page was added. Lifestyle-specific article detail rendering and the comments redesign remain outside this P1 change set.
+
+
+## 10. P2 — Blog Experience & Content Architecture (December 27, 2026)
+
+- Added `BlogContentStyle` (`technical` / `lifestyle`) and typed `BlogContentBlock` variants (`paragraph`, `heading`, `quote`) to the blog domain model.
+- Marked the Computer Science + Public Health reflection article as `contentStyle: 'lifestyle'` and converted its body to personal narrative blocks. Other articles retain the technical outline fields and renderer.
+- Blog detail page now renders Lifestyle prose in a wider, editorial reading column; it omits the technical Overview, Article Sections, Core Topics, Key Takeaways, On This Page navigation and technical sidebar. Listing page was not changed.
+- Comment preview form now collects name, email and message; validates name/email/message length; remembers name/email in this browser for subsequent comments; does not display email in the public comment card. Public comments remain immediately visible in this local preview, with no pending/approved/rejected status workflow.
+- Removed public comment deletion control. Comment text is rendered as React text, not HTML.
+- Important limitation: comments, likes and views still use browser `localStorage`; they are not shared across visitors or sent to the owner. Client-side validation is not server security. A production comments API still requires server-side validation, rate limiting, honeypot/Turnstile, origin/CSRF checks, database constraints and private email handling. No backend security or email verification is claimed in this phase.
+- No changes were made to the Blog listing page. About page redesign remains out of scope.
