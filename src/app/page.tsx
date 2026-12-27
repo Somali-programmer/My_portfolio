@@ -11,7 +11,7 @@ import { BlogSection } from '@/components/sections/BlogSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 
 export default async function HomePage() {
-  const { projects, experience, blogs } = await getHomePortfolioData();
+  const { projects, credentials, blogs } = await getHomePortfolioData();
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -29,7 +29,7 @@ export default async function HomePage() {
         <HighlightsStrip />
         <AboutAndSkillsSection />
         <ProjectsSection projects={projects} githubUrl={PROFILE.githubUrl} />
-        <ExperienceSection items={experience} />
+        <ExperienceSection items={credentials} />
         <BlogSection articles={blogs} />
         <ContactSection />
       </main>

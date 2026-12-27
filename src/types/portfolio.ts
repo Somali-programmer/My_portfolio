@@ -58,14 +58,30 @@ export interface ProjectItem {
   updatedAt?: string;
 }
 
-export interface ExperienceItem {
+export type CredentialCategory =
+  | 'Experience Letter'
+  | 'Recommendation Letter'
+  | 'Certificate of Appreciation';
+
+export type DocumentOrientation = 'portrait' | 'landscape';
+
+export interface CredentialItem {
   id: string;
+  slug: string;
+  type: CredentialCategory;
+  orientation: DocumentOrientation;
   title: string;
-  organization: string;
-  typeLabel: string;
-  summary: string;
-  focusAreas: string[];
+  issuer: string;
+  issuerUnit?: string;
+  signatory?: string;
+  referenceCode?: string;
+  issuedAt: string;
   period?: string;
+  summary: string;
+  highlights: string[];
+  previewImageUrl: string;
+  previewAlt: string;
+  documentUrl: string;
   published?: boolean;
   sortOrder?: number;
   createdAt?: string;

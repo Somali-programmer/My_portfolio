@@ -1,5 +1,5 @@
-import { EXPERIENCE } from '@/data/portfolio';
-import type { ExperienceItem } from '@/types/portfolio';
+import { CREDENTIALS } from '@/data/portfolio';
+import type { CredentialItem } from '@/types/portfolio';
 
 function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
   return [...items].sort(
@@ -8,10 +8,10 @@ function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
 }
 
 /**
- * Fetches published experience and recommendation items ordered for display.
- * Designed as a clean repository boundary ready for database integration.
+ * Fetches published experience letters, recommendations, and certificates.
+ * Designed as an async boundary ready for database and Admin Portal integration.
  */
-export async function getPublishedExperience(): Promise<ExperienceItem[]> {
-  const published = EXPERIENCE.filter((item) => item.published !== false);
+export async function getPublishedCredentials(): Promise<CredentialItem[]> {
+  const published = CREDENTIALS.filter((item) => item.published !== false);
   return sortByDisplayOrder(published);
 }

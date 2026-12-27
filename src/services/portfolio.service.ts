@@ -1,17 +1,17 @@
 import { getPublishedBlogs } from './blogs.service';
-import { getPublishedExperience } from './experience.service';
+import { getPublishedCredentials } from './experience.service';
 import { getPublishedProjects } from './projects.service';
 
 export async function getHomePortfolioData() {
-  const [projects, experience, blogs] = await Promise.all([
+  const [projects, credentials, blogs] = await Promise.all([
     getPublishedProjects(),
-    getPublishedExperience(),
+    getPublishedCredentials(),
     getPublishedBlogs(),
   ]);
 
   return {
     projects,
-    experience,
+    credentials,
     blogs,
   };
 }
