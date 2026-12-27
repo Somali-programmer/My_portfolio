@@ -463,9 +463,9 @@ export function ExperienceSection({ items }: ExperienceSectionProps) {
                 <p className="mt-1 text-xs font-semibold text-[var(--color-text-secondary)] sm:text-sm">
                   {selectedItem.issuer}
                 </p>
-                {selectedItem.issuerUnit && (
+                {(selectedItem.department || selectedItem.role) && (
                   <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-                    {selectedItem.issuerUnit}
+                    {selectedItem.department ?? selectedItem.role}
                   </p>
                 )}
 
