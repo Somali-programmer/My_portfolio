@@ -405,3 +405,15 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
    - U beddel local assets-ka Object Storage oo leh `storage_key` nadiif ah.
    - Ku beddel `localStorage` engagement/comments API routes dhab ah + rate limiting + comment moderation.
    - Ku dar `revalidatePath` si Admin edits-ku markiiba uga muuqdaan bogga public-ka.
+
+
+## 8. Qodobbada cusub ee la ansixiyey (Implementation Constraints)
+
+- **About page:** qorshaha About page cusub waa la joojiyey. Home/portfolio page-ka hadda jira ayaa sii ahaanaya; wax About-page redesign ah laguma darayo scope-kan.
+- **Projects links:** repositoryUrl iyo liveUrl waa ikhtiyaari oo madax-bannaan. Project wuxuu yeelan karaa repo link keliya, live URL keliya, labadaba, ama midna. Ha isticmaalin GitHub profile URL guud sidii repo URL project gaar ah. UI-ga wuxuu muujinayaa action kasta oo URL-kiisu jiro.
+- **Credentials:** jaamacad letters waxay isticmaalaan department; company documents waxay isticmaalaan role. Labada field looma isku qasayo issuerUnit generic.
+- **Blog listing:** design-ka iyo interactions-ka listing page-ka hadda jira waa in la ilaaliyo. Lifestyle-specific rendering wuxuu khuseeyaa article detail page oo keliya.
+- **Lifestyle detail:** Lifestyle wuxuu helayaa personal/social writing layout, prose dabiici ah iyo optional media. Kama muuqan doonaan On This Page, Key Takeaways, Core Topics Covered ama technical guide sections. Technical categories waxay sii haysan karaan structured layout.
+- **Comments:** simple public flow, no Pending/Approved/Rejected statuses; valid comments isla markiiba way muuqdaan. Form-ku wuxuu leeyahay name, email iyo message; browser-ku wuu xasuusan karaa name/email, authentication mustaqbalka profile ayuu ka soo qaadan karaa. Email-ka public ma aha.
+- **Comment security:** server-side validation, strict length limits, output escaping, rate limiting, honeypot + Turnstile (ama bot challenge u dhigma), origin/CSRF protection iyo database constraints. localStorage ma xaqiijin karo email ownership.
+- **P0 implementation:** blog visibility waxaa hadda xukuma status; Draft Outline waa hidden, Coming Soon iyo Published waa public. Engagement key-gu waa articleId, legacy slug storage-na migration fallback ayuu leeyahay. Credential preview dimensions waa record-specific.
