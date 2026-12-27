@@ -355,13 +355,6 @@ export const CREDENTIALS: CredentialItem[] = [
   },
 ];
 
-export const BLOG_CATEGORIES: readonly BlogCategory[] = [
-  'Engineering',
-  'UI & Design',
-  'Tech Industry',
-  'Lifestyle',
-];
-
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
     id: 'dual-theme-design-systems',
