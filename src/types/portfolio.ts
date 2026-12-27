@@ -72,7 +72,8 @@ export interface CredentialItem {
   orientation: DocumentOrientation;
   title: string;
   issuer: string;
-  issuerUnit?: string;
+  department?: string;
+  role?: string;
   signatory?: string;
   referenceCode?: string;
   issuedAt: string;
