@@ -13,7 +13,7 @@ function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
  * so a database/API implementation can replace it without UI changes.
  */
 export async function getPublishedBlogs(): Promise<BlogArticle[]> {
-  const published = BLOG_ARTICLES.filter((article) => article.status !== 'Draft');
+  const published = BLOG_ARTICLES.filter((article) => article.status !== 'Draft Outline');
   return sortByDisplayOrder(published);
 }
 
