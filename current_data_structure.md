@@ -437,3 +437,14 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
 - Removed public comment deletion control. Comment text is rendered as React text, not HTML.
 - Important limitation: comments, likes and views still use browser `localStorage`; they are not shared across visitors or sent to the owner. Client-side validation is not server security. A production comments API still requires server-side validation, rate limiting, honeypot/Turnstile, origin/CSRF checks, database constraints and private email handling. No backend security or email verification is claimed in this phase.
 - No changes were made to the Blog listing page. About page redesign remains out of scope.
+
+
+## 11. P3.1 decisions and P3.2 data alignment (December 28, 2026)
+
+- Owner confirmed credential preview images and original PDF documents are public. Before moving files into a public Storage bucket, verify the exact documents are approved for public distribution. Store Storage object keys, not hard-coded signed URLs.
+- Owner confirmed commenter name/email convenience data stays in browser storage only. Email is not persisted in the comments table and must not be returned in public queries.
+- Owner deferred persistent database-backed Views and Likes. Existing browser-local preview behavior remains until a later approved phase.
+- Owner confirmed use of an existing Supabase project; no new project is authorized.
+- P3.2 added `CredentialIssuerContext = 'academic' | 'company' | 'other'` to the domain types and populated the current seed records: Haramaya recommendation = academic; Jigjiga Aluminum experience and appreciation records = company. Existing `department` and `role` fields remain distinct.
+- Supabase project discovery currently returns no projects for the connected Supabase account. Do not create a new project or attempt migrations. Project selection/connection is a blocker for remote schema inspection and subsequent migration work.
+- No Supabase packages, environment variables, remote schema, Auth settings, Storage buckets or database migrations were changed in P3.2.
