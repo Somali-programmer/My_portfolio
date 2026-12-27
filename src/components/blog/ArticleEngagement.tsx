@@ -48,8 +48,10 @@ interface ArticleEngagementContextValue {
 const ArticleEngagementContext =
   createContext<ArticleEngagementContextValue | null>(null);
 
-const STORAGE_PREFIX = 'mawliid-blog-engagement:';
-const SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:';
+const STORAGE_PREFIX = 'mawliid-blog-engagement:id:';
+const LEGACY_STORAGE_PREFIX = 'mawliid-blog-engagement:';
+const SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:id:';
+const LEGACY_SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:';
 
 const EMPTY_STATE: StoredEngagementState = {
   views: 0,
@@ -58,26 +60,41 @@ const EMPTY_STATE: StoredEngagementState = {
   comments: [],
 };
 
-const listenersBySlug = new Map<string, Set<() => void>>();
+const listenersByArticleId = new Map<string, Set<() => void>>();
 const snapshotCache = new Map<string, { raw: string | null; value: StoredEngagementState }>();
 
-function emitChange(slug: string) {
-  const listeners = listenersBySlug.get(slug);
+function emitChange(articleId: string) {
+  const listeners = listenersByArticleId.get(articleId);
   if (!listeners) return;
   listeners.forEach((listener) => listener());
 }
 
-function readSnapshot(slug: string): StoredEngagementState {
+function readSnapshot(articleId: string, legacySlug?: string): StoredEngagementState {
   if (typeof window === 'undefined') return EMPTY_STATE;
   try {
-    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}`);
-    const cached = snapshotCache.get(slug);
+    const storageKey = `${STORAGE_PREFIX}${articleId}`;
+    let raw = window.localStorage.getItem(storageKey);
+    const cached = snapshotCache.get(articleId);
     if (cached && cached.raw === raw) {
       return cached.value;
     }
 
+    if (!raw && legacySlug) {
+      const legacyRaw = window.localStorage.getItem(`${LEGACY_STORAGE_PREFIX}${legacySlug}`);
+      if (legacyRaw) {
+        const legacyParsed = JSON.parse(legacyRaw) as Partial<StoredEngagementState>;
+        const migratedComments = Array.isArray(legacyParsed.comments)
+          ? legacyParsed.comments.map((comment) => ({
+              ...comment,
+              articleId,
+            }))
+          : [];
+        raw = JSON.stringify({ ...legacyParsed, comments: migratedComments });
+        window.localStorage.setItem(storageKey, raw);
+      }
+    }
     if (!raw) {
-      snapshotCache.set(slug, { raw: null, value: EMPTY_STATE });
+      snapshotCache.set(articleId, { raw: null, value: EMPTY_STATE });
       return EMPTY_STATE;
     }
 
@@ -86,21 +103,23 @@ function readSnapshot(slug: string): StoredEngagementState {
       views: typeof parsed.views === 'number' && parsed.views >= 0 ? parsed.views : 0,
       likes: typeof parsed.likes === 'number' && parsed.likes >= 0 ? parsed.likes : 0,
       liked: Boolean(parsed.liked),
-      comments: Array.isArray(parsed.comments) ? parsed.comments : [],
+      comments: Array.isArray(parsed.comments)
+        ? parsed.comments.map((comment) => ({ ...comment, articleId }))
+        : [],
     };
-    snapshotCache.set(slug, { raw, value });
+    snapshotCache.set(articleId, { raw, value });
     return value;
   } catch {
     return EMPTY_STATE;
   }
 }
 
-function writeEngagement(slug: string, next: StoredEngagementState): boolean {
+function writeEngagement(articleId: string, next: StoredEngagementState): boolean {
   try {
     const raw = JSON.stringify(next);
-    window.localStorage.setItem(`${STORAGE_PREFIX}${slug}`, raw);
-    snapshotCache.set(slug, { raw, value: next });
-    emitChange(slug);
+    window.localStorage.setItem(`${STORAGE_PREFIX}${articleId}`, raw);
+    snapshotCache.set(articleId, { raw, value: next });
+    emitChange(articleId);
     return true;
   } catch {
     return false;
@@ -132,25 +151,27 @@ function formatCommentDate(iso: string): string {
 }
 
 export function ArticleEngagementProvider({
+  articleId,
   slug,
   title,
   children,
 }: {
+  articleId: string;
   slug: string;
   title: string;
   children: ReactNode;
 }) {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
-      let set = listenersBySlug.get(slug);
+      let set = listenersByArticleId.get(articleId);
       if (!set) {
         set = new Set();
-        listenersBySlug.set(slug, set);
+        listenersByArticleId.set(articleId, set);
       }
       set.add(onStoreChange);
 
       const onStorage = (event: StorageEvent) => {
-        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+        if (event.key === `${STORAGE_PREFIX}${articleId}`) {
           onStoreChange();
         }
       };
@@ -161,12 +182,12 @@ export function ArticleEngagementProvider({
         window.removeEventListener('storage', onStorage);
       };
     },
-    [slug],
+    [articleId],
   );
 
   const state = useSyncExternalStore(
     subscribe,
-    () => readSnapshot(slug),
+    () => readSnapshot(articleId, slug),
     () => EMPTY_STATE,
   );
   const hydrated = useSyncExternalStore(
@@ -186,20 +207,21 @@ export function ArticleEngagementProvider({
       let alreadyViewedInSession = false;
       try {
         alreadyViewedInSession = Boolean(
-          window.sessionStorage.getItem(`${SESSION_VIEW_PREFIX}${slug}`),
+          window.sessionStorage.getItem(`${SESSION_VIEW_PREFIX}${articleId}`) ||
+          window.sessionStorage.getItem(`${LEGACY_SESSION_VIEW_PREFIX}${slug}`),
         );
       } catch {
         alreadyViewedInSession = false;
       }
 
       if (!alreadyViewedInSession) {
-        const current = readSnapshot(slug);
-        writeEngagement(slug, {
+        const current = readSnapshot(articleId, slug);
+        writeEngagement(articleId, {
           ...current,
           views: current.views + 1,
         });
         try {
-          window.sessionStorage.setItem(`${SESSION_VIEW_PREFIX}${slug}`, '1');
+          window.sessionStorage.setItem(`${SESSION_VIEW_PREFIX}${articleId}`, '1');
         } catch {
           // Ignore sessionStorage unavailability
         }
@@ -211,13 +233,13 @@ export function ArticleEngagementProvider({
         window.clearTimeout(shareTimerRef.current);
       }
     };
-  }, [slug]);
+  }, [articleId, slug]);
 
   const toggleLike = useCallback(() => {
-    const current = readSnapshot(slug);
+    const current = readSnapshot(articleId, slug);
     const nextLiked = !current.liked;
     const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
-    const saved = writeEngagement(slug, {
+    const saved = writeEngagement(articleId, {
       ...current,
       liked: nextLiked,
       likes: nextLikes,
@@ -227,20 +249,20 @@ export function ArticleEngagementProvider({
     } else {
       setStorageWarning(null);
     }
-  }, [slug]);
+  }, [articleId, slug]);
 
   const addComment = useCallback(
     (name: string, message: string): boolean => {
-      const current = readSnapshot(slug);
+      const current = readSnapshot(articleId, slug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        slug,
+        articleId,
         name: name.trim(),
         message: message.trim(),
         createdAt: new Date().toISOString(),
       };
 
-      const saved = writeEngagement(slug, {
+      const saved = writeEngagement(articleId, {
         ...current,
         comments: [newComment, ...current.comments].slice(0, 50),
       });
@@ -254,18 +276,18 @@ export function ArticleEngagementProvider({
       setStorageWarning(null);
       return true;
     },
-    [slug],
+    [articleId, slug],
   );
 
   const deleteComment = useCallback(
     (commentId: string) => {
-      const current = readSnapshot(slug);
-      writeEngagement(slug, {
+      const current = readSnapshot(articleId, slug);
+      writeEngagement(articleId, {
         ...current,
         comments: current.comments.filter((item) => item.id !== commentId),
       });
     },
-    [slug],
+    [articleId, slug],
   );
 
   const handleShare = useCallback(async () => {
@@ -714,18 +736,18 @@ export function ArticleCommentsSection() {
   );
 }
 
-export function useSlugEngagement(slug: string) {
+export function useArticleEngagementById(articleId: string, legacySlug: string) {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
-      let set = listenersBySlug.get(slug);
+      let set = listenersByArticleId.get(articleId);
       if (!set) {
         set = new Set();
-        listenersBySlug.set(slug, set);
+        listenersByArticleId.set(articleId, set);
       }
       set.add(onStoreChange);
 
       const onStorage = (event: StorageEvent) => {
-        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+        if (event.key === `${STORAGE_PREFIX}${articleId}`) {
           onStoreChange();
         }
       };
@@ -736,12 +758,12 @@ export function useSlugEngagement(slug: string) {
         window.removeEventListener('storage', onStorage);
       };
     },
-    [slug],
+    [articleId, legacySlug],
   );
 
   const state = useSyncExternalStore(
     subscribe,
-    () => readSnapshot(slug),
+    () => readSnapshot(articleId, legacySlug),
     () => EMPTY_STATE,
   );
   const hydrated = useSyncExternalStore(
@@ -751,47 +773,49 @@ export function useSlugEngagement(slug: string) {
   );
 
   const toggleLike = useCallback(() => {
-    const current = readSnapshot(slug);
+    const current = readSnapshot(articleId, legacySlug);
     const nextLiked = !current.liked;
     const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
-    writeEngagement(slug, {
+    writeEngagement(articleId, {
       ...current,
       liked: nextLiked,
       likes: nextLikes,
     });
-  }, [slug]);
+  }, [articleId, legacySlug]);
 
   const addComment = useCallback(
     (name: string, message: string): boolean => {
       const trimmedMessage = message.trim();
       if (trimmedMessage.length < 2) return false;
-      const current = readSnapshot(slug);
+      const current = readSnapshot(articleId, legacySlug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        slug,
+        articleId,
         name: name.trim().length >= 2 ? name.trim() : 'Reader',
         message: trimmedMessage,
         createdAt: new Date().toISOString(),
       };
-      return writeEngagement(slug, {
+      return writeEngagement(articleId, {
         ...current,
         comments: [newComment, ...current.comments].slice(0, 50),
       });
     },
-    [slug],
+    [articleId, legacySlug],
   );
 
   return { hydrated, state, toggleLike, addComment };
 }
 
 export function CardLikeButton({
+  articleId,
   slug,
   title,
 }: {
+  articleId: string;
   slug: string;
   title: string;
 }) {
-  const { hydrated, state, toggleLike } = useSlugEngagement(slug);
+  const { hydrated, state, toggleLike } = useArticleEngagementById(articleId, slug);
   const likesCount = hydrated ? state.likes : 0;
   const isLiked = hydrated && state.liked;
 
@@ -816,8 +840,8 @@ export function CardLikeButton({
   );
 }
 
-export function CardViewsStat({ slug }: { slug: string }) {
-  const { hydrated, state } = useSlugEngagement(slug);
+export function CardViewsStat({ articleId, slug }: { articleId: string; slug: string }) {
+  const { hydrated, state } = useArticleEngagementById(articleId, slug);
   const viewsCount = hydrated ? state.views : 0;
 
   return (
