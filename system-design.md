@@ -7,7 +7,7 @@
 
 ## 1. Product vision
 
-Build a premium, responsive personal portfolio for **Mawliid Mahamed Abdi** that presents verified professional identity, software-development work, education, technical skills, writing and contact paths.
+Build a premium, responsive personal portfolio for **Mawliid Mahamed Abdi** that presents verified professional identity, software-development work, education, technical skills, experience, blogs and contact paths.
 
 The website has two intentionally different but recognizably related themes:
 - **Dark Mode:** near-black surfaces with orange accents — bold, powerful, cinematic and technical.
