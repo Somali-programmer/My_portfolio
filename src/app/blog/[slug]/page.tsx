@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Lightbulb,
+  ListOrdered,
   PenLine,
 } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
@@ -68,6 +70,25 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
   }
 
   const relatedArticles = await getRelatedBlogs(article.id);
+  const sectionItems = (article.sections ?? []).map((section, idx) => ({
+    id: `section-${idx + 1}`,
+    number: String(idx + 1).padStart(2, '0'),
+    heading: section.heading,
+    body: section.body,
+  }));
+
+  const tocItems = [
+    ...(article.overview ? [{ id: 'overview', label: 'Overview' }] : []),
+    ...sectionItems.map((sec) => ({
+      id: sec.id,
+      label: `${sec.number}. ${sec.heading}`,
+    })),
+    ...(article.keyPoints.length > 0 ? [{ id: 'topics', label: 'Core Topics' }] : []),
+    ...(article.takeaways && article.takeaways.length > 0
+      ? [{ id: 'takeaways', label: 'Key Takeaways' }]
+      : []),
+    { id: 'comments', label: 'Comments' },
+  ];
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -155,135 +176,251 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
               </div>
             </header>
 
-            {/* Article Body */}
-            <div className="max-w-4xl">
-              {/* Overview */}
-              {article.overview && (
-                <section aria-labelledby="overview-heading" className="mt-8 sm:mt-10">
-                  <h2
-                    id="overview-heading"
-                    className="text-xs font-semibold tracking-wide text-[var(--color-primary)] uppercase"
+            {/* Article Body: Editorial Reading Column + Sticky Table of Contents */}
+            <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+              {/* Primary Reading Column (~68–72ch optimal measure) */}
+              <div className="min-w-0 lg:col-span-8">
+                {/* Mobile / Tablet Compact On-This-Page Jump Links */}
+                {tocItems.length > 2 && (
+                  <nav
+                    aria-label="Article contents"
+                    className="mb-8 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 lg:hidden"
                   >
-                    Overview
-                  </h2>
-                  <p className="mt-3 text-sm leading-[1.8] text-[var(--color-text-secondary)] sm:text-base">
-                    {article.overview}
-                  </p>
-                </section>
-              )}
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[var(--color-primary)] uppercase">
+                      <ListOrdered className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>On This Page</span>
+                    </p>
+                    <ol className="mt-2.5 grid gap-1.5 text-xs sm:grid-cols-2 sm:text-[13px]">
+                      {tocItems.map((item) => (
+                        <li key={item.id}>
+                          <a
+                            href={`#${item.id}`}
+                            className="theme-transition block truncate font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                          >
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                )}
 
-              {/* Planned Sections */}
-              {article.sections && article.sections.length > 0 && (
-                <section aria-labelledby="sections-heading" className="mt-10 space-y-5">
-                  <h2
-                    id="sections-heading"
-                    className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl"
+                {/* Overview Lead Callout */}
+                {article.overview && (
+                  <section
+                    id="overview"
+                    aria-labelledby="overview-heading"
+                    className="scroll-mt-24 rounded-r-2xl border border-l-4 border-[var(--color-border)] border-l-[var(--color-primary)] bg-[var(--color-surface)] px-5 py-4 sm:px-6 sm:py-5"
                   >
-                    Planned Sections
-                  </h2>
+                    <h2
+                      id="overview-heading"
+                      className="text-[11px] font-bold tracking-wider text-[var(--color-primary)] uppercase"
+                    >
+                      Overview
+                    </h2>
+                    <p className="mt-2 text-[15px] leading-[1.8] text-[var(--color-text)] sm:text-[17px] sm:leading-[1.85]">
+                      {article.overview}
+                    </p>
+                  </section>
+                )}
 
-                  <div className="space-y-4">
-                    {article.sections.map((section, idx) => (
-                      <div
-                        key={section.heading}
-                        className="theme-transition rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6"
+                {/* Flowing Editorial Article Sections */}
+                {sectionItems.length > 0 && (
+                  <section
+                    aria-labelledby="sections-heading"
+                    className="mt-10 sm:mt-12"
+                  >
+                    <div className="flex items-center gap-2.5 border-b border-[var(--color-border)] pb-3">
+                      <span
+                        aria-hidden="true"
+                        className="h-5 w-1 rounded-full bg-[var(--color-primary)]"
+                      />
+                      <h2
+                        id="sections-heading"
+                        className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl"
                       >
-                        <p className="font-mono text-xs font-semibold text-[var(--color-primary)]">
-                          {String(idx + 1).padStart(2, '0')}
-                        </p>
-                        <h3 className="mt-1.5 text-base font-bold text-[var(--color-text)] sm:text-lg">
-                          {section.heading}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                          {section.body}
+                        Article Sections
+                      </h2>
+                    </div>
+
+                    <div className="mt-7 divide-y divide-[var(--color-border)]/70">
+                      {sectionItems.map((section) => (
+                        <article
+                          key={section.id}
+                          id={section.id}
+                          className="scroll-mt-24 py-6 first:pt-0 last:pb-0 sm:py-8"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-accent-soft)] font-mono text-xs font-bold text-[var(--color-primary)]">
+                              {section.number}
+                            </span>
+                            <h3 className="text-lg font-bold leading-snug tracking-tight text-[var(--color-text)] sm:text-[22px]">
+                              {section.heading}
+                            </h3>
+                          </div>
+                          <p className="mt-3 pl-0 text-[15px] leading-[1.85] text-[var(--color-text-secondary)] sm:mt-3.5 sm:pl-9.5 sm:text-base sm:leading-[1.9]">
+                            {section.body}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Core Topics Covered — Scannable 2-Column Checklist */}
+                {article.keyPoints.length > 0 && (
+                  <section
+                    id="topics"
+                    aria-labelledby="topics-heading"
+                    className="mt-10 scroll-mt-24 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:mt-12 sm:p-7"
+                  >
+                    <h2
+                      id="topics-heading"
+                      className="text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg"
+                    >
+                      Core Topics Covered
+                    </h2>
+                    <p className="mt-1 text-xs text-[var(--color-text-muted)] sm:text-sm">
+                      Key concepts and practical patterns explored in this guide.
+                    </p>
+                    <ul className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">
+                      {article.keyPoints.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2.5 rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-soft)]/60 p-3.5 text-xs leading-relaxed text-[var(--color-text-secondary)] sm:text-sm"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                            aria-hidden="true"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {/* Highlighted Key Takeaways Panel */}
+                {article.takeaways && article.takeaways.length > 0 && (
+                  <section
+                    id="takeaways"
+                    aria-labelledby="takeaways-heading"
+                    className="mt-8 scroll-mt-24 rounded-2xl border border-[var(--color-primary)]/30 bg-[var(--color-surface)] p-5 sm:mt-10 sm:p-7"
+                  >
+                    <div className="flex items-center gap-2.5 border-b border-[var(--color-border)] pb-3.5">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-primary)]"
+                      >
+                        <Lightbulb className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h2
+                          id="takeaways-heading"
+                          className="text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg"
+                        >
+                          Key Takeaways
+                        </h2>
+                        <p className="text-[11px] text-[var(--color-text-muted)] sm:text-xs">
+                          Summary points to remember when applying these ideas.
                         </p>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                    </div>
+                    <ul className="mt-4 space-y-3">
+                      {article.takeaways.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-3 text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-[15px]"
+                        >
+                          <span
+                            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-primary)]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
-              {/* Key Topics */}
-              <section aria-labelledby="topics-heading" className="mt-10">
-                <h2
-                  id="topics-heading"
-                  className="text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl"
-                >
-                  Core Topics Covered
-                </h2>
-                <ul className="mt-4 space-y-2.5">
-                  {article.keyPoints.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
-                        aria-hidden="true"
+                <ArticleEngagementFooter />
+
+                <ArticleCommentsSection />
+
+                {/* Author Action Footer */}
+                <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-[var(--color-border-strong)]">
+                      <Image
+                        src="/images/logo.jpg"
+                        alt={PROFILE.fullName}
+                        fill
+                        sizes="40px"
+                        className="object-cover"
                       />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[var(--color-text)] sm:text-sm">
+                        Written by {PROFILE.fullName}
+                      </p>
+                      <p className="text-[11px] text-[var(--color-text-muted)] sm:text-xs">
+                        @{PROFILE.handle} · Have feedback or a topic idea?
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                    <a
+                      href={PROFILE.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="theme-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                    >
+                      <GitHubIcon className="h-4 w-4" />
+                      GitHub
+                    </a>
+                    <Link
+                      href="/#contact"
+                      className="theme-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                    >
+                      Let’s Talk
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
 
-              {/* Takeaways */}
-              {article.takeaways && article.takeaways.length > 0 && (
-                <section
-                  aria-labelledby="takeaways-heading"
-                  className="mt-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7"
+              {/* Sticky Desktop Table of Contents Sidebar */}
+              <aside className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block">
+                <nav
+                  aria-label="On this page"
+                  className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
+                  style={{ boxShadow: 'var(--shadow-card)' }}
                 >
-                  <h2
-                    id="takeaways-heading"
-                    className="text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg"
-                  >
-                    Key Takeaways
-                  </h2>
-                  <ul className="mt-3 space-y-2">
-                    {article.takeaways.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]"
-                      >
-                        <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-primary)]"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
+                  <p className="flex items-center gap-2 border-b border-[var(--color-border)] pb-3 text-[11px] font-bold tracking-wider text-[var(--color-primary)] uppercase">
+                    <ListOrdered className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>On This Page</span>
+                  </p>
+                  <ul className="mt-3 space-y-1">
+                    {tocItems.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          className="theme-transition block rounded-lg px-2.5 py-2 text-[13px] font-medium leading-snug text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-primary)]"
+                        >
+                          {item.label}
+                        </a>
                       </li>
                     ))}
                   </ul>
-                </section>
-              )}
 
-              <ArticleEngagementFooter />
-
-              <ArticleCommentsSection />
-
-              {/* Action footer */}
-              <div className="mt-10 flex flex-col gap-4 border-t border-[var(--color-border)] pt-7 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-relaxed text-[var(--color-text-muted)] sm:text-sm">
-                  Published notes by <span className="font-semibold text-[var(--color-text)]">@{PROFILE.handle}</span>. Have feedback or a topic idea?
-                </p>
-                <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                  <a
-                    href={PROFILE.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="theme-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-                  >
-                    <GitHubIcon className="h-4 w-4" />
-                    GitHub
-                  </a>
-                  <Link
-                    href="/#contact"
-                    className="theme-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
-                  >
-                    Let’s Talk
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+                  <div className="mt-5 border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-text-muted)]">
+                    <p className="font-semibold text-[var(--color-text)]">{article.category}</p>
+                    <p className="mt-1">
+                      {article.publishedAt} · {article.readTime}
+                    </p>
+                  </div>
+                </nav>
+              </aside>
             </div>
 
             {/* Related Articles */}

@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
     '**.run.app',
     '127.0.0.1',
   ],
+  experimental: {
+    reactDebugChannel: false,
+  },
 };
 
 export default nextConfig;

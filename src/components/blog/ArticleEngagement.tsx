@@ -714,7 +714,7 @@ export function ArticleCommentsSection() {
   );
 }
 
-function useSlugEngagement(slug: string) {
+export function useSlugEngagement(slug: string) {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
       let set = listenersBySlug.get(slug);
@@ -761,7 +761,27 @@ function useSlugEngagement(slug: string) {
     });
   }, [slug]);
 
-  return { hydrated, state, toggleLike };
+  const addComment = useCallback(
+    (name: string, message: string): boolean => {
+      const trimmedMessage = message.trim();
+      if (trimmedMessage.length < 2) return false;
+      const current = readSnapshot(slug);
+      const newComment: BlogComment = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        slug,
+        name: name.trim().length >= 2 ? name.trim() : 'Reader',
+        message: trimmedMessage,
+        createdAt: new Date().toISOString(),
+      };
+      return writeEngagement(slug, {
+        ...current,
+        comments: [newComment, ...current.comments].slice(0, 50),
+      });
+    },
+    [slug],
+  );
+
+  return { hydrated, state, toggleLike, addComment };
 }
 
 export function CardLikeButton({

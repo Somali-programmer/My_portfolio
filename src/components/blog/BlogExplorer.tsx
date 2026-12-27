@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, RotateCcw, Search, X } from 'lucide-react';
 import { BLOG_CATEGORIES, PROFILE } from '@/data/portfolio';
 import type { BlogArticle } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
-import { BlogCard } from './BlogCard';
+import { BlogListingCard } from './BlogListingCard';
 
 interface BlogExplorerProps {
   articles: BlogArticle[];
@@ -130,15 +130,14 @@ export function BlogExplorer({ articles }: BlogExplorerProps) {
         </div>
       )}
 
-      {/* Two-column editorial blog card grid (2 columns on mobile and desktop) */}
+      {/* Single-column editorial blog listing feed */}
       {filteredArticles.length > 0 ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-5 md:gap-7">
+        <div className="mx-auto flex max-w-3xl flex-col gap-5 sm:gap-7">
           {filteredArticles.map((article, index) => (
-            <BlogCard
+            <BlogListingCard
               key={article.id}
               article={article}
               priority={index < 2}
-              headingLevel="h2"
             />
           ))}
         </div>
