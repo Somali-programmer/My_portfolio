@@ -61,8 +61,11 @@ export type CredentialCategory =
 
 export type DocumentOrientation = 'portrait' | 'landscape';
 
+export type CredentialIssuerContext = 'academic' | 'company' | 'other';
+
 export interface CredentialItem {
   id: string;
+  issuerContext: CredentialIssuerContext;
   slug: string;
   type: CredentialCategory;
   orientation: DocumentOrientation;
