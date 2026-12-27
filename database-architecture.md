@@ -1,0 +1,175 @@
+# P3.1 — Database Architecture
+
+**Project:** Mawliid Mahamed Abdi Portfolio  
+**Status:** Architecture proposal — owner review required before migrations  
+**Target stack:** Next.js App Router, TypeScript, Supabase PostgreSQL, Auth, Storage and Vercel  
+**Scope:** Public portfolio content, Blogs, comments, engagement, contact inbox and owner-only CMS foundation.
+
+## 1. Approved design constraints
+
+1. PostgreSQL is the source of truth for content managed through the future CMS. Fixed identity/design configuration may remain in source code.
+2. UUID primary keys are stable identifiers. Slugs are unique public URL identifiers and may change independently; comments and engagement reference post_id, never a slug.
+3. Public visitors can read published content only. They cannot write directly to content tables or read private contact data.
+4. One owner account is supported initially. Public sign-up, multi-author workflows and public user profiles are out of scope.
+5. No new About page is part of this project. Preserve the existing portfolio/home structure.
+6. Project repository_url and live_url are independently nullable. Neither is inferred from the owner's GitHub profile.
+7. Academic credential records use department; company experience records use role. They are distinct fields with an explicit issuer context.
+8. Blog categories are database-managed. Lifestyle has a Lifestyle reading style; this changes the article detail renderer only. The current Blog listing page and its visual design remain unchanged.
+9. Lifestyle articles are personal/editorial writing. They do not render technical-guide modules such as “On This Page”, “Core Topics” or “Key Takeaways”.
+10. Comments have no pending/approved/rejected lifecycle. A comment that passes server-side abuse checks is inserted and becomes publicly visible immediately. The owner can remove abusive content; this is not a pre-publication approval workflow.
+11. A commenter's email is private and is not included in public comment queries. For the initial anonymous flow, name/email may be remembered in that visitor's browser. Email ownership is not verified. Do not persist email in the public comments table.
+12. All database schema changes must be represented by versioned SQL migrations. No production database changes are part of P3.1.
+
+## 2. Core entities and relationships
+
+- Projects have optional media assets and independent optional repository/live URLs.
+- Credentials represent Experience Letters, Recommendation Letters and Certificates of Appreciation.
+- Blog Categories classify Blog Posts and define the detail-page content style (technical or lifestyle).
+- Blog Posts own ordered Content Blocks, Comments, Metrics and Tag relationships.
+- Contact Submissions are private records and are independent of Blog/Project content.
+- Supabase Auth identifies the single owner; authorization is enforced server-side and by RLS.
+
+## 3. Proposed tables
+
+### 3.1 projects
+
+Fields: id UUID primary key; slug unique; title; subtitle; summary; description; role; category; status (concept, in_progress, completed); cover_storage_key; cover_alt; cover_width; cover_height; technologies text[]; highlights text[]; repository_url nullable; live_url nullable; featured; is_published; sort_order; created_at; updated_at; published_at nullable.
+
+Constraint: at least one URL is not required. Both may be null, or either/both may be present. Validate supplied URLs as HTTPS URLs at the application boundary.
+
+### 3.2 credentials
+
+Fields: id UUID; slug unique; type; title; issuer_name; issuer_context (academic, company, other); department nullable; role nullable; signatory; reference_code; issued_at DATE; period_start DATE nullable; period_end DATE nullable; summary; highlights text[]; orientation; preview_storage_key; preview_width; preview_height; preview_alt; document_storage_key; published; sort_order; created_at; updated_at.
+
+A database CHECK constraint must enforce the context rule: academic records use department (not role); company records use role (not department); other records may leave both empty. Do not rename both fields to a generic issuer_unit.
+
+### 3.3 blog_categories
+
+Fields: id UUID; name unique; slug unique; description; sort_order; content_style (technical or lifestyle); created_at; updated_at.
+
+Seed the existing categories, including Lifestyle with content_style = lifestyle. Categories remain data-driven; do not hardcode the category list in the UI. Category style controls article detail presentation. The current listing page design remains untouched.
+
+### 3.4 blog_posts
+
+Fields: id UUID; slug unique; category_id FK; title; excerpt; status (draft, scheduled, published, archived); published_at nullable; read_time_minutes; cover_storage_key; cover_alt; featured; sort_order; seo_title; seo_description; created_at; updated_at.
+
+Use status = published and published_at <= now() as the single public visibility rule. Remove the legacy Coming Soon vs published boolean ambiguity. “Coming Soon” can be a presentation label later, not a competing publication state.
+
+### 3.5 blog_content_blocks
+
+One ordered row per article block: id UUID; post_id FK with ON DELETE CASCADE; position integer; block_type; payload JSONB; unique(post_id, position).
+
+Initial supported block types: paragraph, heading, quote, image, link, list and code. Each block type gets a Zod discriminated-union schema in the application. Validate payload shape, maximum text length, allowed link protocols and media storage keys before save/render. Render text as text; never inject arbitrary HTML. Technical and Lifestyle articles use the same safe content primitives but different page composition.
+
+### 3.6 blog_tags and blog_post_tags
+
+Optional supplementary taxonomy: blog_tags(id, name unique, slug unique) and blog_post_tags(post_id, tag_id) with a composite primary key. Categories remain the primary listing filter. Tags must not change the current listing UI unless separately approved.
+
+### 3.7 blog_comments
+
+Public fields only: id UUID; post_id FK with ON DELETE CASCADE; author_name; body; created_at.
+
+No pending, approved or rejected status column. Valid comments are immediately visible. Add DB constraints for trimmed non-empty content and strict name/body length. Email is not stored in this public table and must never be selected by public readers.
+
+Anonymous comment submission goes through a Next.js server Route Handler, not a direct anon INSERT policy. The handler validates that the post is published, validates input with Zod, checks the honeypot and Turnstile token, applies rate limits and then inserts the comment. Use a server-only privileged client only inside this trusted handler; never expose its secret key to the browser. Public SELECT returns only comment display fields. Owner-only deletion is protected separately.
+
+Name/email convenience: anonymous users' name and email can be remembered in browser storage. When owner-only authentication or visitor accounts are added later, profile values can prefill the form. This is not proof of email ownership; email verification is a separate future decision.
+
+### 3.8 blog_post_metrics
+
+Fields: post_id UUID primary key/FK; views_count BIGINT default 0; likes_count BIGINT default 0; updated_at.
+
+Do not grant direct public UPDATE. Increment metrics through a validated server-side operation/RPC with abuse controls. Per-browser like state is not a trustworthy identity; define a durable visitor identity/idempotency approach before enabling persistent likes. Views should be deduplicated within a chosen time window.
+
+### 3.9 contact_submissions
+
+Private owner inbox fields: id UUID; name; email; subject; message; status (new, read, replied, archived); created_at; updated_at.
+
+No public SELECT. Submission occurs through a server Route Handler with validation, spam challenge and rate limiting. Owner reads/updates are authenticated and authorized. Email delivery is a separate integration and must not be claimed until configured.
+
+### 3.10 Owner authorization
+
+Use Supabase Auth for one owner account initially; do not enable public sign-up. Provision the owner through a controlled process. Authorization must be checked server-side for every Admin page and mutation, and reinforced by RLS. Do not use user-editable user_metadata as an authorization source. Prefer trusted app_metadata or a private owner allowlist. Account role changes require token refresh and server-side checks.
+
+## 4. Relationships and deletion rules
+
+- A category cannot be deleted while posts reference it (ON DELETE RESTRICT); reassign posts first.
+- Deleting a Blog Post cascades its content blocks, tag junctions, comments and metrics.
+- Project/credential media records are owned by their parent record; deleting a database row does not automatically delete Storage objects. Implement explicit owner-only media cleanup.
+- Contact submissions are retained independently of Blog/Project content.
+- Never cascade-delete a contact message because a related profile or auth account was removed.
+
+## 5. Indexes and constraints
+
+Create indexes for:
+- unique slugs on projects, credentials, categories and posts;
+- published project ordering: (sort_order, published_at DESC) WHERE is_published;
+- published Blog listing: (published_at DESC, sort_order) WHERE status = published;
+- category listing: (category_id, published_at DESC) WHERE status = published;
+- comments: (post_id, created_at DESC);
+- contact inbox: (status, created_at DESC).
+
+Add CHECK constraints for positive image dimensions, positive read time, valid date ranges, allowed enum-like values, non-empty required text, and the academic/company credential field rule. Keep validation in both Zod and PostgreSQL; neither replaces the other.
+
+## 6. RLS and access matrix
+
+Enable RLS on every table in exposed schemas. Keep private data in a non-exposed schema where possible. Policies must follow the real access model, not a generic authenticated-user policy.
+
+| Resource | Anonymous visitor | Authenticated non-owner | Owner |
+|---|---|---|---|
+| Published projects/credentials/posts/categories/tags | SELECT published | SELECT published | CRUD |
+| Draft/unpublished content | No access | No access | CRUD |
+| Blog content blocks | SELECT blocks of published posts | SELECT blocks of published posts | CRUD |
+| Comments | SELECT public fields only | SELECT public fields only | SELECT + DELETE |
+| Comment INSERT | Server handler only | Server handler only | Owner tools |
+| Metrics | Read safe counts only | Read safe counts only | Read/manage |
+| Contact submissions | No access | No access | SELECT/UPDATE |
+| Public media | Read approved public objects | Read approved public objects | Upload/update/delete |
+| Private documents | No access | No access | Owner only |
+
+For Next.js server routes, validate input and abuse controls before privileged writes. Prefer user-scoped clients + RLS for owner operations where feasible. Never ship service-role/secret keys in client bundles or NEXT_PUBLIC variables. If a view is used, account for Postgres view RLS behavior and use security_invoker = true where supported.
+
+## 7. Storage model
+
+Use storage object keys, not expiring signed URLs, in database rows. Proposed buckets:
+- portfolio-public: approved project covers, Blog covers and public credential previews.
+- portfolio-private: original/private documents and files not explicitly approved for public access.
+
+Paths should be scoped, e.g. projects/<project-uuid>/cover.webp, blogs/<post-uuid>/cover.webp, credentials/<credential-uuid>/preview.webp. Public access is granted only to approved objects. The owner controls uploads, replacement and deletion. Validate MIME type, extension, file size and image dimensions. Confirm that credential PDFs are approved for public access before moving them into the public bucket.
+
+## 8. Next.js data-access boundaries
+
+- Keep Server Components as the default. Fetch public published content on the server.
+- Implement feature repositories/services that return existing domain types; UI components must not know whether data came from seed data or Supabase.
+- Keep Supabase server/browser clients in src/lib/supabase/; server secrets remain server-only.
+- Use Zod schemas shared by Route Handlers and CMS forms.
+- Revalidate affected public routes/tags after owner mutations.
+- Keep public and admin queries separate. Never pass private contact or commenter email fields into public props.
+- Keep the existing Home/portfolio presentation and Blog listing design unchanged unless separately approved.
+
+## 9. Migration and delivery sequence
+
+P3.1 (this document): approve the model and security/access rules. No database changes.
+P3.2: reconcile TypeScript types and seed records with the approved model; decide media visibility and confirm Supabase project/environment.
+P3.3: create Supabase local configuration and versioned migrations; implement tables, constraints, indexes and RLS; verify with anon, authenticated non-owner and owner test cases.
+P3.4: implement server-side data repositories and move content reads from local seed data to Supabase.
+P3.5: comments/contact/engagement handlers, spam controls and private inbox.
+P4: owner authentication and Admin Dashboard/CMS.
+
+## 10. Owner decisions required before migrations
+
+1. Are credential PDFs themselves public, or are only preview images public? The current UI links to documents, but public access should be explicitly approved.
+2. Should email remain only in each visitor's browser (recommended for the initial anonymous comment flow), or should it be stored privately server-side? It must never be public.
+3. Are persistent likes/views required at launch, or can they be deferred until the core content CMS and comments are stable?
+4. Which Supabase project and region should be used? Do not create a new paid project without explicit cost/organization confirmation.
+
+## 11. P3.1 acceptance criteria
+
+- All portfolio domains have an explicit data model.
+- Project links remain independently optional.
+- Academic department and company role are represented separately.
+- Lifestyle is a category presentation style; only article detail rendering changes.
+- Comment publishing has no moderation status workflow and valid comments appear immediately.
+- Private email/contact data is not exposed through public queries.
+- RLS, Storage visibility, server-side validation and owner authorization are documented.
+- No hosted database, migration, Auth setting, Storage bucket or production code has been changed during P3.1.
