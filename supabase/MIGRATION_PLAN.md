@@ -3,7 +3,7 @@
 **Project:** Somali-programmer/My_portfolio  
 **Target branch:** `fix/p0-portfolio-data-integrity`  
 **Supabase project:** `My_portfolio` (`ynfjveoiilzqtsjtwkgv`, `eu-west-1`)  
-**Status:** Migration plan prepared for review; no SQL migration has been executed.  
+**Status:** Migration plan approved for preparation; 20 MB Storage limit confirmed; SQL migration files not yet generated; no SQL migration has been executed.  
 **Approved scope:** P3.2.1 Database Schema Design.
 
 ## 1. Purpose and execution boundary
@@ -134,6 +134,9 @@ Create one bucket for the current approved public asset use case:
 - Public read access for objects in this bucket.
 - Authenticated owner-only insert, update and delete policies.
 - Allowed MIME types: JPEG, PNG, WebP and PDF.
+- Per-object maximum size: **20 MB (20,971,520 bytes)** via the bucket-level `file_size_limit` setting.
+- The project's global Storage upload limit must be configured to at least 20 MB; a lower global limit overrides the bucket limit. Do not change the global project setting automatically as part of this migration.
+- For files above 6 MB, the application should use resumable uploads for reliability; this is an application upload-flow decision, not a reason to increase the bucket limit.
 - Use stable object keys such as `projects/<uuid>/cover.webp`, `blogs/<uuid>/cover.webp`, and `credentials/<uuid>/document.pdf`.
 - Store object keys in relational rows, not temporary signed URLs.
 - Verify each credential PDF and preview image is approved for public distribution before upload.
@@ -177,14 +180,15 @@ RLS tests should verify both allowed and denied operations. A policy test suite 
 
 ## 6. Rollout and release gates
 
-1. Review this plan and settle the remaining configuration decision: maximum allowed Storage upload size.
-2. Generate the timestamped SQL migration files on the feature branch only.
-3. Review SQL for least-privilege grants, policy correctness, dependency order and repeatability.
-4. Run local/disposable database migrations and RLS tests. Record tool availability and actual test results; do not claim tests passed if they were not run.
-5. Review the migration diff and confirm the target Supabase project reference.
-6. Obtain explicit approval for applying migrations to the existing hosted Supabase project.
-7. Apply migrations in order, then verify remote schema, migration history, RLS, grants and Storage policies.
-8. Only after the database foundation is verified should the application data-access implementation begin.
+1. Storage upload limit confirmed at 20 MB for the `portfolio-public` bucket.
+2. Generate each timestamped SQL migration using `supabase migration new <descriptive-name>` from the repository's local workspace; do not invent filenames manually.
+3. Add the reviewed SQL bodies to those generated files on the feature branch only.
+4. Review SQL for least-privilege grants, policy correctness, dependency order and repeatability.
+5. Run local/disposable database migrations and RLS tests. Record tool availability and actual test results; do not claim tests passed if they were not run.
+6. Review the migration diff and confirm the target Supabase project reference.
+7. Obtain explicit approval for applying migrations to the existing hosted Supabase project.
+8. Apply migrations in order, then verify remote schema, migration history, RLS, grants and Storage policies.
+9. Only after the database foundation is verified should the application data-access implementation begin.
 
 No merge to `main`, production deployment, owner account provisioning, bulk content import or credential asset upload is included in this approval.
 
@@ -195,11 +199,20 @@ No merge to `main`, production deployment, owner account provisioning, bulk cont
 - Because the current public schema audit reported zero application tables, the initial schema rollout is expected to be additive; nevertheless, confirm the live state immediately before execution.
 - Do not automatically drop tables or Storage objects as a rollback. Any destructive recovery requires a separate impact review and explicit approval.
 
-## 8. Open item before SQL generation
+## 8. Confirmed Storage configuration
 
-**Storage upload size limit:** not yet specified. Confirm the maximum individual file size for the `portfolio-public` bucket before generating migration 006. MIME types and public-read/owner-write behavior are already defined above.
+The user confirmed a **20 MB maximum individual file size** for `portfolio-public`.
 
-## 9. Acceptance criteria for this planning phase
+- Migration 006 must set `file_size_limit = 20971520` bytes.
+- The Supabase project's global Storage upload limit must be at least 20 MB; the global limit takes precedence over a bucket-level limit.
+- The migration must not silently change the global project setting.
+- The application should use resumable uploads for files larger than 6 MB.
+
+## 9. SQL file generation constraint
+
+The current connected GitHub workflow can create and update repository files, but it does not provide a local Supabase CLI workspace. The Supabase CLI is not installed in the available execution environment. Per the Supabase migration workflow, migration filenames must be generated with `supabase migration new <descriptive-name>`; therefore, do not fabricate timestamped migration filenames or create SQL files through the GitHub Contents API. The six SQL bodies remain the next implementation task once a repository workspace with the Supabase CLI is available. No Supabase command or SQL has been executed against the hosted project.
+
+## 10. Acceptance criteria for this planning phase
 
 - Migration order and dependencies are explicit.
 - All nine approved tables are accounted for; no metrics table is included.
