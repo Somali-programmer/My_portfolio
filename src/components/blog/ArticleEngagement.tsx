@@ -16,11 +16,9 @@ import {
   Check,
   Eye,
   Heart,
-  Info,
   MessageSquare,
   Send,
   Share2,
-  Trash2,
 } from 'lucide-react';
 import type { BlogComment } from '@/types/portfolio';
 
@@ -41,7 +39,7 @@ interface ArticleEngagementContextValue {
   storageWarning: string | null;
   toggleLike: () => void;
   handleShare: () => Promise<void>;
-  addComment: (name: string, message: string) => boolean;
+  addComment: (name: string, email: string, message: string) => boolean;
   deleteComment: (commentId: string) => void;
 }
 
@@ -252,12 +250,13 @@ export function ArticleEngagementProvider({
   }, [articleId, slug]);
 
   const addComment = useCallback(
-    (name: string, message: string): boolean => {
+    (name: string, email: string, message: string): boolean => {
       const current = readSnapshot(articleId, slug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         articleId,
         name: name.trim(),
+        email: email.trim().toLowerCase(),
         message: message.trim(),
         createdAt: new Date().toISOString(),
       };
@@ -528,19 +527,36 @@ export function ArticleCommentsSection() {
     useArticleEngagement();
 
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; message?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [postedBanner, setPostedBanner] = useState(false);
+
+  useEffect(() => {
+    try {
+      const profile = window.localStorage.getItem('mawliid-blog-comment-author');
+      if (profile) {
+        const parsed = JSON.parse(profile) as { name?: string; email?: string };
+        if (parsed.name) setName(parsed.name);
+        if (parsed.email) setEmail(parsed.email);
+      }
+    } catch {
+      // Saved author details are optional convenience data.
+    }
+  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors: { name?: string; message?: string } = {};
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
 
     if (!name.trim() || name.trim().length < 2) {
       nextErrors.name = 'Please enter your name (at least 2 characters).';
     }
-    if (!message.trim() || message.trim().length < 4) {
-      nextErrors.message = 'Please write a short comment (at least 4 characters).';
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!message.trim() || message.trim().length < 4 || message.trim().length > 2000) {
+      nextErrors.message = 'Please write a comment between 4 and 2,000 characters.';
     }
 
     setErrors(nextErrors);
@@ -549,8 +565,13 @@ export function ArticleCommentsSection() {
       return;
     }
 
-    addComment(name, message);
-    setName('');
+    const saved = addComment(name, email, message);
+    if (!saved) return;
+    try {
+      window.localStorage.setItem('mawliid-blog-comment-author', JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase() }));
+    } catch {
+      // The comment itself was saved; remembering author details is optional.
+    }
     setMessage('');
     setErrors({});
     setPostedBanner(true);
@@ -580,19 +601,7 @@ export function ArticleCommentsSection() {
         </div>
       </div>
 
-      {/* Preview Mode Notice */}
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)] sm:gap-2.5 sm:p-3.5 sm:text-xs">
-        <Info
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
-          aria-hidden="true"
-        />
-        <span>
-          <strong className="font-semibold text-[var(--color-text)]">UI Preview Mode:</strong>{' '}
-          Views, likes, and comments are stored locally in your browser via{' '}
-          <code className="font-mono text-[10px] sm:text-[11px]">localStorage</code>{' '}
-          until connected to a backend database.
-        </span>
-      </div>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-muted)]">Comments in this preview are saved only in this browser and are not sent to the site owner. Your email address is not displayed publicly.</p>
 
       {storageWarning && (
         <div
@@ -647,7 +656,7 @@ export function ArticleCommentsSection() {
           )}
         </div>
 
-        <div>
+        {emailField}        <div>
           <label
             htmlFor="comment-body"
             className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]"
