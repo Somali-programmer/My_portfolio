@@ -87,6 +87,13 @@ export interface CredentialItem {
   updatedAt?: string;
 }
 
+export type BlogContentStyle = 'technical' | 'lifestyle';
+
+export type BlogContentBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'quote'; text: string; attribution?: string };
+
 export interface BlogOutlineSection {
   heading: string;
   body: string;
@@ -101,6 +108,8 @@ export interface BlogArticle {
   publishedAt: string;
   readTime: string;
   status: BlogPublishStatus;
+  contentStyle?: BlogContentStyle;
+  contentBlocks?: BlogContentBlock[];
   coverImage: string;
   coverAlt: string;
   keyPoints: string[];
