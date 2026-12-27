@@ -77,7 +77,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
     body: section.body,
   }));
 
-  const tocItems = [
+  const tocItems = article.contentStyle === 'lifestyle' ? [] : [
     ...(article.overview ? [{ id: 'overview', label: 'Overview' }] : []),
     ...sectionItems.map((sec) => ({
       id: sec.id,
@@ -205,8 +205,23 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                   </nav>
                 )}
 
+                {/* Lifestyle personal-writing layout */}
+                {article.contentStyle === 'lifestyle' && article.contentBlocks && (
+                  <div className="mx-auto max-w-[68ch] space-y-6 py-2 sm:space-y-8">
+                    {article.contentBlocks.map((block, index) => {
+                      if (block.type === 'heading') {
+                        return <h2 key={index} className="pt-3 text-xl font-bold leading-snug tracking-tight text-[var(--color-text)] sm:pt-5 sm:text-2xl">{block.text}</h2>;
+                      }
+                      if (block.type === 'quote') {
+                        return <blockquote key={index} className="border-l-4 border-[var(--color-primary)] py-1 pl-5 text-lg font-medium leading-relaxed text-[var(--color-text)] sm:pl-6 sm:text-xl">“{block.text}”{block.attribution && <cite className="mt-2 block text-sm not-italic text-[var(--color-text-muted)]">— {block.attribution}</cite>}</blockquote>;
+                      }
+                      return <p key={index} className="text-[16px] leading-[1.95] text-[var(--color-text-secondary)] sm:text-[17px] sm:leading-[2]">{block.text}</p>;
+                    })}
+                  </div>
+                )}
+
                 {/* Overview Lead Callout */}
-                {article.overview && (
+                {article.contentStyle !== 'lifestyle' && article.overview && (
                   <section
                     id="overview"
                     aria-labelledby="overview-heading"
@@ -225,7 +240,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 )}
 
                 {/* Flowing Editorial Article Sections */}
-                {sectionItems.length > 0 && (
+                {article.contentStyle !== 'lifestyle' && sectionItems.length > 0 && (
                   <section
                     aria-labelledby="sections-heading"
                     className="mt-10 sm:mt-12"
@@ -268,7 +283,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 )}
 
                 {/* Core Topics Covered — Scannable 2-Column Checklist */}
-                {article.keyPoints.length > 0 && (
+                {article.contentStyle !== 'lifestyle' && article.keyPoints.length > 0 && (
                   <section
                     id="topics"
                     aria-labelledby="topics-heading"
@@ -301,7 +316,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 )}
 
                 {/* Highlighted Key Takeaways Panel */}
-                {article.takeaways && article.takeaways.length > 0 && (
+                {article.contentStyle !== 'lifestyle' && article.takeaways && article.takeaways.length > 0 && (
                   <section
                     id="takeaways"
                     aria-labelledby="takeaways-heading"
@@ -390,7 +405,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
               </div>
 
               {/* Sticky Desktop Table of Contents Sidebar */}
-              <aside className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block">
+              <aside className={article.contentStyle === "lifestyle" ? "hidden" : "hidden lg:sticky lg:top-24 lg:col-span-4 lg:block"}>
                 <nav
                   aria-label="On this page"
                   className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
