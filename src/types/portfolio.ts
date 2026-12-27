@@ -2,11 +2,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export type SkillCategory = 'all' | 'frontend' | 'backend' | 'database' | 'tools';
 
-export type BlogCategory =
-  | 'Engineering'
-  | 'UI & Design'
-  | 'Tech Industry'
-  | 'Lifestyle';
+export type BlogCategory = string;
 
 export type BlogPublishStatus = 'Draft Outline' | 'Coming Soon' | 'Published';
 
