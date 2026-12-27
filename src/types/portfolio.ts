@@ -8,7 +8,7 @@ export type BlogCategory =
   | 'Tech Industry'
   | 'Lifestyle';
 
-export type BlogPublishStatus = 'Draft Outline' | 'Coming Soon' | 'Published';
+export type BlogPublishStatus = 'Draft' | 'Coming Soon' | 'Published';
 
 export interface EducationItem {
   id: string;
@@ -80,6 +80,8 @@ export interface CredentialItem {
   summary: string;
   highlights: string[];
   previewImageUrl: string;
+  previewWidth: number;
+  previewHeight: number;
   previewAlt: string;
   documentUrl: string;
   published?: boolean;
@@ -106,7 +108,6 @@ export interface BlogArticle {
   coverAlt: string;
   keyPoints: string[];
   featured?: boolean;
-  published?: boolean;
   sortOrder?: number;
   overview?: string;
   sections?: BlogOutlineSection[];
@@ -117,7 +118,7 @@ export interface BlogArticle {
 
 export interface BlogComment {
   id: string;
-  slug: string;
+  articleId: string;
   name: string;
   message: string;
   createdAt: string;
