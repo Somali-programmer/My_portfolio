@@ -410,6 +410,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     coverImage: blogCsPublicHealthCover.src,
     coverAlt: 'Minimal desk still life with a laptop displaying network diagrams, a sketch notebook, and a light prism',
     sortOrder: 2,
+    keyPoints: [],
     contentBlocks: [
       { type: 'paragraph', text: 'Studying Computer Science alongside Public Health has changed the way I look at technology. I used to think about software mainly through the lens of code, architecture, and functionality. Over time, I began to pay closer attention to the people who use the systems we build and the circumstances in which they use them.' },
       { type: 'paragraph', text: 'Computer Science teaches me how to design and build reliable systems. Public Health encourages me to ask different questions: who benefits, who might be excluded, and whether the information presented can be trusted. These perspectives are not separate in practice. They influence the same product decisions.' },
