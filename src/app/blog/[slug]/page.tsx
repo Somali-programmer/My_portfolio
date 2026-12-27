@@ -102,7 +102,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
       <SiteHeader activeSection="blog" isSubpage />
 
       <main id="main-content" className="pb-12 sm:pb-16 lg:pb-20">
-        <ArticleEngagementProvider slug={article.slug} title={article.title}>
+        <ArticleEngagementProvider articleId={article.id} slug={article.slug} title={article.title}>
           <article>
           {/* Full-bleed Hero Cover Image */}
           <div className="relative h-[240px] w-full overflow-hidden bg-[var(--color-surface-soft)] sm:h-[360px] lg:h-[460px]">
