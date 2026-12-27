@@ -347,7 +347,6 @@ export function ArticleEngagementProvider({
         toggleLike,
         handleShare,
         addComment,
-        deleteComment,
       }}
     >
       {children}
