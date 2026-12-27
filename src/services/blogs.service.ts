@@ -27,9 +27,13 @@ export async function getRelatedBlogs(
   limit = 4,
 ): Promise<BlogArticle[]> {
   const articles = await getPublishedBlogs();
+  const currentArticle = articles.find((article) => article.id === excludeId);
   return articles
     .filter((article) => article.id !== excludeId)
-    .sort((a, b) => Number(b.category === articles.find((item) => item.id === excludeId)?.category) - Number(a.category === articles.find((item) => item.id === excludeId)?.category))
+    .sort((a, b) => {
+      if (!currentArticle) return 0;
+      return Number(b.category === currentArticle.category) - Number(a.category === currentArticle.category);
+    })
     .slice(0, limit);
 }
 
