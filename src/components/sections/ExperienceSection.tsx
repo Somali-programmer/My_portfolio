@@ -424,8 +424,8 @@ export function ExperienceSection({ items }: ExperienceSectionProps) {
                   <Image
                     src={selectedItem.previewImageUrl}
                     alt={selectedItem.previewAlt}
-                    width={selectedItem.orientation === 'portrait' ? 1818 : 2572}
-                    height={selectedItem.orientation === 'portrait' ? 2570 : 1819}
+                    width={selectedItem.previewWidth}
+                    height={selectedItem.previewHeight}
                     sizes="(max-width: 1024px) 92vw, 640px"
                     className="block h-auto max-h-[54vh] w-auto max-w-full transition-transform duration-300 group-hover:scale-[1.01] lg:max-h-[70vh]"
                   />
