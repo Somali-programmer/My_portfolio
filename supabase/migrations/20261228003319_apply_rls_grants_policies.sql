@@ -44,6 +44,21 @@ GRANT SELECT ON
 TO anon, authenticated;
 
 -- RLS restricts authenticated writes to the portfolio owner.
+-- Trusted Next.js server handlers use the server-only service_role key
+-- for validated comment/contact writes and private commenter email storage.
+-- These grants do not expose the service_role key to browser clients.
+GRANT USAGE ON SCHEMA private TO service_role;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+    private.blog_commenter_private
+TO service_role;
+
+GRANT SELECT, INSERT ON
+    public.blog_comments,
+    public.contact_submissions
+TO service_role;
+
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.projects,
     public.credentials,
