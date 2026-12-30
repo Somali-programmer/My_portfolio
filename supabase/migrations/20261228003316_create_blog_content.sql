@@ -88,7 +88,7 @@ CREATE TABLE public.blog_content_blocks (
 
     block_type TEXT NOT NULL
         CHECK (
-            block_type IN ('paragraph', 'heading', 'quote')
+            block_type IN ('paragraph', 'heading', 'quote', 'image', 'link', 'list', 'code')
         ),
 
     payload JSONB NOT NULL
@@ -125,3 +125,19 @@ CREATE TABLE public.blog_post_tags (
 
 CREATE INDEX blog_post_tags_tag_idx
     ON public.blog_post_tags (tag_id);
+
+
+-- Seed the four approved categories with stable, upsert-safe slugs.
+INSERT INTO public.blog_categories (name, slug, content_style, description, sort_order)
+VALUES
+    ('UI & Design', 'ui-design', 'technical', 'User interface and product design.', 1),
+    ('Lifestyle', 'lifestyle', 'lifestyle', 'Personal and lifestyle writing.', 2),
+    ('Tech Industry', 'tech-industry', 'technical', 'Technology industry developments and analysis.', 3),
+    ('Engineering', 'engineering', 'technical', 'Software engineering and technical practice.', 4)
+ON CONFLICT (slug)
+DO UPDATE SET
+    name = EXCLUDED.name,
+    content_style = EXCLUDED.content_style,
+    description = EXCLUDED.description,
+    sort_order = EXCLUDED.sort_order,
+    updated_at = NOW();
