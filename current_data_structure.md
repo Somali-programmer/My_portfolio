@@ -405,3 +405,64 @@ Marka aad diyaar u noqoto u gudubka Backend / Database / Admin:
    - U beddel local assets-ka Object Storage oo leh `storage_key` nadiif ah.
    - Ku beddel `localStorage` engagement/comments API routes dhab ah + rate limiting + comment moderation.
    - Ku dar `revalidatePath` si Admin edits-ku markiiba uga muuqdaan bogga public-ka.
+
+
+## 8. Qodobbada cusub ee la ansixiyey (Implementation Constraints)
+
+- **About page:** qorshaha About page cusub waa la joojiyey. Home/portfolio page-ka hadda jira ayaa sii ahaanaya; wax About-page redesign ah laguma darayo scope-kan.
+- **Projects links:** repositoryUrl iyo liveUrl waa ikhtiyaari oo madax-bannaan. Project wuxuu yeelan karaa repo link keliya, live URL keliya, labadaba, ama midna. Ha isticmaalin GitHub profile URL guud sidii repo URL project gaar ah. UI-ga wuxuu muujinayaa action kasta oo URL-kiisu jiro.
+- **Credentials:** jaamacad letters waxay isticmaalaan department; company documents waxay isticmaalaan role. Labada field looma isku qasayo issuerUnit generic.
+- **Blog listing:** design-ka iyo interactions-ka listing page-ka hadda jira waa in la ilaaliyo. Lifestyle-specific rendering wuxuu khuseeyaa article detail page oo keliya.
+- **Lifestyle detail:** Lifestyle wuxuu helayaa personal/social writing layout, prose dabiici ah iyo optional media. Kama muuqan doonaan On This Page, Key Takeaways, Core Topics Covered ama technical guide sections. Technical categories waxay sii haysan karaan structured layout.
+- **Comments:** simple public flow, no Pending/Approved/Rejected statuses; valid comments isla markiiba way muuqdaan. Form-ku wuxuu leeyahay name, email iyo message; browser-ku wuu xasuusan karaa name/email, authentication mustaqbalka profile ayuu ka soo qaadan karaa. Email-ka public ma aha.
+- **Comment security:** server-side validation, strict length limits, output escaping, rate limiting, honeypot + Turnstile (ama bot challenge u dhigma), origin/CSRF protection iyo database constraints. localStorage ma xaqiijin karo email ownership.
+- **P0 implementation:** blog visibility waxaa hadda xukuma status; Draft Outline waa hidden, Coming Soon iyo Published waa public. Engagement key-gu waa articleId, legacy slug storage-na migration fallback ayuu leeyahay. Credential preview dimensions waa record-specific.
+
+
+## 9. P1 implementation update (December 27, 2026)
+
+- `ProjectsSection` now renders `Live Demo` only when `liveUrl` exists and `View Source` only when `repositoryUrl` exists. The fields remain independently optional; no public URLs were fabricated or added to project records without verification.
+- Blog filter categories are now derived from the categories present in the supplied article data. The listing page layout and its existing content presentation have not been redesigned.
+- `BlogCategory` now accepts data-driven string values rather than a closed union, allowing categories to be introduced from a future CMS/database.
+- `sortByDisplayOrder` was extracted to `src/services/shared.ts` and reused by project, experience, and blog services.
+- No About page was added. Lifestyle-specific article detail rendering and the comments redesign remain outside this P1 change set.
+
+
+## 10. P2 — Blog Experience & Content Architecture (December 27, 2026)
+
+- Added `BlogContentStyle` (`technical` / `lifestyle`) and typed `BlogContentBlock` variants (`paragraph`, `heading`, `quote`) to the blog domain model.
+- Marked the Computer Science + Public Health reflection article as `contentStyle: 'lifestyle'` and converted its body to personal narrative blocks. Other articles retain the technical outline fields and renderer.
+- Blog detail page now renders Lifestyle prose in a wider, editorial reading column; it omits the technical Overview, Article Sections, Core Topics, Key Takeaways, On This Page navigation and technical sidebar. Listing page was not changed.
+- Comment preview form now collects name, email and message; validates name/email/message length; remembers name/email in this browser for subsequent comments; does not display email in the public comment card. Public comments remain immediately visible in this local preview, with no pending/approved/rejected status workflow.
+- Removed public comment deletion control. Comment text is rendered as React text, not HTML.
+- Important limitation: comments, likes and views still use browser `localStorage`; they are not shared across visitors or sent to the owner. Client-side validation is not server security. A production comments API still requires server-side validation, rate limiting, honeypot/Turnstile, origin/CSRF checks, database constraints and private email handling. No backend security or email verification is claimed in this phase.
+- No changes were made to the Blog listing page. About page redesign remains out of scope.
+
+
+## 11. P3.1 decisions and P3.2 data alignment (December 28, 2026)
+
+- Owner confirmed credential preview images and original PDF documents are public. Before moving files into a public Storage bucket, verify the exact documents are approved for public distribution. Store Storage object keys, not hard-coded signed URLs.
+- Owner confirmed commenter name/email convenience data stays in browser storage only. Email is not persisted in the comments table and must not be returned in public queries.
+- Owner deferred persistent database-backed Views and Likes. Existing browser-local preview behavior remains until a later approved phase.
+- Owner confirmed use of an existing Supabase project; no new project is authorized.
+- P3.2 added `CredentialIssuerContext = 'academic' | 'company' | 'other'` to the domain types and populated the current seed records: Haramaya recommendation = academic; Jigjiga Aluminum experience and appreciation records = company. Existing `department` and `role` fields remain distinct.
+- Supabase project discovery currently returns no projects for the connected Supabase account. Do not create a new project or attempt migrations. Project selection/connection is a blocker for remote schema inspection and subsequent migration work.
+- No Supabase packages, environment variables, remote schema, Auth settings, Storage buckets or database migrations were changed in P3.2.
+
+
+---
+
+## 7. P3.2.2 — Go'aannada Database-ka ee la ansixiyey
+
+Qaybaha kore waa audit-ka xaaladdii code-ka iyo talooyinkii hore; qodobadan hoose ayaa ah go'aannada ugu dambeeya ee database-ka, waxayna ka sarreeyaan talo kasta oo hore oo ka hor imanaysa:
+
+1. **Blog comments:** `blog_comments` ma laha `status` moderation ah, mana kaydiso `author_email`. Comment la aqbalay kadib server-side validation iyo abuse checks si toos ah ayuu u muuqanayaa. Name/email convenience waxaa lagu hayaa browser-ka oo keliya.
+2. **Views iyo Likes:** persistent database metrics waa la dib dhigay. Lama abuurayo `blog_post_metrics` ama counters table marxaladdan.
+3. **Blog publication:** hal source of truth ayaa ah `status` (`draft`, `published`, `archived`) iyo `published_at`; public query-gu wuxuu soo celiyaa oo keliya published records waqtigoodu gaaray. `Coming Soon` ma aha database status.
+4. **Credential fields:** `issuer_context` wuxuu kala saarayaa academic/company/other. Academic record-ku wuxuu adeegsadaa `department`; company record-ku wuxuu adeegsadaa `role`.
+5. **Projects:** `repository_url` iyo `live_url` waa independently nullable.
+6. **Storage:** hal public bucket ayaa loo qorsheeyey assets-ka la oggolaaday. Credential PDF/image kasta waa in la xaqiijiyaa inuu public distribution u fasaxan yahay ka hor upload. Private bucket waa deferred ilaa baahi dhab ahi timaaddo.
+7. **Supabase:** waxaa la adeegsanayaa project-ka jira `My_portfolio` (`ynfjveoiilzqtsjtwkgv`); project cusub lama abuurayo.
+8. **Execution gate:** migration plan-ku wuxuu yaal `supabase/MIGRATION_PLAN.md`. SQL migration generation iyo hosted execution waa marxalado kala duwan; wax SQL ah weli laguma fulin Supabase.
+
+Faahfaahinta migration order, RLS/grants, Storage policies, test matrix iyo rollback waxay ku qoran yihiin `supabase/MIGRATION_PLAN.md`.

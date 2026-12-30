@@ -2,11 +2,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export type SkillCategory = 'all' | 'frontend' | 'backend' | 'database' | 'tools';
 
-export type BlogCategory =
-  | 'Engineering'
-  | 'UI & Design'
-  | 'Tech Industry'
-  | 'Lifestyle';
+export type BlogCategory = string;
 
 export type BlogPublishStatus = 'Draft Outline' | 'Coming Soon' | 'Published';
 
@@ -65,14 +61,18 @@ export type CredentialCategory =
 
 export type DocumentOrientation = 'portrait' | 'landscape';
 
+export type CredentialIssuerContext = 'academic' | 'company' | 'other';
+
 export interface CredentialItem {
   id: string;
+  issuerContext: CredentialIssuerContext;
   slug: string;
   type: CredentialCategory;
   orientation: DocumentOrientation;
   title: string;
   issuer: string;
-  issuerUnit?: string;
+  department?: string;
+  role?: string;
   signatory?: string;
   referenceCode?: string;
   issuedAt: string;
@@ -80,6 +80,8 @@ export interface CredentialItem {
   summary: string;
   highlights: string[];
   previewImageUrl: string;
+  previewWidth: number;
+  previewHeight: number;
   previewAlt: string;
   documentUrl: string;
   published?: boolean;
@@ -87,6 +89,13 @@ export interface CredentialItem {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export type BlogContentStyle = 'technical' | 'lifestyle';
+
+export type BlogContentBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'quote'; text: string; attribution?: string };
 
 export interface BlogOutlineSection {
   heading: string;
@@ -102,11 +111,12 @@ export interface BlogArticle {
   publishedAt: string;
   readTime: string;
   status: BlogPublishStatus;
+  contentStyle?: BlogContentStyle;
+  contentBlocks?: BlogContentBlock[];
   coverImage: string;
   coverAlt: string;
   keyPoints: string[];
   featured?: boolean;
-  published?: boolean;
   sortOrder?: number;
   overview?: string;
   sections?: BlogOutlineSection[];
@@ -117,8 +127,9 @@ export interface BlogArticle {
 
 export interface BlogComment {
   id: string;
-  slug: string;
+  articleId: string;
   name: string;
+  email?: string;
   message: string;
   createdAt: string;
 }

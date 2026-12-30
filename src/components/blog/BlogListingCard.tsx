@@ -13,7 +13,7 @@ import {
   Share2,
 } from 'lucide-react';
 import type { BlogArticle } from '@/types/portfolio';
-import { useSlugEngagement } from './ArticleEngagement';
+import { useArticleEngagementById } from './ArticleEngagement';
 import { BlogCategoryIcon } from './BlogCategoryIcon';
 
 function ListingCoverImage({
@@ -55,7 +55,7 @@ interface BlogListingCardProps {
 }
 
 export function BlogListingCard({ article, priority = false }: BlogListingCardProps) {
-  const { hydrated, state, toggleLike, addComment } = useSlugEngagement(article.slug);
+  const { hydrated, state, toggleLike, addComment } = useArticleEngagementById(article.id, article.slug);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [commentText, setCommentText] = useState('');

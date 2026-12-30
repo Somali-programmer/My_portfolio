@@ -7,7 +7,6 @@ import blogNetworkingCover from '../assets/images/blog_networking_fullstack_1798
 import blogNextjsPerformanceCover from '../assets/images/blog_nextjs_performance_1798151704994.jpg';
 import type {
   BlogArticle,
-  BlogCategory,
   CredentialItem,
   EducationItem,
   HighlightItem,
@@ -216,7 +215,6 @@ export const PROJECTS: ProjectItem[] = [
       'Structured show and episode organization with clear visual hierarchy',
       'Responsive component system designed for low-latency browsing across devices',
     ],
-    repositoryUrl: 'https://github.com/Somali-programmer',
     featured: true,
     published: true,
     sortOrder: 1,
@@ -241,7 +239,6 @@ export const PROJECTS: ProjectItem[] = [
       'Clear product catalog structure and accessible inquiry navigation',
       'Semantic HTML and structured metadata supporting search discoverability',
     ],
-    repositoryUrl: 'https://github.com/Somali-programmer',
     featured: true,
     published: true,
     sortOrder: 2,
@@ -266,7 +263,6 @@ export const PROJECTS: ProjectItem[] = [
       'Accessible typography and high-contrast visual hierarchy across themes',
       'Modular content design ready for structured database-backed publishing',
     ],
-    repositoryUrl: 'https://github.com/Somali-programmer',
     featured: true,
     published: true,
     sortOrder: 3,
@@ -276,12 +272,13 @@ export const PROJECTS: ProjectItem[] = [
 export const CREDENTIALS: CredentialItem[] = [
   {
     id: 'jigjiga-project-experience',
+    issuerContext: 'company',
     slug: 'jigjiga-aluminum-project-experience',
     type: 'Experience Letter',
     orientation: 'portrait',
     title: 'Certificate of Project Experience',
     issuer: 'Jigjiga Aluminum Co.',
-    issuerUnit: 'Independent Full-Stack Web Developer & UI/UX Designer',
+    role: 'Independent Full-Stack Web Developer & UI/UX Designer',
     signatory: 'Jigjiga Aluminum Co. Management',
     issuedAt: 'Nov 12, 2026',
     period: 'Jun 01, 2026 – Nov 12, 2026',
@@ -293,6 +290,8 @@ export const CREDENTIALS: CredentialItem[] = [
       'Handled performance optimization, testing, and production deployment',
     ],
     previewImageUrl: '/images/credentials/jigjiga-aluminum-project-experience.png',
+    previewWidth: 1818,
+    previewHeight: 2570,
     previewAlt:
       'A4 portrait Certificate of Project Experience issued by Jigjiga Aluminum Co. to Mawliid Mahamed Abdi',
     documentUrl: '/assets/aistudio/Certificate_of_Project_Experience_Mawliid__1__33af2572.pdf',
@@ -301,12 +300,13 @@ export const CREDENTIALS: CredentialItem[] = [
   },
   {
     id: 'haramaya-recommendation',
+    issuerContext: 'academic',
     slug: 'haramaya-university-cs-recommendation',
     type: 'Recommendation Letter',
     orientation: 'portrait',
     title: 'Academic & Professional Recommendation',
     issuer: 'Haramaya University',
-    issuerUnit: 'College of Computing and Informatics · Dept. of Computer Science',
+    department: 'Department of Computer Science',
     signatory: 'Alemu Gudeta · Head, Dept. of Computer Science',
     referenceCode: 'Ref. No. CS/0570/2026',
     issuedAt: 'Apr 6, 2026',
@@ -318,6 +318,8 @@ export const CREDENTIALS: CredentialItem[] = [
       'Recommended with full confidence for software engineering opportunities',
     ],
     previewImageUrl: '/images/credentials/haramaya-recommendation-letter.png',
+    previewWidth: 1870,
+    previewHeight: 2420,
     previewAlt:
       'A4 portrait Recommendation Letter from Haramaya University Department of Computer Science for Mawliid Mahamed Abdi',
     documentUrl: '/assets/aistudio/mawliit_mahamed__1__0841a783.pdf',
@@ -326,12 +328,13 @@ export const CREDENTIALS: CredentialItem[] = [
   },
   {
     id: 'jigjiga-appreciation',
+    issuerContext: 'company',
     slug: 'jigjiga-aluminum-certificate-of-appreciation',
     type: 'Certificate of Appreciation',
     orientation: 'landscape',
     title: 'Certificate of Appreciation',
     issuer: 'Jigjiga Aluminum Co.',
-    issuerUnit: 'Official Digital Ecosystem Leadership',
+    role: 'Full-Stack Software Engineer & Digital Ecosystem Developer',
     signatory: 'Management · Jigjiga Aluminum Co.',
     referenceCode: 'JAC-TECH-2026-0881',
     issuedAt: 'Oct 25, 2026',
@@ -343,6 +346,8 @@ export const CREDENTIALS: CredentialItem[] = [
       'Includes QR-verified official management record and signature',
     ],
     previewImageUrl: '/images/credentials/jigjiga-aluminum-appreciation.png',
+    previewWidth: 2572,
+    previewHeight: 1819,
     previewAlt:
       'A4 landscape Certificate of Appreciation awarded by Jigjiga Aluminum Co. to Mawliid Mahamed Abdi',
     documentUrl:
@@ -350,13 +355,6 @@ export const CREDENTIALS: CredentialItem[] = [
     published: true,
     sortOrder: 3,
   },
-];
-
-export const BLOG_CATEGORIES: readonly BlogCategory[] = [
-  'Engineering',
-  'UI & Design',
-  'Tech Industry',
-  'Lifestyle',
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
@@ -373,7 +371,6 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     coverImage: blogDualThemeCover.src,
     coverAlt: 'Dual-monitor minimalist studio desk showing warm amber and electric blue UI layout systems',
     featured: true,
-    published: true,
     sortOrder: 1,
     overview:
       'Most dark/light toggles simply invert grayscale surfaces. This planned article walks through the architecture behind giving a single React and Tailwind layout two distinct visual personalities—pure black with warm orange accents, and crisp slate-white with electric blue—while keeping maintenance effortless.',
@@ -409,38 +406,23 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Reflections on bringing clarity, empathy, and evidence-based thinking from public health into software engineering and digital product design.',
     category: 'Lifestyle',
+    contentStyle: 'lifestyle',
     publishedAt: 'Dec 18, 2026',
     readTime: '5 min read',
     status: 'Coming Soon',
     coverImage: blogCsPublicHealthCover.src,
     coverAlt: 'Minimal desk still life with a laptop displaying network diagrams, a sketch notebook, and a light prism',
-    published: true,
     sortOrder: 2,
-    overview:
-      'Studying Computer Science at Haramaya University alongside Public Health at Horn International College shapes how I think about software. Code is never just syntax—it serves real people operating under diverse languages, devices, and network conditions.',
-    keyPoints: [
-      'Designing interfaces that stay readable and approachable for diverse audiences',
-      'Thinking about accessibility, bandwidth constraints, and real-world community needs',
-      'Publishing verified facts and avoiding misleading metrics in digital tools',
-    ],
-    sections: [
-      {
-        heading: 'Evidence and clarity over hype',
-        body: 'Public health emphasizes verified data and clear communication. That discipline translates directly into writing honest copy, surfacing transparent states, and avoiding decorative fake metrics.',
-      },
-      {
-        heading: 'Accessibility as a baseline, not an afterthought',
-        body: 'Readable typography, sensible touch targets, semantic HTML, and balanced contrast ensure digital tools remain welcoming across mobile screens and assistive technologies.',
-      },
-      {
-        heading: 'Designing for real-world constraints',
-        body: 'Optimizing images, keeping payloads lean, and making navigation predictable matter deeply for communities accessing web platforms over varying mobile connections.',
-      },
-    ],
-    takeaways: [
-      'Interdisciplinary backgrounds sharpen product empathy and prioritization.',
-      'Clarity and honesty build more lasting user trust than cluttered interfaces.',
-      'Performance and accessibility directly shape who can benefit from what you build.',
+    keyPoints: [],
+    contentBlocks: [
+      { type: 'paragraph', text: 'Studying Computer Science alongside Public Health has changed the way I look at technology. I used to think about software mainly through the lens of code, architecture, and functionality. Over time, I began to pay closer attention to the people who use the systems we build and the circumstances in which they use them.' },
+      { type: 'paragraph', text: 'Computer Science teaches me how to design and build reliable systems. Public Health encourages me to ask different questions: who benefits, who might be excluded, and whether the information presented can be trusted. These perspectives are not separate in practice. They influence the same product decisions.' },
+      { type: 'heading', text: 'Technology should make sense in the real world' },
+      { type: 'paragraph', text: 'A product can be technically impressive and still fail the people it was meant to serve. A slow connection, an unfamiliar interface, unclear language, or inaccessible controls can turn a useful application into a frustrating experience. Those details deserve attention from the beginning, not after development is complete.' },
+      { type: 'quote', text: 'Good software is not measured only by what it can do, but also by how well it serves the people who depend on it.' },
+      { type: 'paragraph', text: 'This combination has also influenced how I approach information. Public-facing digital products should communicate clearly, distinguish verified facts from assumptions, and avoid presenting attractive numbers that have no meaningful basis. Trust is part of the product, not a decoration added to its interface.' },
+      { type: 'heading', text: 'A broader way of thinking' },
+      { type: 'paragraph', text: 'I do not see these two fields as competing directions. They give me complementary ways to understand problems: one helps me engineer a solution, while the other reminds me to examine its human context. I want that balance to remain part of the way I learn, build, and make decisions as a software engineer.' },
     ],
   },
   {
@@ -455,7 +437,6 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     status: 'Coming Soon',
     coverImage: blogNetworkingCover.src,
     coverAlt: 'Neatly routed fiber optic server rack cables illuminated by warm amber indicator lights',
-    published: true,
     sortOrder: 3,
     overview:
       'Hands-on training as an IT Support Technician at Hurbad Institute of Technology gave me a practical appreciation for the hardware, cables, and Linux servers underneath modern web apps. This outline explores how that systems mindset elevates everyday full-stack work.',
@@ -496,7 +477,6 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     status: 'Coming Soon',
     coverImage: blogNextjsPerformanceCover.src,
     coverAlt: 'Black smartphone and aluminum laptop resting on a dark slate desk with warm orange rim lighting',
-    published: true,
     sortOrder: 4,
     overview:
       'Most visitors experience modern web portfolios and content sites on phones first. This outline captures the practical Next.js patterns used to balance rich editorial photography, responsive card grids, and fast initial rendering on mobile devices.',

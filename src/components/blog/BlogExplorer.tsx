@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, RotateCcw, Search, X } from 'lucide-react';
-import { BLOG_CATEGORIES, PROFILE } from '@/data/portfolio';
+import { PROFILE } from '@/data/portfolio';
 import type { BlogArticle } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
 import { BlogListingCard } from './BlogListingCard';
@@ -17,9 +17,8 @@ export function BlogExplorer({ articles }: BlogExplorerProps) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const categories = useMemo(() => {
-    const present = new Set(articles.map((article) => article.category));
-    const ordered = BLOG_CATEGORIES.filter((cat) => present.has(cat));
-    return ['All', ...ordered];
+    const present = [...new Set(articles.map((article) => article.category))];
+    return ['All', ...present];
   }, [articles]);
 
   const normalizedQuery = query.trim().toLowerCase();

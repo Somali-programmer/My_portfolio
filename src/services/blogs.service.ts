@@ -1,11 +1,6 @@
 import { BLOG_ARTICLES } from '@/data/portfolio';
 import type { BlogArticle } from '@/types/portfolio';
-
-function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
-  return [...items].sort(
-    (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER),
-  );
-}
+import { sortByDisplayOrder } from './shared';
 
 /**
  * Fetches published blog articles ordered for public display.
@@ -13,7 +8,7 @@ function sortByDisplayOrder<T extends { sortOrder?: number }>(items: T[]): T[] {
  * so a database/API implementation can replace it without UI changes.
  */
 export async function getPublishedBlogs(): Promise<BlogArticle[]> {
-  const published = BLOG_ARTICLES.filter((article) => article.published !== false);
+  const published = BLOG_ARTICLES.filter((article) => article.status !== 'Draft Outline');
   return sortByDisplayOrder(published);
 }
 
@@ -27,7 +22,14 @@ export async function getRelatedBlogs(
   limit = 4,
 ): Promise<BlogArticle[]> {
   const articles = await getPublishedBlogs();
-  return articles.filter((article) => article.id !== excludeId).slice(0, limit);
+  const currentArticle = articles.find((article) => article.id === excludeId);
+  return articles
+    .filter((article) => article.id !== excludeId)
+    .sort((a, b) => {
+      if (!currentArticle) return 0;
+      return Number(b.category === currentArticle.category) - Number(a.category === currentArticle.category);
+    })
+    .slice(0, limit);
 }
 
 export async function getAllBlogSlugs(): Promise<string[]> {

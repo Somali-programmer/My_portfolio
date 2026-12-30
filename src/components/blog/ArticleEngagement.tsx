@@ -16,11 +16,9 @@ import {
   Check,
   Eye,
   Heart,
-  Info,
   MessageSquare,
   Send,
   Share2,
-  Trash2,
 } from 'lucide-react';
 import type { BlogComment } from '@/types/portfolio';
 
@@ -41,15 +39,16 @@ interface ArticleEngagementContextValue {
   storageWarning: string | null;
   toggleLike: () => void;
   handleShare: () => Promise<void>;
-  addComment: (name: string, message: string) => boolean;
-  deleteComment: (commentId: string) => void;
+  addComment: (name: string, email: string, message: string) => boolean;
 }
 
 const ArticleEngagementContext =
   createContext<ArticleEngagementContextValue | null>(null);
 
-const STORAGE_PREFIX = 'mawliid-blog-engagement:';
-const SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:';
+const STORAGE_PREFIX = 'mawliid-blog-engagement:id:';
+const LEGACY_STORAGE_PREFIX = 'mawliid-blog-engagement:';
+const SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:id:';
+const LEGACY_SESSION_VIEW_PREFIX = 'mawliid-blog-viewed:';
 
 const EMPTY_STATE: StoredEngagementState = {
   views: 0,
@@ -58,26 +57,41 @@ const EMPTY_STATE: StoredEngagementState = {
   comments: [],
 };
 
-const listenersBySlug = new Map<string, Set<() => void>>();
+const listenersByArticleId = new Map<string, Set<() => void>>();
 const snapshotCache = new Map<string, { raw: string | null; value: StoredEngagementState }>();
 
-function emitChange(slug: string) {
-  const listeners = listenersBySlug.get(slug);
+function emitChange(articleId: string) {
+  const listeners = listenersByArticleId.get(articleId);
   if (!listeners) return;
   listeners.forEach((listener) => listener());
 }
 
-function readSnapshot(slug: string): StoredEngagementState {
+function readSnapshot(articleId: string, legacySlug?: string): StoredEngagementState {
   if (typeof window === 'undefined') return EMPTY_STATE;
   try {
-    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}`);
-    const cached = snapshotCache.get(slug);
+    const storageKey = `${STORAGE_PREFIX}${articleId}`;
+    let raw = window.localStorage.getItem(storageKey);
+    if (!raw && legacySlug) {
+      const legacyRaw = window.localStorage.getItem(`${LEGACY_STORAGE_PREFIX}${legacySlug}`);
+      if (legacyRaw) {
+        const legacyParsed = JSON.parse(legacyRaw) as Partial<StoredEngagementState>;
+        const migratedComments = Array.isArray(legacyParsed.comments)
+          ? legacyParsed.comments.map((comment) => ({
+              ...comment,
+              articleId,
+            }))
+          : [];
+        raw = JSON.stringify({ ...legacyParsed, comments: migratedComments });
+        window.localStorage.setItem(storageKey, raw);
+      }
+    }
+    const cached = snapshotCache.get(articleId);
     if (cached && cached.raw === raw) {
       return cached.value;
     }
 
     if (!raw) {
-      snapshotCache.set(slug, { raw: null, value: EMPTY_STATE });
+      snapshotCache.set(articleId, { raw: null, value: EMPTY_STATE });
       return EMPTY_STATE;
     }
 
@@ -86,21 +100,23 @@ function readSnapshot(slug: string): StoredEngagementState {
       views: typeof parsed.views === 'number' && parsed.views >= 0 ? parsed.views : 0,
       likes: typeof parsed.likes === 'number' && parsed.likes >= 0 ? parsed.likes : 0,
       liked: Boolean(parsed.liked),
-      comments: Array.isArray(parsed.comments) ? parsed.comments : [],
+      comments: Array.isArray(parsed.comments)
+        ? parsed.comments.map((comment) => ({ ...comment, articleId }))
+        : [],
     };
-    snapshotCache.set(slug, { raw, value });
+    snapshotCache.set(articleId, { raw, value });
     return value;
   } catch {
     return EMPTY_STATE;
   }
 }
 
-function writeEngagement(slug: string, next: StoredEngagementState): boolean {
+function writeEngagement(articleId: string, next: StoredEngagementState): boolean {
   try {
     const raw = JSON.stringify(next);
-    window.localStorage.setItem(`${STORAGE_PREFIX}${slug}`, raw);
-    snapshotCache.set(slug, { raw, value: next });
-    emitChange(slug);
+    window.localStorage.setItem(`${STORAGE_PREFIX}${articleId}`, raw);
+    snapshotCache.set(articleId, { raw, value: next });
+    emitChange(articleId);
     return true;
   } catch {
     return false;
@@ -132,25 +148,27 @@ function formatCommentDate(iso: string): string {
 }
 
 export function ArticleEngagementProvider({
+  articleId,
   slug,
   title,
   children,
 }: {
+  articleId: string;
   slug: string;
   title: string;
   children: ReactNode;
 }) {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
-      let set = listenersBySlug.get(slug);
+      let set = listenersByArticleId.get(articleId);
       if (!set) {
         set = new Set();
-        listenersBySlug.set(slug, set);
+        listenersByArticleId.set(articleId, set);
       }
       set.add(onStoreChange);
 
       const onStorage = (event: StorageEvent) => {
-        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+        if (event.key === `${STORAGE_PREFIX}${articleId}`) {
           onStoreChange();
         }
       };
@@ -161,12 +179,12 @@ export function ArticleEngagementProvider({
         window.removeEventListener('storage', onStorage);
       };
     },
-    [slug],
+    [articleId],
   );
 
   const state = useSyncExternalStore(
     subscribe,
-    () => readSnapshot(slug),
+    () => readSnapshot(articleId, slug),
     () => EMPTY_STATE,
   );
   const hydrated = useSyncExternalStore(
@@ -186,20 +204,21 @@ export function ArticleEngagementProvider({
       let alreadyViewedInSession = false;
       try {
         alreadyViewedInSession = Boolean(
-          window.sessionStorage.getItem(`${SESSION_VIEW_PREFIX}${slug}`),
+          window.sessionStorage.getItem(`${SESSION_VIEW_PREFIX}${articleId}`) ||
+          window.sessionStorage.getItem(`${LEGACY_SESSION_VIEW_PREFIX}${slug}`),
         );
       } catch {
         alreadyViewedInSession = false;
       }
 
       if (!alreadyViewedInSession) {
-        const current = readSnapshot(slug);
-        writeEngagement(slug, {
+        const current = readSnapshot(articleId, slug);
+        writeEngagement(articleId, {
           ...current,
           views: current.views + 1,
         });
         try {
-          window.sessionStorage.setItem(`${SESSION_VIEW_PREFIX}${slug}`, '1');
+          window.sessionStorage.setItem(`${SESSION_VIEW_PREFIX}${articleId}`, '1');
         } catch {
           // Ignore sessionStorage unavailability
         }
@@ -211,13 +230,13 @@ export function ArticleEngagementProvider({
         window.clearTimeout(shareTimerRef.current);
       }
     };
-  }, [slug]);
+  }, [articleId, slug]);
 
   const toggleLike = useCallback(() => {
-    const current = readSnapshot(slug);
+    const current = readSnapshot(articleId, slug);
     const nextLiked = !current.liked;
     const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
-    const saved = writeEngagement(slug, {
+    const saved = writeEngagement(articleId, {
       ...current,
       liked: nextLiked,
       likes: nextLikes,
@@ -227,20 +246,21 @@ export function ArticleEngagementProvider({
     } else {
       setStorageWarning(null);
     }
-  }, [slug]);
+  }, [articleId, slug]);
 
   const addComment = useCallback(
-    (name: string, message: string): boolean => {
-      const current = readSnapshot(slug);
+    (name: string, email: string, message: string): boolean => {
+      const current = readSnapshot(articleId, slug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        slug,
+        articleId,
         name: name.trim(),
+        email: email.trim().toLowerCase(),
         message: message.trim(),
         createdAt: new Date().toISOString(),
       };
 
-      const saved = writeEngagement(slug, {
+      const saved = writeEngagement(articleId, {
         ...current,
         comments: [newComment, ...current.comments].slice(0, 50),
       });
@@ -254,18 +274,7 @@ export function ArticleEngagementProvider({
       setStorageWarning(null);
       return true;
     },
-    [slug],
-  );
-
-  const deleteComment = useCallback(
-    (commentId: string) => {
-      const current = readSnapshot(slug);
-      writeEngagement(slug, {
-        ...current,
-        comments: current.comments.filter((item) => item.id !== commentId),
-      });
-    },
-    [slug],
+    [articleId, slug],
   );
 
   const handleShare = useCallback(async () => {
@@ -338,7 +347,6 @@ export function ArticleEngagementProvider({
         toggleLike,
         handleShare,
         addComment,
-        deleteComment,
       }}
     >
       {children}
@@ -502,23 +510,40 @@ export function ArticleEngagementFooter() {
 }
 
 export function ArticleCommentsSection() {
-  const { hydrated, comments, storageWarning, addComment, deleteComment } =
+  const { hydrated, comments, storageWarning, addComment } =
     useArticleEngagement();
 
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; message?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [postedBanner, setPostedBanner] = useState(false);
+
+  useEffect(() => {
+    try {
+      const profile = window.localStorage.getItem('mawliid-blog-comment-author');
+      if (profile) {
+        const parsed = JSON.parse(profile) as { name?: string; email?: string };
+        if (parsed.name) setName(parsed.name);
+        if (parsed.email) setEmail(parsed.email);
+      }
+    } catch {
+      // Saved author details are optional convenience data.
+    }
+  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors: { name?: string; message?: string } = {};
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
 
     if (!name.trim() || name.trim().length < 2) {
       nextErrors.name = 'Please enter your name (at least 2 characters).';
     }
-    if (!message.trim() || message.trim().length < 4) {
-      nextErrors.message = 'Please write a short comment (at least 4 characters).';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!message.trim() || message.trim().length < 4 || message.trim().length > 2000) {
+      nextErrors.message = 'Please write a comment between 4 and 2,000 characters.';
     }
 
     setErrors(nextErrors);
@@ -527,8 +552,13 @@ export function ArticleCommentsSection() {
       return;
     }
 
-    addComment(name, message);
-    setName('');
+    const saved = addComment(name, email, message);
+    if (!saved) return;
+    try {
+      window.localStorage.setItem('mawliid-blog-comment-author', JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase() }));
+    } catch {
+      // The comment itself was saved; remembering author details is optional.
+    }
     setMessage('');
     setErrors({});
     setPostedBanner(true);
@@ -558,19 +588,7 @@ export function ArticleCommentsSection() {
         </div>
       </div>
 
-      {/* Preview Mode Notice */}
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)] sm:gap-2.5 sm:p-3.5 sm:text-xs">
-        <Info
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
-          aria-hidden="true"
-        />
-        <span>
-          <strong className="font-semibold text-[var(--color-text)]">UI Preview Mode:</strong>{' '}
-          Views, likes, and comments are stored locally in your browser via{' '}
-          <code className="font-mono text-[10px] sm:text-[11px]">localStorage</code>{' '}
-          until connected to a backend database.
-        </span>
-      </div>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-muted)]">Comments in this preview are saved only in this browser and are not sent to the site owner. Your email address is not displayed publicly.</p>
 
       {storageWarning && (
         <div
@@ -625,6 +643,11 @@ export function ArticleCommentsSection() {
           )}
         </div>
 
+        <div>
+          <label htmlFor="comment-author-email" className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]">Email</label>
+          <input id="comment-author-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'comment-email-error' : undefined} className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:text-sm" />
+          {errors.email && <p id="comment-email-error" className="mt-1 text-xs font-medium text-[var(--color-primary)]">{errors.email}</p>}
+        </div>
         <div>
           <label
             htmlFor="comment-body"
@@ -688,15 +711,6 @@ export function ArticleCommentsSection() {
                     </p>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => deleteComment(item.id)}
-                  aria-label={`Remove comment by ${item.name}`}
-                  className="theme-transition inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-soft)] hover:text-[var(--color-primary)]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-secondary)] sm:text-sm">
@@ -714,18 +728,18 @@ export function ArticleCommentsSection() {
   );
 }
 
-export function useSlugEngagement(slug: string) {
+export function useArticleEngagementById(articleId: string, legacySlug: string) {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
-      let set = listenersBySlug.get(slug);
+      let set = listenersByArticleId.get(articleId);
       if (!set) {
         set = new Set();
-        listenersBySlug.set(slug, set);
+        listenersByArticleId.set(articleId, set);
       }
       set.add(onStoreChange);
 
       const onStorage = (event: StorageEvent) => {
-        if (event.key === `${STORAGE_PREFIX}${slug}`) {
+        if (event.key === `${STORAGE_PREFIX}${articleId}`) {
           onStoreChange();
         }
       };
@@ -736,12 +750,12 @@ export function useSlugEngagement(slug: string) {
         window.removeEventListener('storage', onStorage);
       };
     },
-    [slug],
+    [articleId, legacySlug],
   );
 
   const state = useSyncExternalStore(
     subscribe,
-    () => readSnapshot(slug),
+    () => readSnapshot(articleId, legacySlug),
     () => EMPTY_STATE,
   );
   const hydrated = useSyncExternalStore(
@@ -751,47 +765,49 @@ export function useSlugEngagement(slug: string) {
   );
 
   const toggleLike = useCallback(() => {
-    const current = readSnapshot(slug);
+    const current = readSnapshot(articleId, legacySlug);
     const nextLiked = !current.liked;
     const nextLikes = nextLiked ? current.likes + 1 : Math.max(0, current.likes - 1);
-    writeEngagement(slug, {
+    writeEngagement(articleId, {
       ...current,
       liked: nextLiked,
       likes: nextLikes,
     });
-  }, [slug]);
+  }, [articleId, legacySlug]);
 
   const addComment = useCallback(
     (name: string, message: string): boolean => {
       const trimmedMessage = message.trim();
       if (trimmedMessage.length < 2) return false;
-      const current = readSnapshot(slug);
+      const current = readSnapshot(articleId, legacySlug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        slug,
+        articleId,
         name: name.trim().length >= 2 ? name.trim() : 'Reader',
         message: trimmedMessage,
         createdAt: new Date().toISOString(),
       };
-      return writeEngagement(slug, {
+      return writeEngagement(articleId, {
         ...current,
         comments: [newComment, ...current.comments].slice(0, 50),
       });
     },
-    [slug],
+    [articleId, legacySlug],
   );
 
   return { hydrated, state, toggleLike, addComment };
 }
 
 export function CardLikeButton({
+  articleId,
   slug,
   title,
 }: {
+  articleId: string;
   slug: string;
   title: string;
 }) {
-  const { hydrated, state, toggleLike } = useSlugEngagement(slug);
+  const { hydrated, state, toggleLike } = useArticleEngagementById(articleId, slug);
   const likesCount = hydrated ? state.likes : 0;
   const isLiked = hydrated && state.liked;
 
@@ -816,8 +832,8 @@ export function CardLikeButton({
   );
 }
 
-export function CardViewsStat({ slug }: { slug: string }) {
-  const { hydrated, state } = useSlugEngagement(slug);
+export function CardViewsStat({ articleId, slug }: { articleId: string; slug: string }) {
+  const { hydrated, state } = useArticleEngagementById(articleId, slug);
   const viewsCount = hydrated ? state.views : 0;
 
   return (

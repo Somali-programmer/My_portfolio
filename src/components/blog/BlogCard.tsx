@@ -139,8 +139,8 @@ export function BlogCard({
           </div>
 
           <div className="flex shrink-0 flex-col items-end justify-between gap-1 sm:gap-1.5">
-            <CardViewsStat slug={article.slug} />
-            <CardLikeButton slug={article.slug} title={article.title} />
+            <CardViewsStat articleId={article.id} slug={article.slug} />
+            <CardLikeButton articleId={article.id} slug={article.slug} title={article.title} />
           </div>
         </div>
       </div>
