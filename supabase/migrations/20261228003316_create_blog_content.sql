@@ -27,16 +27,7 @@ CREATE TABLE public.blog_posts (
     title TEXT NOT NULL,
     excerpt TEXT NOT NULL,
 
-    status_label TEXT NOT NULL DEFAULT 'Draft Outline'
-        CHECK (
-            status_label IN (
-                'Draft Outline',
-                'Coming Soon',
-                'Published'
-            )
-        ),
-
-    publication_state TEXT NOT NULL DEFAULT 'draft'
+    status TEXT NOT NULL DEFAULT 'draft'
         CHECK (
             publication_state IN ('draft', 'published', 'archived')
         ),
