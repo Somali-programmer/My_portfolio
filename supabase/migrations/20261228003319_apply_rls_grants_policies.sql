@@ -13,11 +13,25 @@ ALTER TABLE public.blog_tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blog_post_tags ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.blog_comments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.blog_commenter_private ENABLE ROW LEVEL SECURITY;
+ALTER TABLE private.blog_commenter_private ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_submissions ENABLE ROW LEVEL SECURITY;
 
 
--- Public and authenticated read permissions.
+-- Remove inherited/default client privileges before granting the minimum required.
+REVOKE ALL ON TABLE
+    public.projects,
+    public.credentials,
+    public.blog_categories,
+    public.blog_posts,
+    public.blog_content_blocks,
+    public.blog_tags,
+    public.blog_post_tags,
+    public.blog_comments,
+    private.blog_commenter_private,
+    public.contact_submissions
+FROM PUBLIC, anon, authenticated;
+
+-- Anonymous and authenticated readers can select public content only.
 GRANT SELECT ON
     public.projects,
     public.credentials,
@@ -29,8 +43,7 @@ GRANT SELECT ON
     public.blog_comments
 TO anon, authenticated;
 
--- Authenticated users receive table privileges.
--- RLS restricts management operations to the Portfolio Owner.
+-- RLS restricts authenticated writes to the portfolio owner.
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.projects,
     public.credentials,
@@ -40,7 +53,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.blog_tags,
     public.blog_post_tags,
     public.blog_comments,
-    public.blog_commenter_private,
+    private.blog_commenter_private,
     public.contact_submissions
 TO authenticated;
 
@@ -95,7 +108,7 @@ USING (private.is_portfolio_owner())
 WITH CHECK (private.is_portfolio_owner());
 
 CREATE POLICY blog_commenter_private_owner_all
-ON public.blog_commenter_private
+ON private.blog_commenter_private
 FOR ALL TO authenticated
 USING (private.is_portfolio_owner())
 WITH CHECK (private.is_portfolio_owner());
