@@ -24,7 +24,7 @@ CREATE INDEX blog_comments_post_created_idx
 
 
 -- Private commenter information
-CREATE TABLE public.blog_commenter_private (
+CREATE TABLE private.blog_commenter_private (
     comment_id UUID PRIMARY KEY
         REFERENCES public.blog_comments(id)
         ON DELETE CASCADE,
@@ -53,10 +53,10 @@ CREATE TABLE public.contact_submissions (
         CHECK (length(btrim(message)) > 0),
 
     status TEXT NOT NULL DEFAULT 'new'
-        CHECK (status IN ('new', 'read', 'archived')),
+        CHECK (status IN ('new', 'read', 'replied', 'archived')),
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX contact_submissions_created_idx
-    ON public.contact_submissions (created_at DESC);
+CREATE INDEX contact_submissions_status_created_idx
+    ON public.contact_submissions (status, created_at DESC);
