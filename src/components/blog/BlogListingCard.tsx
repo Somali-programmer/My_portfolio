@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   BookOpen,
   Check,
@@ -13,7 +14,7 @@ import {
   Share2,
 } from 'lucide-react';
 import type { BlogArticle } from '@/types/portfolio';
-import { useArticleEngagementById } from './ArticleEngagement';
+import { saveCommentDraft, useArticleEngagementById } from './ArticleEngagement';
 import { BlogCategoryIcon } from './BlogCategoryIcon';
 
 function ListingCoverImage({
@@ -55,15 +56,13 @@ interface BlogListingCardProps {
 }
 
 export function BlogListingCard({ article, priority = false }: BlogListingCardProps) {
-  const { hydrated, state, toggleLike, addComment } = useArticleEngagementById(article.id, article.slug);
+  const router = useRouter();
+  const { hydrated, state, toggleLike } = useArticleEngagementById(article.id, article.slug);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [commentText, setCommentText] = useState('');
-  const [commentName, setCommentName] = useState('');
-  const [commentSent, setCommentSent] = useState(false);
   const descRef = useRef<HTMLParagraphElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
-  const commentTimerRef = useRef<number | null>(null);
 
   const measureOverflow = useCallback(() => {
     const el = descRef.current;
@@ -99,9 +98,6 @@ export function BlogListingCard({ article, priority = false }: BlogListingCardPr
     return () => {
       if (shareTimerRef.current !== null) {
         window.clearTimeout(shareTimerRef.current);
-      }
-      if (commentTimerRef.current !== null) {
-        window.clearTimeout(commentTimerRef.current);
       }
     };
   }, []);
@@ -167,19 +163,11 @@ export function BlogListingCard({ article, priority = false }: BlogListingCardPr
 
   const handleQuickComment = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (commentText.trim().length < 2) return;
-    const saved = addComment(commentName, commentText);
-    if (!saved) return;
-
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
+    saveCommentDraft(article.id, trimmed);
     setCommentText('');
-    setCommentName('');
-    setCommentSent(true);
-    if (commentTimerRef.current !== null) {
-      window.clearTimeout(commentTimerRef.current);
-    }
-    commentTimerRef.current = window.setTimeout(() => {
-      setCommentSent(false);
-    }, 2200);
+    router.push(`/blog/${article.slug}#comments`);
   };
 
   const likesCount = hydrated ? state.likes : 0;
@@ -350,19 +338,8 @@ export function BlogListingCard({ article, priority = false }: BlogListingCardPr
           </span>
         </div>
 
-        {/* Compact Quick-Comment Field */}
-        <form onSubmit={handleQuickComment} className="space-y-2 border-t border-[var(--color-border)]/70 pt-2.5 sm:pt-3">
-          {commentText.trim().length > 0 && (
-            <input
-              type="text"
-              value={commentName}
-              onChange={(event) => setCommentName(event.target.value)}
-              placeholder="Your name (optional)"
-              aria-label={`Your name for commenting on ${article.title}`}
-              className="theme-transition h-8 w-full rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:max-w-[220px]"
-            />
-          )}
-
+        {/* Compact Quick-Comment Field (forwards draft to /blog/[slug]#comments for name & email) */}
+        <form onSubmit={handleQuickComment} className="border-t border-[var(--color-border)]/70 pt-2.5 sm:pt-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <label htmlFor={`quick-comment-${article.id}`} className="sr-only">
@@ -373,20 +350,16 @@ export function BlogListingCard({ article, priority = false }: BlogListingCardPr
                 type="text"
                 value={commentText}
                 onChange={(event) => setCommentText(event.target.value)}
-                placeholder={commentSent ? 'Comment posted!' : 'Comment this article...'}
+                placeholder="Comment this article..."
                 className="theme-transition h-9 w-full rounded-full border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-4 pr-10 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:bg-[var(--color-bg)] focus:outline-none sm:h-10 sm:text-sm"
               />
               <button
                 type="submit"
-                disabled={commentText.trim().length < 2}
-                aria-label={`Send comment on ${article.title}`}
+                disabled={commentText.trim().length === 0}
+                aria-label={`Continue comment on ${article.title}`}
                 className="theme-transition absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[var(--color-text-muted)] sm:h-7 sm:w-7"
               >
-                {commentSent ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Send className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                )}
+                <Send className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>

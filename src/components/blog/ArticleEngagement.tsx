@@ -30,6 +30,7 @@ interface StoredEngagementState {
 }
 
 interface ArticleEngagementContextValue {
+  articleId: string;
   hydrated: boolean;
   views: number;
   likes: number;
@@ -121,6 +122,109 @@ function writeEngagement(articleId: string, next: StoredEngagementState): boolea
   } catch {
     return false;
   }
+}
+
+const AUTHOR_PROFILE_KEY = 'mawliid-blog-comment-author';
+const EMPTY_AUTHOR_PROFILE = { name: '', email: '' };
+const authorProfileListeners = new Set<() => void>();
+let cachedAuthorProfile: { raw: string | null; value: { name: string; email: string } } | null = null;
+
+function readAuthorProfileSnapshot(): { name: string; email: string } {
+  if (typeof window === 'undefined') return EMPTY_AUTHOR_PROFILE;
+  try {
+    const raw = window.localStorage.getItem(AUTHOR_PROFILE_KEY);
+    if (cachedAuthorProfile && cachedAuthorProfile.raw === raw) {
+      return cachedAuthorProfile.value;
+    }
+    if (!raw) {
+      cachedAuthorProfile = { raw: null, value: EMPTY_AUTHOR_PROFILE };
+      return EMPTY_AUTHOR_PROFILE;
+    }
+    const parsed = JSON.parse(raw) as { name?: unknown; email?: unknown };
+    const value = {
+      name: typeof parsed.name === 'string' ? parsed.name : '',
+      email: typeof parsed.email === 'string' ? parsed.email : '',
+    };
+    cachedAuthorProfile = { raw, value };
+    return value;
+  } catch {
+    return EMPTY_AUTHOR_PROFILE;
+  }
+}
+
+function writeAuthorProfile(name: string, email: string) {
+  try {
+    const value = { name: name.trim(), email: email.trim().toLowerCase() };
+    const raw = JSON.stringify(value);
+    window.localStorage.setItem(AUTHOR_PROFILE_KEY, raw);
+    cachedAuthorProfile = { raw, value };
+    authorProfileListeners.forEach((listener) => listener());
+  } catch {
+    // The comment itself was saved; remembering author details is optional.
+  }
+}
+
+function subscribeAuthorProfile(onStoreChange: () => void) {
+  authorProfileListeners.add(onStoreChange);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === AUTHOR_PROFILE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    authorProfileListeners.delete(onStoreChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+const COMMENT_DRAFT_PREFIX = 'mawliid-blog-comment-draft:id:';
+const commentDraftListeners = new Map<string, Set<() => void>>();
+
+function emitCommentDraftChange(articleId: string) {
+  const listeners = commentDraftListeners.get(articleId);
+  if (!listeners) return;
+  listeners.forEach((listener) => listener());
+}
+
+export function saveCommentDraft(articleId: string, draft: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    const trimmed = draft.trim();
+    if (!trimmed) {
+      window.sessionStorage.removeItem(`${COMMENT_DRAFT_PREFIX}${articleId}`);
+    } else {
+      window.sessionStorage.setItem(`${COMMENT_DRAFT_PREFIX}${articleId}`, trimmed);
+    }
+    emitCommentDraftChange(articleId);
+  } catch {
+    // Ignore sessionStorage unavailability; navigation still proceeds.
+  }
+}
+
+function clearCommentDraft(articleId: string) {
+  saveCommentDraft(articleId, '');
+}
+
+function readCommentDraftSnapshot(articleId: string): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.sessionStorage.getItem(`${COMMENT_DRAFT_PREFIX}${articleId}`) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function subscribeCommentDraft(articleId: string, onStoreChange: () => void) {
+  let set = commentDraftListeners.get(articleId);
+  if (!set) {
+    set = new Set();
+    commentDraftListeners.set(articleId, set);
+  }
+  set.add(onStoreChange);
+  return () => {
+    set?.delete(onStoreChange);
+  };
 }
 
 const emptySubscribe = () => () => {};
@@ -337,6 +441,7 @@ export function ArticleEngagementProvider({
   return (
     <ArticleEngagementContext.Provider
       value={{
+        articleId,
         hydrated,
         views: state.views,
         likes: state.likes,
@@ -510,27 +615,51 @@ export function ArticleEngagementFooter() {
 }
 
 export function ArticleCommentsSection() {
-  const { hydrated, comments, storageWarning, addComment } =
+  const { articleId, hydrated, comments, storageWarning, addComment } =
     useArticleEngagement();
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const savedAuthor = useSyncExternalStore(
+    subscribeAuthorProfile,
+    readAuthorProfileSnapshot,
+    () => EMPTY_AUTHOR_PROFILE,
+  );
+  const subscribeDraft = useCallback(
+    (onStoreChange: () => void) => subscribeCommentDraft(articleId, onStoreChange),
+    [articleId],
+  );
+  const savedDraft = useSyncExternalStore(
+    subscribeDraft,
+    () => readCommentDraftSnapshot(articleId),
+    () => '',
+  );
+
+  const [nameOverride, setNameOverride] = useState<string | null>(null);
+  const [emailOverride, setEmailOverride] = useState<string | null>(null);
+  const [messageOverride, setMessageOverride] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [postedBanner, setPostedBanner] = useState(false);
 
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const focusedForDraftRef = useRef(false);
+
+  const name = nameOverride ?? savedAuthor.name;
+  const email = emailOverride ?? savedAuthor.email;
+  const message = messageOverride ?? savedDraft;
+  const hasPendingDraft = hydrated && savedDraft.trim().length > 0;
+
   useEffect(() => {
-    try {
-      const profile = window.localStorage.getItem('mawliid-blog-comment-author');
-      if (profile) {
-        const parsed = JSON.parse(profile) as { name?: string; email?: string };
-        if (parsed.name) setName(parsed.name);
-        if (parsed.email) setEmail(parsed.email);
+    if (!hasPendingDraft || focusedForDraftRef.current) return;
+    focusedForDraftRef.current = true;
+    const rafId = window.requestAnimationFrame(() => {
+      if (!savedAuthor.name.trim()) {
+        nameInputRef.current?.focus();
+      } else if (!savedAuthor.email.trim()) {
+        emailInputRef.current?.focus();
       }
-    } catch {
-      // Saved author details are optional convenience data.
-    }
-  }, []);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [hasPendingDraft, savedAuthor.name, savedAuthor.email]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -554,12 +683,12 @@ export function ArticleCommentsSection() {
 
     const saved = addComment(name, email, message);
     if (!saved) return;
-    try {
-      window.localStorage.setItem('mawliid-blog-comment-author', JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase() }));
-    } catch {
-      // The comment itself was saved; remembering author details is optional.
-    }
-    setMessage('');
+    writeAuthorProfile(name, email);
+    clearCommentDraft(articleId);
+    focusedForDraftRef.current = false;
+    setNameOverride(null);
+    setEmailOverride(null);
+    setMessageOverride(null);
     setErrors({});
     setPostedBanner(true);
   };
@@ -600,6 +729,17 @@ export function ArticleCommentsSection() {
         </div>
       )}
 
+      {hasPendingDraft && !postedBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--color-primary)]/45 bg-[var(--color-accent-soft)] p-3 text-xs text-[var(--color-text)]"
+        >
+          <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+          <span>Your comment is ready below. Complete your name and email to post it.</span>
+        </div>
+      )}
+
       {postedBanner && (
         <div
           role="status"
@@ -625,12 +765,13 @@ export function ArticleCommentsSection() {
             Name
           </label>
           <input
+            ref={nameInputRef}
             id="comment-author-name"
             name="name"
             type="text"
             required
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setNameOverride(event.target.value)}
             placeholder="Your name"
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? 'comment-name-error' : undefined}
@@ -645,7 +786,7 @@ export function ArticleCommentsSection() {
 
         <div>
           <label htmlFor="comment-author-email" className="mb-1.5 block text-xs font-semibold text-[var(--color-text)]">Email</label>
-          <input id="comment-author-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'comment-email-error' : undefined} className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:text-sm" />
+          <input ref={emailInputRef} id="comment-author-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmailOverride(event.target.value)} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'comment-email-error' : undefined} className="theme-transition min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-[44px] sm:text-sm" />
           {errors.email && <p id="comment-email-error" className="mt-1 text-xs font-medium text-[var(--color-primary)]">{errors.email}</p>}
         </div>
         <div>
@@ -661,7 +802,7 @@ export function ArticleCommentsSection() {
             rows={3}
             required
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => setMessageOverride(event.target.value)}
             placeholder="Share your thoughts or ask a question about this topic..."
             aria-invalid={Boolean(errors.message)}
             aria-describedby={errors.message ? 'comment-body-error' : undefined}
@@ -750,7 +891,7 @@ export function useArticleEngagementById(articleId: string, legacySlug: string) 
         window.removeEventListener('storage', onStorage);
       };
     },
-    [articleId, legacySlug],
+    [articleId],
   );
 
   const state = useSyncExternalStore(

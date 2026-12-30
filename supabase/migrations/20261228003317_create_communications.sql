@@ -11,10 +11,10 @@ CREATE TABLE public.blog_comments (
         ON DELETE CASCADE,
 
     author_name TEXT NOT NULL
-        CHECK (length(btrim(author_name)) > 0),
+        CHECK (char_length(btrim(author_name)) BETWEEN 2 AND 100),
 
     body TEXT NOT NULL
-        CHECK (length(btrim(body)) > 0),
+        CHECK (char_length(btrim(body)) BETWEEN 4 AND 2000),
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -30,7 +30,7 @@ CREATE TABLE private.blog_commenter_private (
         ON DELETE CASCADE,
 
     email TEXT NOT NULL
-        CHECK (length(btrim(email)) > 0),
+        CHECK (char_length(btrim(email)) BETWEEN 3 AND 254),
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -41,16 +41,16 @@ CREATE TABLE public.contact_submissions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     name TEXT NOT NULL
-        CHECK (length(btrim(name)) > 0),
+        CHECK (char_length(btrim(name)) BETWEEN 2 AND 120),
 
     email TEXT NOT NULL
-        CHECK (length(btrim(email)) > 0),
+        CHECK (char_length(btrim(email)) BETWEEN 3 AND 254),
 
     subject TEXT NOT NULL
-        CHECK (length(btrim(subject)) > 0),
+        CHECK (char_length(btrim(subject)) BETWEEN 1 AND 160),
 
     message TEXT NOT NULL
-        CHECK (length(btrim(message)) > 0),
+        CHECK (char_length(btrim(message)) BETWEEN 10 AND 5000),
 
     status TEXT NOT NULL DEFAULT 'new'
         CHECK (status IN ('new', 'read', 'replied', 'archived')),

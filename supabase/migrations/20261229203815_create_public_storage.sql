@@ -45,7 +45,7 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
     bucket_id = 'portfolio-public'
-    AND private.is_portfolio_owner()
+    AND (SELECT private.is_portfolio_owner())
 );
 
 -- Only the portfolio owner can update files.
@@ -55,11 +55,11 @@ FOR UPDATE
 TO authenticated
 USING (
     bucket_id = 'portfolio-public'
-    AND private.is_portfolio_owner()
+    AND (SELECT private.is_portfolio_owner())
 )
 WITH CHECK (
     bucket_id = 'portfolio-public'
-    AND private.is_portfolio_owner()
+    AND (SELECT private.is_portfolio_owner())
 );
 
 -- Only the portfolio owner can delete files.
@@ -69,5 +69,5 @@ FOR DELETE
 TO authenticated
 USING (
     bucket_id = 'portfolio-public'
-    AND private.is_portfolio_owner()
+    AND (SELECT private.is_portfolio_owner())
 );

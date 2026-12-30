@@ -57,7 +57,7 @@ Use status = published and published_at <= now() as the single public visibility
 
 ### 3.5 blog_content_blocks
 
-One ordered row per article block: id UUID; post_id FK with ON DELETE CASCADE; position integer; block_type; payload JSONB; unique(post_id, position).
+One ordered row per article block: id UUID; post_id FK with ON DELETE CASCADE; position integer (`>= 0`, 0-indexed); block_type; payload JSONB; unique(post_id, position).
 
 Initial supported block types: paragraph, heading, quote, image, link, list and code. Each block type gets a Zod discriminated-union schema in the application. Validate payload shape, maximum text length, allowed link protocols and media storage keys before save/render. Render text as text; never inject arbitrary HTML. Technical and Lifestyle articles use the same safe content primitives but different page composition.
 
@@ -71,7 +71,7 @@ Optional supplementary taxonomy: blog_tags(id, name unique, slug unique) and blo
 
 `private.blog_commenter_private` stores commenter email separately: comment_id UUID primary key/FK to `public.blog_comments` with ON DELETE CASCADE; email; created_at. The `private` schema is not exposed through the Supabase Data API. Enable RLS and grant authenticated access only for owner-authorized operations; no anonymous privileges or public policies.
 
-No pending, approved or rejected status column. Valid comments are immediately visible. Add DB constraints for trimmed non-empty content and strict name/body length. Email is not stored in this public table and must never be selected by public readers.
+No pending, approved or rejected status column. Valid comments are immediately visible. Add DB checks using `char_length(btrim(...))` aligned with the UI forms (`author_name` 2–100 chars, `body` 4–2,000 chars, private `email` 3–254 chars; contact submissions: `name` 2–120, `email` 3–254, `subject` 1–160, `message` 10–5,000). On the `/blog` listing page, quick comments collect text only and forward the draft to `/blog/[slug]#comments` to complete name and email. Email is not stored in this public table and must never be selected by public readers.
 
 Anonymous comment submission goes through a Next.js server Route Handler, not a direct anon INSERT policy. The handler validates that the post is published, validates input with Zod, checks the honeypot and Turnstile token, applies rate limits and then inserts the comment. Use a server-only privileged client only inside this trusted handler; never expose its secret key to the browser. Public SELECT returns only comment display fields. Owner-only deletion is protected separately.
 
@@ -117,7 +117,7 @@ Enable RLS on every table in exposed schemas. Keep private data in a non-exposed
 
 | Resource | Anonymous visitor | Authenticated non-owner | Owner |
 |---|---|---|---|
-| Published projects/credentials/posts/categories/tags | SELECT published | SELECT published | CRUD |
+| Published projects/credentials/posts/active categories/tags | SELECT published (categories/tags attached to published posts only) | SELECT published (categories/tags attached to published posts only) | CRUD |
 | Draft/unpublished content | No access | No access | CRUD |
 | Blog content blocks | SELECT blocks of published posts | SELECT blocks of published posts | CRUD |
 | Comments | SELECT public fields only | SELECT public fields only | SELECT + DELETE |

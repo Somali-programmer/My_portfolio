@@ -60,7 +60,7 @@ CREATE TABLE public.blog_posts (
 
 
 CREATE INDEX blog_posts_publication_idx
-    ON public.blog_posts (published_at DESC)
+    ON public.blog_posts (published_at DESC, sort_order)
     WHERE status = 'published';
 
 

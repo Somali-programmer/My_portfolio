@@ -77,62 +77,62 @@ TO authenticated;
 CREATE POLICY projects_owner_all
 ON public.projects
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY credentials_owner_all
 ON public.credentials
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_categories_owner_all
 ON public.blog_categories
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_posts_owner_all
 ON public.blog_posts
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_content_blocks_owner_all
 ON public.blog_content_blocks
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_tags_owner_all
 ON public.blog_tags
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_post_tags_owner_all
 ON public.blog_post_tags
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_comments_owner_all
 ON public.blog_comments
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY blog_commenter_private_owner_all
 ON private.blog_commenter_private
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 CREATE POLICY contact_submissions_owner_all
 ON public.contact_submissions
 FOR ALL TO authenticated
-USING (private.is_portfolio_owner())
-WITH CHECK (private.is_portfolio_owner());
+USING ((SELECT private.is_portfolio_owner()))
+WITH CHECK ((SELECT private.is_portfolio_owner()));
 
 
 -- Public projects and credentials.

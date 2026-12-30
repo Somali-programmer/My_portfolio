@@ -20,10 +20,21 @@ const playfairDisplay = Playfair_Display({
   display: 'swap',
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+function parseMetadataBase(raw?: string): URL | undefined {
+  const value = raw?.trim();
+  if (!value) return undefined;
+  const normalized = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(normalized);
+  } catch {
+    return undefined;
+  }
+}
+
+const metadataBase = parseMetadataBase(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
-  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
+  ...(metadataBase ? { metadataBase } : {}),
   title: 'Mawliid Mahamed Abdi — Portfolio',
   description:
     'Dual-theme personal portfolio for Mawliid Mahamed Abdi, Full-Stack Software Engineer — showcasing education, skills, featured projects, writing, and contact.',

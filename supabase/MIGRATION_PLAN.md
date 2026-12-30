@@ -82,7 +82,7 @@ Create:
 
 - `public.blog_categories`: unique name and slug; description, sort order and `content_style` constrained to `technical` or `lifestyle`.
 - `public.blog_posts`: UUID primary key, unique slug, category FK, title, excerpt, publication state, publication timestamp, positive read-time minutes, cover metadata, SEO fields and timestamps.
-- `public.blog_content_blocks`: post FK with cascade delete, positive position, constrained block type and JSONB payload; unique `(post_id, position)`.
+- `public.blog_content_blocks`: post FK with cascade delete, non-negative position (`>= 0`, 0-indexed to match application block arrays), constrained block type and JSONB payload; unique `(post_id, position)`.
 - `public.blog_tags` and `public.blog_post_tags`: normalized many-to-many tag relationship with a composite primary key.
 
 **Publication rule:** use only `draft`, `published` and `archived` as post states. A post is public only when `status = 'published'` and `published_at <= now()`. A future `published_at` supports scheduled publication without a separate scheduled status.
@@ -102,18 +102,18 @@ The database constrains the block type vocabulary (paragraph, heading, quote, im
 **`public.blog_comments`**
 - UUID primary key, post FK with cascade delete, author name, comment body and creation timestamp.
 - No email column and no moderation status. Commenter email, when collected, is stored separately in `private.blog_commenter_private`, outside the exposed API schemas.
-- Check constraints enforce trimmed non-empty name/body and maximum lengths.
+- Check constraints enforce trimmed non-empty values and Unicode character bounds aligned with the frontend comment form (`author_name` 2–100 chars, `body` 4–2,000 chars). On the `/blog` listing page, the quick-comment box collects no name or email; submitting forwards the draft to `/blog/[slug]#comments` so the reader completes name and email there.
 - Public SELECT is limited to display fields and comments belonging to currently public posts.
 - No direct `anon` or ordinary `authenticated` INSERT grant. The Next.js server handler validates the target post, Zod input, honeypot/Turnstile, and rate limit before a server-only privileged insert.
 - Owner deletion is controlled through authenticated owner authorization and RLS.
 
 **`private.blog_commenter_private`**
-- One-to-one `comment_id` FK to `public.blog_comments`, email and creation timestamp.
-- Located in the non-exposed `private` schema; RLS is enabled and only the portfolio owner can read or manage records.
+- One-to-one `comment_id` FK to `public.blog_comments`, email (`char_length(btrim(email)) BETWEEN 3 AND 254`) and creation timestamp.
+- Located in the non-exposed `private` schema; RLS is enabled and only the portfolio owner (or trusted server-side handler using `service_role` after owner verification) can read or manage records.
 - No `anon` privileges or public API exposure. Public comment queries and payloads must never join or select this table.
 
 **`public.contact_submissions`**
-- UUID primary key, name, email, subject, message, status and timestamps.
+- UUID primary key, name (2–120 chars), email (3–254 chars), subject (1–160 chars), message (10–5,000 chars), status and timestamps.
 - Status constrained to `new`, `read`, `replied` or `archived`.
 - No anonymous or non-owner SELECT. Submission is performed by a protected server route; owner access is authenticated and policy-checked.
 - Contact email is private operational data and must never be included in public page props or public query results.
@@ -123,8 +123,8 @@ The database constrains the block type vocabulary (paragraph, heading, quote, im
 - Enable RLS on every table in the exposed `public` schema and on the private owner allowlist.
 - Explicitly revoke broad default privileges from `anon` and `authenticated`; policies alone do not remove table grants.
 - Grant anonymous/authenticated SELECT only on public content required by the site.
-- Public content policies expose published projects, published credentials, all intended public category metadata, tags attached to public posts, published posts, their content blocks and comments on public posts.
-- Owner CRUD policies use the trusted `private.is_portfolio_owner()` helper. Ordinary authenticated users are not owners by default.
+- Public content policies expose published projects, published credentials, categories that have at least one currently public post, tags attached to public posts, published posts, their content blocks and comments on public posts.
+- Owner CRUD policies use `(SELECT private.is_portfolio_owner())` so PostgreSQL evaluates the owner check once per statement. Ordinary authenticated users are not owners by default.
 - No public direct writes to projects, credentials, categories, posts, content blocks, tags or junction rows.
 - No client read access to contact submissions.
 - No direct public comment INSERT.
@@ -154,7 +154,7 @@ The implementation must include:
 
 - Unique indexes/constraints for public slugs and category/tag names.
 - Partial ordering index for published projects.
-- Partial publication-time index for published posts.
+- Partial publication-time index for published posts on `(published_at DESC, sort_order)`.
 - Category plus publication-time index for public category pages.
 - Comment index on `(post_id, created_at DESC)`.
 - Contact inbox index on `(status, created_at DESC)`.

@@ -76,11 +76,11 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      "enabled": false,
-      // Category seed data is managed by the versioned blog migration; no standalone seed file is configured.
+      "enabled": true,
+      // Local/initial portfolio content seed matching src/data/portfolio.ts (CI uses --no-seed).
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": []
+      "sql_paths": ["./seed.sql"]
     },
 
     "network_restrictions": {
