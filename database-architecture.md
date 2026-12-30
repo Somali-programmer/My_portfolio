@@ -1,7 +1,7 @@
 # P3.1 — Database Architecture
 
 **Project:** Mawliid Mahamed Abdi Portfolio  
-**Status:** P3.1 and P3.2.1 approved; P3.2.2 migration plan prepared; SQL migrations not yet generated or executed  
+**Status:** P3.1 and P3.2.1 approved; P3.2.2 migration plan prepared; SQL migration files present on feature branch and not executed against hosted Supabase  
 **Target stack:** Next.js App Router, TypeScript, Supabase PostgreSQL, Auth, Storage and Vercel  
 **Scope:** Public portfolio content, Blogs, comments, engagement, contact inbox and owner-only CMS foundation.
 
@@ -17,7 +17,7 @@
 8. Blog categories are database-managed. Lifestyle has a Lifestyle reading style; this changes the article detail renderer only. The current Blog listing page and its visual design remain unchanged.
 9. Lifestyle articles are personal/editorial writing. They do not render technical-guide modules such as “On This Page”, “Core Topics” or “Key Takeaways”.
 10. Comments have no pending/approved/rejected lifecycle. A comment that passes server-side abuse checks is inserted and becomes publicly visible immediately. The owner can remove abusive content; this is not a pre-publication approval workflow.
-11. A commenter's email is private and is not included in public comment queries. For the initial anonymous flow, name/email may be remembered in that visitor's browser. Email ownership is not verified. Do not persist email in the public comments table.
+11. A commenter's email is private and is never included in public comment queries. Store it separately in `private.blog_commenter_private`, linked to the public comment by `comment_id`. The table is in a non-exposed schema, protected by RLS, and readable/writable only by the portfolio owner. Do not persist email in `public.blog_comments`.
 12. All database schema changes must be represented by versioned SQL migrations. No production database changes are part of P3.1.
 
 ## 2. Core entities and relationships
@@ -65,15 +65,17 @@ Initial supported block types: paragraph, heading, quote, image, link, list and 
 
 Optional supplementary taxonomy: blog_tags(id, name unique, slug unique) and blog_post_tags(post_id, tag_id) with a composite primary key. Categories remain the primary listing filter. Tags must not change the current listing UI unless separately approved.
 
-### 3.7 blog_comments
+### 3.7 blog_comments and private commenter data
 
-Public fields only: id UUID; post_id FK with ON DELETE CASCADE; author_name; body; created_at.
+`public.blog_comments` contains public fields only: id UUID; post_id FK with ON DELETE CASCADE; author_name; body; created_at.
+
+`private.blog_commenter_private` stores commenter email separately: comment_id UUID primary key/FK to `public.blog_comments` with ON DELETE CASCADE; email; created_at. The `private` schema is not exposed through the Supabase Data API. Enable RLS and grant authenticated access only for owner-authorized operations; no anonymous privileges or public policies.
 
 No pending, approved or rejected status column. Valid comments are immediately visible. Add DB constraints for trimmed non-empty content and strict name/body length. Email is not stored in this public table and must never be selected by public readers.
 
 Anonymous comment submission goes through a Next.js server Route Handler, not a direct anon INSERT policy. The handler validates that the post is published, validates input with Zod, checks the honeypot and Turnstile token, applies rate limits and then inserts the comment. Use a server-only privileged client only inside this trusted handler; never expose its secret key to the browser. Public SELECT returns only comment display fields. Owner-only deletion is protected separately.
 
-Name/email convenience: anonymous users' name and email can be remembered in browser storage. When owner-only authentication or visitor accounts are added later, profile values can prefill the form. This is not proof of email ownership; email verification is a separate future decision.
+Email handling: the email is stored only in `private.blog_commenter_private` and is never selected or returned in public comment queries, public page props or client-facing payloads. Email ownership is not verified; verification is a separate future decision.
 
 ### 3.8 Persistent engagement metrics (deferred)
 
@@ -119,6 +121,7 @@ Enable RLS on every table in exposed schemas. Keep private data in a non-exposed
 | Draft/unpublished content | No access | No access | CRUD |
 | Blog content blocks | SELECT blocks of published posts | SELECT blocks of published posts | CRUD |
 | Comments | SELECT public fields only | SELECT public fields only | SELECT + DELETE |
+| Private commenter email | No access | No access | SELECT/UPDATE/DELETE |
 | Comment INSERT | Server handler only | Server handler only | Owner tools |
 | Contact submissions | No access | No access | SELECT/UPDATE |
 | Public media | Read approved public objects | Read approved public objects | Upload/update/delete |
@@ -171,12 +174,12 @@ P4: owner authentication and Admin Dashboard/CMS.
 - Comment publishing has no moderation status workflow and valid comments appear immediately.
 - Private email/contact data is not exposed through public queries.
 - RLS, Storage visibility, server-side validation and owner authorization are documented.
-- No hosted database migration, Auth setting or Storage bucket was changed during P3.1/P3.2.2 planning.
+- No hosted database migration, Auth setting or Storage bucket was changed during P3.1/P3.2.2 planning. Local configuration and SQL files on the feature branch do not alter hosted Supabase.
 
 
 ## 12. Owner decisions recorded (P3.1)
 
 - Credential documents: public preview images and PDF documents.
-- Commenter email: browser storage only; never stored in the public comments table or returned to public readers.
+- Commenter email: stored in `private.blog_commenter_private`; never stored in the public comments table or returned to public readers.
 - Views and Likes: persistent database-backed metrics deferred.
 - Supabase: use the existing project; no new project creation authorized.
