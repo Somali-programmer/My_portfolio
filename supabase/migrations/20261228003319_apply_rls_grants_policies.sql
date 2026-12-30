@@ -156,7 +156,7 @@ USING (
         SELECT 1
         FROM public.blog_posts p
         WHERE p.category_id = blog_categories.id
-          AND p.publication_state = 'published'
+          AND p.status = 'published'
           AND p.published_at <= NOW()
     )
 );
