@@ -33,7 +33,7 @@
 
 ### 3.1 projects
 
-Fields: id UUID primary key; slug unique; title; subtitle; summary; description; role; category; status (concept, in_progress, completed); cover_storage_key; cover_alt; cover_width; cover_height; technologies text[]; highlights text[]; repository_url nullable; live_url nullable; featured; is_published; sort_order; created_at; updated_at; published_at nullable.
+Fields: id UUID primary key; slug unique; title; subtitle; summary; description; role; category; status (concept, in_progress, completed); cover_storage_key; cover_alt; cover_width; cover_height; technologies text[]; highlights text[]; repository_url nullable; live_url nullable; featured; published; sort_order; created_at; updated_at; published_at nullable.
 
 Constraint: at least one URL is not required. Both may be null, or either/both may be present. Validate supplied URLs as HTTPS URLs at the application boundary.
 
@@ -51,7 +51,7 @@ Seed the existing categories, including Lifestyle with content_style = lifestyle
 
 ### 3.4 blog_posts
 
-Fields: id UUID; slug unique; category_id FK; title; excerpt; status (draft, scheduled, published, archived); published_at nullable; read_time_minutes; cover_storage_key; cover_alt; featured; sort_order; seo_title; seo_description; created_at; updated_at.
+Fields: id UUID; slug unique; category_id FK; title; excerpt; status (draft, published, archived); published_at nullable; read_time_minutes; cover_storage_key; cover_alt; featured; sort_order; seo_title; seo_description; created_at; updated_at.
 
 Use status = published and published_at <= now() as the single public visibility rule. Remove the legacy Coming Soon vs published boolean ambiguity. “Coming Soon” can be a presentation label later, not a competing publication state.
 
@@ -103,9 +103,9 @@ Use Supabase Auth for one owner account initially; do not enable public sign-up.
 
 Create indexes for:
 - unique slugs on projects, credentials, categories and posts;
-- published project ordering: (sort_order, published_at DESC) WHERE is_published;
+- published project ordering: (sort_order, created_at DESC) WHERE published;
 - published Blog listing: (published_at DESC, sort_order) WHERE status = published;
-- category listing: (category_id, published_at DESC) WHERE publication_state = published;
+- category listing: (category_id, published_at DESC) WHERE status = published;
 - comments: (post_id, created_at DESC);
 - contact inbox: (status, created_at DESC).
 
@@ -133,7 +133,7 @@ For Next.js server routes, validate input and abuse controls before privileged w
 
 Use storage object keys, not expiring signed URLs, in database rows. Proposed buckets:
 - portfolio-public: approved project covers, Blog covers and public credential previews.
-- portfolio-private: original/private documents and files not explicitly approved for public access.
+- A private Storage bucket is deferred; the current migration creates only `portfolio-public`.
 
 Paths should be scoped, e.g. projects/<project-uuid>/cover.webp, blogs/<post-uuid>/cover.webp, credentials/<credential-uuid>/preview.webp. Public access is granted only to approved objects. The owner controls uploads, replacement and deletion. Validate MIME type, extension, file size and image dimensions. Confirm that credential PDFs are approved for public access before moving them into the public bucket.
 
