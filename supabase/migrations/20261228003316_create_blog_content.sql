@@ -29,7 +29,7 @@ CREATE TABLE public.blog_posts (
 
     status TEXT NOT NULL DEFAULT 'draft'
         CHECK (
-            publication_state IN ('draft', 'published', 'archived')
+            status IN ('draft', 'published', 'archived')
         ),
 
     published_at TIMESTAMPTZ,
@@ -53,7 +53,7 @@ CREATE TABLE public.blog_posts (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT blog_posts_publication_date_check CHECK (
-        publication_state <> 'published'
+        status <> 'published'
         OR published_at IS NOT NULL
     )
 );
@@ -61,12 +61,12 @@ CREATE TABLE public.blog_posts (
 
 CREATE INDEX blog_posts_publication_idx
     ON public.blog_posts (published_at DESC)
-    WHERE publication_state = 'published';
+    WHERE status = 'published';
 
 
 CREATE INDEX blog_posts_category_publication_idx
     ON public.blog_posts (category_id, published_at DESC)
-    WHERE publication_state = 'published';
+    WHERE status = 'published';
 
 
 CREATE TABLE public.blog_content_blocks (
