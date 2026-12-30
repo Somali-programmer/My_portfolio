@@ -1,9 +1,9 @@
 # P3.2.2 — Database Migration Plan
 
 **Project:** Somali-programmer/My_portfolio  
-**Target branch:** `fix/p0-portfolio-data-integrity`  
+**Target branch:** `feat/supabase-database-migrations`  
 **Supabase project:** `My_portfolio` (`ynfjveoiilzqtsjtwkgv`, `eu-west-1`)  
-**Status:** Migration plan approved for preparation; 20 MB Storage limit confirmed; SQL migration files not yet generated; no SQL migration has been executed.  
+**Status:** SQL migration files are present on the feature branch and are under review; 20 MiB Storage limit is configured; no SQL migration has been executed against hosted Supabase.  
 **Approved scope:** P3.2.1 Database Schema Design.
 
 ## 1. Purpose and execution boundary
@@ -20,7 +20,7 @@ The migrations must preserve these decisions:
 
 1. Use the existing Supabase project `ynfjveoiilzqtsjtwkgv`; do not create another project.
 2. Do not create a `blog_post_metrics` table. Persistent Views and Likes are deferred.
-3. Do not store commenter email in `blog_comments`. Name and email convenience values remain in the visitor's browser only.
+3. Keep commenter email out of `blog_comments` and all public comment queries. Persist it only in the owner-restricted `private.blog_commenter_private` table, linked one-to-one to the comment. It must never be exposed through the public Data API.
 4. Do not add pending/approved/rejected comment states. A comment accepted by the trusted server-side submission handler becomes public immediately.
 5. Do not permit direct anonymous INSERT into `blog_comments`; comments are inserted through a protected Next.js server route after validation and abuse checks.
 6. Keep project `repository_url` and `live_url` independently nullable.
@@ -101,11 +101,16 @@ The database constrains the block type vocabulary (paragraph, heading, quote, im
 
 **`public.blog_comments`**
 - UUID primary key, post FK with cascade delete, author name, comment body and creation timestamp.
-- No email column and no moderation status.
+- No email column and no moderation status. Commenter email, when collected, is stored separately in `private.blog_commenter_private`, outside the exposed API schemas.
 - Check constraints enforce trimmed non-empty name/body and maximum lengths.
 - Public SELECT is limited to display fields and comments belonging to currently public posts.
 - No direct `anon` or ordinary `authenticated` INSERT grant. The Next.js server handler validates the target post, Zod input, honeypot/Turnstile, and rate limit before a server-only privileged insert.
 - Owner deletion is controlled through authenticated owner authorization and RLS.
+
+**`private.blog_commenter_private`**
+- One-to-one `comment_id` FK to `public.blog_comments`, email and creation timestamp.
+- Located in the non-exposed `private` schema; RLS is enabled and only the portfolio owner can read or manage records.
+- No `anon` privileges or public API exposure. Public comment queries and payloads must never join or select this table.
 
 **`public.contact_submissions`**
 - UUID primary key, name, email, subject, message, status and timestamps.
@@ -135,13 +140,13 @@ Create one bucket for the current approved public asset use case:
 - Authenticated owner-only insert, update and delete policies.
 - Allowed MIME types: JPEG, PNG, WebP and PDF.
 - Per-object maximum size: **20 MB (20,971,520 bytes)** via the bucket-level `file_size_limit` setting.
-- The project's global Storage upload limit must be configured to at least 20 MB; a lower global limit overrides the bucket limit. Do not change the global project setting automatically as part of this migration.
+- The local Supabase configuration is aligned to 20 MiB. The hosted project's global Storage upload limit must also be at least 20 MB; a lower global limit overrides the bucket limit. Do not change the hosted global project setting automatically as part of this migration.
 - For files above 6 MB, the application should use resumable uploads for reliability; this is an application upload-flow decision, not a reason to increase the bucket limit.
 - Use stable object keys such as `projects/<uuid>/cover.webp`, `blogs/<uuid>/cover.webp`, and `credentials/<uuid>/document.pdf`.
 - Store object keys in relational rows, not temporary signed URLs.
 - Verify each credential PDF and preview image is approved for public distribution before upload.
 
-A separate private bucket is deferred until a concrete private-file requirement exists. The maximum upload size must be decided before generating this migration; it is intentionally not assumed in this plan.
+A separate private Storage bucket is deferred until a concrete private-file requirement exists.
 
 ## 4. Index and constraint checklist
 
@@ -168,7 +173,7 @@ Before remote execution, run migration and policy tests against a disposable/loc
 3. Authenticated non-owner receives no owner-only write access.
 4. Owner can create/update/delete managed portfolio content.
 5. Anonymous and non-owner clients cannot insert comments directly.
-6. A trusted server-side comment insert creates a public comment without an email field or moderation status.
+6. A trusted server-side comment insert creates a public comment without an email field or moderation status; any collected email is written separately to the owner-only private schema.
 7. Public comment reads exclude comments for unpublished posts.
 8. Anonymous and non-owner clients cannot read contact submissions.
 9. Owner can read and update contact submissions.
@@ -210,13 +215,13 @@ The user confirmed a **20 MB maximum individual file size** for `portfolio-publi
 
 ## 9. SQL file generation constraint
 
-The current connected GitHub workflow can create and update repository files, but it does not provide a local Supabase CLI workspace. The Supabase CLI is not installed in the available execution environment. Per the Supabase migration workflow, migration filenames must be generated with `supabase migration new <descriptive-name>`; therefore, do not fabricate timestamped migration filenames or create SQL files through the GitHub Contents API. The six SQL bodies remain the next implementation task once a repository workspace with the Supabase CLI is available. No Supabase command or SQL has been executed against the hosted project.
+The six timestamped SQL migration files are present in this branch and have been reconciled against this plan. They have not been executed against the hosted Supabase project. Local migration and RLS validation remains a release gate; record actual results before requesting hosted execution.
 
 ## 10. Acceptance criteria for this planning phase
 
 - Migration order and dependencies are explicit.
 - All nine approved tables are accounted for; no metrics table is included.
-- Commenter email and moderation status are absent from the comments schema.
+- Commenter email and moderation status are absent from `public.blog_comments`; commenter email is stored separately in the non-exposed owner-only private table.
 - Public/private access boundaries and owner authorization are specified.
 - Storage public-read and owner-write behavior is specified.
 - Tests, rollout gates and rollback precautions are documented.
