@@ -12,7 +12,7 @@ CREATE TABLE public.projects (
     role TEXT NOT NULL,
     category TEXT NOT NULL,
 
-    status_label TEXT NOT NULL
+    status TEXT NOT NULL
         CHECK (status_label IN ('concept', 'in_progress', 'completed')),
 
     cover_storage_key TEXT,
