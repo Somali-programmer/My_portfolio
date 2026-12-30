@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, ArrowUpRight, Info, Save } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2, Info, Send } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
 import type { ContactSubmission } from '@/types/portfolio';
 import { GitHubIcon } from '../icons/BrandIcons';
@@ -11,19 +11,22 @@ const SUBMISSIONS_STORAGE_KEY = 'mawliid-contact-submissions';
 interface FormErrors {
   name?: string;
   email?: string;
+  subject?: string;
   message?: string;
 }
 
-type SaveState = 'idle' | 'saved' | 'error';
+type SaveState = 'idle' | 'sent' | 'saved_preview' | 'error';
 
 export function ContactSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saveState, setSaveState] = useState<SaveState>('idle');
-  const [storageError, setStorageError] = useState<string | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -40,25 +43,7 @@ export function ContactSection() {
     return next;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const validation = validate();
-    setErrors(validation);
-    if (Object.keys(validation).length > 0) {
-      setSaveState('idle');
-      setStorageError(null);
-      return;
-    }
-
-    const entry: ContactSubmission = {
-      id: `${Date.now()}`,
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim() || 'Portfolio Inquiry',
-      message: message.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
+  const saveLocalPreview = (entry: ContactSubmission) => {
     try {
       const existingRaw = window.localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
       let existing: ContactSubmission[] = [];
@@ -76,13 +61,85 @@ export function ContactSection() {
       setEmail('');
       setSubject('');
       setMessage('');
-      setStorageError(null);
-      setSaveState('saved');
+      setWebsite('');
+      setFeedbackError(null);
+      setSaveState('saved_preview');
     } catch {
       setSaveState('error');
-      setStorageError(
-        'Unable to save your preview draft because browser storage is unavailable or full. Your text has been kept in the form. Please note this form is in preview mode and does not deliver messages to the owner.',
+      setFeedbackError(
+        'Unable to save your preview draft because browser storage is unavailable or full. Your text has been kept in the form.',
       );
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validation = validate();
+    setErrors(validation);
+    if (Object.keys(validation).length > 0) {
+      setSaveState('idle');
+      setFeedbackError(null);
+      return;
+    }
+
+    const entry: ContactSubmission = {
+      id: `${Date.now()}`,
+      name: name.trim(),
+      email: email.trim(),
+      subject: subject.trim() || 'Portfolio Inquiry',
+      message: message.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    setIsSubmitting(true);
+    setFeedbackError(null);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: entry.name,
+          email: entry.email,
+          subject: entry.subject,
+          message: entry.message,
+          website,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        code?: string;
+        error?: string;
+        fieldErrors?: FormErrors;
+      };
+
+      if (response.status === 503 && payload.code === 'SERVICE_UNAVAILABLE') {
+        saveLocalPreview(entry);
+        return;
+      }
+
+      if (!response.ok) {
+        if (payload.fieldErrors) {
+          setErrors(payload.fieldErrors);
+        }
+        setSaveState('error');
+        setFeedbackError(payload.error ?? 'Unable to send your message right now. Please try again.');
+        return;
+      }
+
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+      setWebsite('');
+      setErrors({});
+      setFeedbackError(null);
+      setSaveState('sent');
+    } catch {
+      setSaveState('error');
+      setFeedbackError('Network error while sending your message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -137,22 +194,35 @@ export function ContactSection() {
 
           {/* Right Form */}
           <div className="lg:col-span-7">
-            <div className="mb-3.5 flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3 text-[11px] leading-relaxed text-[var(--color-text-secondary)] sm:mb-4 sm:gap-2.5 sm:p-3.5 sm:text-xs">
-              <Info
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
-                aria-hidden="true"
-              />
-              <span>
-                <strong className="font-semibold text-[var(--color-text)]">Preview Mode:</strong>{' '}
-                This contact form validates your input and saves a local browser draft in{' '}
-                <code className="font-mono text-[10px] sm:text-[11px]">localStorage</code> only. Messages are{' '}
-                <strong className="font-semibold text-[var(--color-text)]">not delivered</strong>{' '}
-                to Mawliid until a backend endpoint is configured.
-              </span>
-            </div>
-
             <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-4">
-              {saveState === 'saved' && (
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
+              {saveState === 'sent' && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-3 text-xs text-[var(--color-text)] sm:gap-2.5 sm:p-4 sm:text-sm"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Thank you! Your message has been sent and saved for Mawliid.
+                  </span>
+                </div>
+              )}
+
+              {saveState === 'saved_preview' && (
                 <div
                   role="status"
                   aria-live="polite"
@@ -163,12 +233,12 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                   <span>
-                    Saved locally in preview mode only. This inquiry was <strong>not sent or delivered</strong> to the portfolio owner.
+                    Saved locally in preview mode only. This inquiry was <strong>not delivered</strong> because the server write key is not yet configured.
                   </span>
                 </div>
               )}
 
-              {saveState === 'error' && storageError && (
+              {saveState === 'error' && feedbackError && (
                 <div
                   role="alert"
                   className="flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface-soft)] p-3 text-xs text-[var(--color-text)] sm:gap-2.5 sm:p-4 sm:text-sm"
@@ -177,7 +247,7 @@ export function ContactSection() {
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-primary)] sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
-                  <span>{storageError}</span>
+                  <span>{feedbackError}</span>
                 </div>
               )}
 
@@ -290,11 +360,12 @@ export function ContactSection() {
 
               <button
                 type="submit"
-                className="theme-transition inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[46px] sm:px-7 sm:py-2.5 sm:text-sm"
+                disabled={isSubmitting}
+                className="theme-transition inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-70 sm:min-h-[46px] sm:px-7 sm:py-2.5 sm:text-sm"
                 style={{ boxShadow: 'var(--shadow-button)' }}
               >
-                Save Preview Draft
-                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                {isSubmitting ? 'Sending…' : 'Send Message'}
+                <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
               </button>
             </form>
           </div>

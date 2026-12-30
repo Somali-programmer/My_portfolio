@@ -29,6 +29,13 @@ interface StoredEngagementState {
   comments: BlogComment[];
 }
 
+interface AddCommentResult {
+  ok: boolean;
+  mode: 'remote' | 'local';
+  error?: string;
+  fieldErrors?: Record<string, string>;
+}
+
 interface ArticleEngagementContextValue {
   articleId: string;
   hydrated: boolean;
@@ -36,11 +43,17 @@ interface ArticleEngagementContextValue {
   likes: number;
   liked: boolean;
   comments: BlogComment[];
+  commentsBackendActive: boolean;
   shareStatus: 'idle' | 'copied' | 'shared' | 'error';
   storageWarning: string | null;
   toggleLike: () => void;
   handleShare: () => Promise<void>;
-  addComment: (name: string, email: string, message: string) => boolean;
+  addComment: (
+    name: string,
+    email: string,
+    message: string,
+    website?: string,
+  ) => Promise<AddCommentResult>;
 }
 
 const ArticleEngagementContext =
@@ -227,6 +240,9 @@ function subscribeCommentDraft(articleId: string, onStoreChange: () => void) {
   };
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const emptySubscribe = () => () => {};
 
 function getInitials(name: string): string {
@@ -299,8 +315,36 @@ export function ArticleEngagementProvider({
 
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'shared' | 'error'>('idle');
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
+  const [remoteComments, setRemoteComments] = useState<BlogComment[] | null>(null);
+  const [commentsBackendActive, setCommentsBackendActive] = useState(false);
   const hasRecordedMountView = useRef(false);
   const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!UUID_PATTERN.test(articleId)) return;
+    let active = true;
+
+    fetch(`/api/comments?postId=${encodeURIComponent(articleId)}`)
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as {
+          comments?: BlogComment[];
+          configured?: boolean;
+        };
+      })
+      .then((payload) => {
+        if (!active || !payload || !payload.configured) return;
+        setCommentsBackendActive(true);
+        setRemoteComments(Array.isArray(payload.comments) ? payload.comments : []);
+      })
+      .catch(() => {
+        // Keep browser preview fallback when backend comments endpoint is unreachable.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [articleId]);
 
   useEffect(() => {
     if (!hasRecordedMountView.current) {
@@ -352,8 +396,8 @@ export function ArticleEngagementProvider({
     }
   }, [articleId, slug]);
 
-  const addComment = useCallback(
-    (name: string, email: string, message: string): boolean => {
+  const addLocalPreviewComment = useCallback(
+    (name: string, email: string, message: string): AddCommentResult => {
       const current = readSnapshot(articleId, slug);
       const newComment: BlogComment = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -370,15 +414,76 @@ export function ArticleEngagementProvider({
       });
 
       if (!saved) {
-        setStorageWarning(
-          'Unable to persist your comment in browser storage right now.',
-        );
-        return false;
+        const warning = 'Unable to persist your comment in browser storage right now.';
+        setStorageWarning(warning);
+        return { ok: false, mode: 'local', error: warning };
       }
       setStorageWarning(null);
-      return true;
+      return { ok: true, mode: 'local' };
     },
     [articleId, slug],
+  );
+
+  const addComment = useCallback(
+    async (
+      name: string,
+      email: string,
+      message: string,
+      website = '',
+    ): Promise<AddCommentResult> => {
+      if (!UUID_PATTERN.test(articleId)) {
+        return addLocalPreviewComment(name, email, message);
+      }
+
+      try {
+        const response = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            postId: articleId,
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            message: message.trim(),
+            website,
+          }),
+        });
+
+        const payload = (await response.json().catch(() => ({}))) as {
+          comment?: BlogComment | null;
+          code?: string;
+          error?: string;
+          fieldErrors?: Record<string, string>;
+          filtered?: boolean;
+        };
+
+        if (response.status === 503 && payload.code === 'SERVICE_UNAVAILABLE') {
+          return addLocalPreviewComment(name, email, message);
+        }
+
+        if (!response.ok) {
+          return {
+            ok: false,
+            mode: 'remote',
+            error: payload.error ?? 'Unable to post your comment right now.',
+            fieldErrors: payload.fieldErrors,
+          };
+        }
+
+        if (payload.comment) {
+          setCommentsBackendActive(true);
+          setRemoteComments((prev) => [payload.comment!, ...(prev ?? [])]);
+        }
+        setStorageWarning(null);
+        return { ok: true, mode: 'remote' };
+      } catch {
+        return {
+          ok: false,
+          mode: 'remote',
+          error: 'Network error while posting your comment. Please try again.',
+        };
+      }
+    },
+    [articleId, addLocalPreviewComment],
   );
 
   const handleShare = useCallback(async () => {
@@ -446,7 +551,8 @@ export function ArticleEngagementProvider({
         views: state.views,
         likes: state.likes,
         liked: state.liked,
-        comments: state.comments,
+        comments: commentsBackendActive && remoteComments !== null ? remoteComments : state.comments,
+        commentsBackendActive,
         shareStatus,
         storageWarning,
         toggleLike,
@@ -615,8 +721,14 @@ export function ArticleEngagementFooter() {
 }
 
 export function ArticleCommentsSection() {
-  const { articleId, hydrated, comments, storageWarning, addComment } =
-    useArticleEngagement();
+  const {
+    articleId,
+    hydrated,
+    comments,
+    commentsBackendActive,
+    storageWarning,
+    addComment,
+  } = useArticleEngagement();
 
   const savedAuthor = useSyncExternalStore(
     subscribeAuthorProfile,
@@ -636,8 +748,11 @@ export function ArticleCommentsSection() {
   const [nameOverride, setNameOverride] = useState<string | null>(null);
   const [emailOverride, setEmailOverride] = useState<string | null>(null);
   const [messageOverride, setMessageOverride] = useState<string | null>(null);
+  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
-  const [postedBanner, setPostedBanner] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [postedMode, setPostedMode] = useState<'remote' | 'local' | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
@@ -661,7 +776,7 @@ export function ArticleCommentsSection() {
     return () => window.cancelAnimationFrame(rafId);
   }, [hasPendingDraft, savedAuthor.name, savedAuthor.email]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: { name?: string; email?: string; message?: string } = {};
 
@@ -676,21 +791,35 @@ export function ArticleCommentsSection() {
     }
 
     setErrors(nextErrors);
+    setSubmitError(null);
     if (Object.keys(nextErrors).length > 0) {
-      setPostedBanner(false);
+      setPostedMode(null);
       return;
     }
 
-    const saved = addComment(name, email, message);
-    if (!saved) return;
+    setIsSubmitting(true);
+    const result = await addComment(name, email, message, website);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setPostedMode(null);
+      if (result.fieldErrors) {
+        setErrors(result.fieldErrors);
+      }
+      setSubmitError(result.error ?? 'Unable to post your comment right now.');
+      return;
+    }
+
     writeAuthorProfile(name, email);
     clearCommentDraft(articleId);
     focusedForDraftRef.current = false;
     setNameOverride(null);
     setEmailOverride(null);
     setMessageOverride(null);
+    setWebsite('');
     setErrors({});
-    setPostedBanner(true);
+    setSubmitError(null);
+    setPostedMode(result.mode);
   };
 
   return (
@@ -717,19 +846,23 @@ export function ArticleCommentsSection() {
         </div>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-muted)]">Comments in this preview are saved only in this browser and are not sent to the site owner. Your email address is not displayed publicly.</p>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-muted)]">
+        {commentsBackendActive
+          ? 'Your email address is kept private and is never displayed publicly.'
+          : 'Your email address is kept private and is never displayed publicly. If backend writes are not yet configured, comments save only in this browser preview.'}
+      </p>
 
-      {storageWarning && (
+      {(storageWarning || submitError) && (
         <div
           role="alert"
           className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-surface)] p-3 text-xs text-[var(--color-text)]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
-          <span>{storageWarning}</span>
+          <span>{submitError ?? storageWarning}</span>
         </div>
       )}
 
-      {hasPendingDraft && !postedBanner && (
+      {hasPendingDraft && !postedMode && (
         <div
           role="status"
           aria-live="polite"
@@ -740,14 +873,18 @@ export function ArticleCommentsSection() {
         </div>
       )}
 
-      {postedBanner && (
+      {postedMode && (
         <div
           role="status"
           aria-live="polite"
           className="mt-3 flex items-start gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-3 text-xs text-[var(--color-text)]"
         >
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
-          <span>Your comment has been added to this browser preview.</span>
+          <span>
+            {postedMode === 'remote'
+              ? 'Your comment has been posted.'
+              : 'Your comment has been added to this browser preview.'}
+          </span>
         </div>
       )}
 
@@ -757,6 +894,16 @@ export function ArticleCommentsSection() {
         noValidate
         className="mt-5 space-y-3.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
       >
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+        />
         <div>
           <label
             htmlFor="comment-author-name"
@@ -818,10 +965,11 @@ export function ArticleCommentsSection() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="theme-transition inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] sm:min-h-[44px] sm:px-6 sm:text-sm"
+            disabled={isSubmitting}
+            className="theme-transition inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-70 sm:min-h-[44px] sm:px-6 sm:text-sm"
             style={{ boxShadow: 'var(--shadow-button)' }}
           >
-            Post Comment
+            {isSubmitting ? 'Posting…' : 'Post Comment'}
             <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           </button>
         </div>
