@@ -1,7 +1,7 @@
 # P3.1 — Database Architecture
 
 **Project:** Mawliid Mahamed Abdi Portfolio  
-**Status:** P3.1 and P3.2.1 approved; P3.2.2 migration plan prepared; SQL migrations not yet generated or executed  
+**Status:** P3.1 and P3.2.1 approved; P3.2.2 migration plan prepared; SQL migration files present on feature branch and not executed against hosted Supabase  
 **Target stack:** Next.js App Router, TypeScript, Supabase PostgreSQL, Auth, Storage and Vercel  
 **Scope:** Public portfolio content, Blogs, comments, engagement, contact inbox and owner-only CMS foundation.
 
@@ -17,7 +17,7 @@
 8. Blog categories are database-managed. Lifestyle has a Lifestyle reading style; this changes the article detail renderer only. The current Blog listing page and its visual design remain unchanged.
 9. Lifestyle articles are personal/editorial writing. They do not render technical-guide modules such as “On This Page”, “Core Topics” or “Key Takeaways”.
 10. Comments have no pending/approved/rejected lifecycle. A comment that passes server-side abuse checks is inserted and becomes publicly visible immediately. The owner can remove abusive content; this is not a pre-publication approval workflow.
-11. A commenter's email is private and is not included in public comment queries. For the initial anonymous flow, name/email may be remembered in that visitor's browser. Email ownership is not verified. Do not persist email in the public comments table.
+11. A commenter's email is private and is never included in public comment queries. Store it separately in `private.blog_commenter_private`, linked to the public comment by `comment_id`. The table is in a non-exposed schema, protected by RLS, and readable/writable only by the portfolio owner. Do not persist email in `public.blog_comments`.
 12. All database schema changes must be represented by versioned SQL migrations. No production database changes are part of P3.1.
 
 ## 2. Core entities and relationships
@@ -26,14 +26,14 @@
 - Credentials represent Experience Letters, Recommendation Letters and Certificates of Appreciation.
 - Blog Categories classify Blog Posts and define the detail-page content style (technical or lifestyle).
 - Blog Posts own ordered Content Blocks, Comments and Tag relationships. Persistent Views/Likes metrics are deferred.
-- Contact Submissions are private records and are independent of Blog/Project content.
+- Contact Submissions are private records and are independent of Blog/Project content. The contact inbox status values are `new`, `read`, `replied` and `archived`.
 - Supabase Auth identifies the single owner; authorization is enforced server-side and by RLS.
 
 ## 3. Proposed tables
 
 ### 3.1 projects
 
-Fields: id UUID primary key; slug unique; title; subtitle; summary; description; role; category; status (concept, in_progress, completed); cover_storage_key; cover_alt; cover_width; cover_height; technologies text[]; highlights text[]; repository_url nullable; live_url nullable; featured; is_published; sort_order; created_at; updated_at; published_at nullable.
+Fields: id UUID primary key; slug unique; title; subtitle; summary; description; role; category; status (concept, in_progress, completed); cover_storage_key; cover_alt; cover_width; cover_height; technologies text[]; highlights text[]; repository_url nullable; live_url nullable; featured; published; sort_order; created_at; updated_at; published_at nullable.
 
 Constraint: at least one URL is not required. Both may be null, or either/both may be present. Validate supplied URLs as HTTPS URLs at the application boundary.
 
@@ -51,7 +51,7 @@ Seed the existing categories, including Lifestyle with content_style = lifestyle
 
 ### 3.4 blog_posts
 
-Fields: id UUID; slug unique; category_id FK; title; excerpt; status (draft, scheduled, published, archived); published_at nullable; read_time_minutes; cover_storage_key; cover_alt; featured; sort_order; seo_title; seo_description; created_at; updated_at.
+Fields: id UUID; slug unique; category_id FK; title; excerpt; status (draft, published, archived); published_at nullable; read_time_minutes; cover_storage_key; cover_alt; featured; sort_order; seo_title; seo_description; created_at; updated_at.
 
 Use status = published and published_at <= now() as the single public visibility rule. Remove the legacy Coming Soon vs published boolean ambiguity. “Coming Soon” can be a presentation label later, not a competing publication state.
 
@@ -65,15 +65,17 @@ Initial supported block types: paragraph, heading, quote, image, link, list and 
 
 Optional supplementary taxonomy: blog_tags(id, name unique, slug unique) and blog_post_tags(post_id, tag_id) with a composite primary key. Categories remain the primary listing filter. Tags must not change the current listing UI unless separately approved.
 
-### 3.7 blog_comments
+### 3.7 blog_comments and private commenter data
 
-Public fields only: id UUID; post_id FK with ON DELETE CASCADE; author_name; body; created_at.
+`public.blog_comments` contains public fields only: id UUID; post_id FK with ON DELETE CASCADE; author_name; body; created_at.
+
+`private.blog_commenter_private` stores commenter email separately: comment_id UUID primary key/FK to `public.blog_comments` with ON DELETE CASCADE; email; created_at. The `private` schema is not exposed through the Supabase Data API. Enable RLS and grant authenticated access only for owner-authorized operations; no anonymous privileges or public policies.
 
 No pending, approved or rejected status column. Valid comments are immediately visible. Add DB constraints for trimmed non-empty content and strict name/body length. Email is not stored in this public table and must never be selected by public readers.
 
 Anonymous comment submission goes through a Next.js server Route Handler, not a direct anon INSERT policy. The handler validates that the post is published, validates input with Zod, checks the honeypot and Turnstile token, applies rate limits and then inserts the comment. Use a server-only privileged client only inside this trusted handler; never expose its secret key to the browser. Public SELECT returns only comment display fields. Owner-only deletion is protected separately.
 
-Name/email convenience: anonymous users' name and email can be remembered in browser storage. When owner-only authentication or visitor accounts are added later, profile values can prefill the form. This is not proof of email ownership; email verification is a separate future decision.
+Email handling: the email is stored only in `private.blog_commenter_private` and is never selected or returned in public comment queries, public page props or client-facing payloads. Email ownership is not verified; verification is a separate future decision.
 
 ### 3.8 Persistent engagement metrics (deferred)
 
@@ -101,7 +103,7 @@ Use Supabase Auth for one owner account initially; do not enable public sign-up.
 
 Create indexes for:
 - unique slugs on projects, credentials, categories and posts;
-- published project ordering: (sort_order, published_at DESC) WHERE is_published;
+- published project ordering: (sort_order, created_at DESC) WHERE published;
 - published Blog listing: (published_at DESC, sort_order) WHERE status = published;
 - category listing: (category_id, published_at DESC) WHERE status = published;
 - comments: (post_id, created_at DESC);
@@ -119,6 +121,7 @@ Enable RLS on every table in exposed schemas. Keep private data in a non-exposed
 | Draft/unpublished content | No access | No access | CRUD |
 | Blog content blocks | SELECT blocks of published posts | SELECT blocks of published posts | CRUD |
 | Comments | SELECT public fields only | SELECT public fields only | SELECT + DELETE |
+| Private commenter email | No access | No access | SELECT/UPDATE/DELETE |
 | Comment INSERT | Server handler only | Server handler only | Owner tools |
 | Contact submissions | No access | No access | SELECT/UPDATE |
 | Public media | Read approved public objects | Read approved public objects | Upload/update/delete |
@@ -130,7 +133,7 @@ For Next.js server routes, validate input and abuse controls before privileged w
 
 Use storage object keys, not expiring signed URLs, in database rows. Proposed buckets:
 - portfolio-public: approved project covers, Blog covers and public credential previews.
-- portfolio-private: original/private documents and files not explicitly approved for public access.
+- A private Storage bucket is deferred; the current migration creates only `portfolio-public`.
 
 Paths should be scoped, e.g. projects/<project-uuid>/cover.webp, blogs/<post-uuid>/cover.webp, credentials/<credential-uuid>/preview.webp. Public access is granted only to approved objects. The owner controls uploads, replacement and deletion. Validate MIME type, extension, file size and image dimensions. Confirm that credential PDFs are approved for public access before moving them into the public bucket.
 
@@ -150,7 +153,7 @@ P3.1 (this document): approve the model and security/access rules. Owner decisio
 P3.2: reconcile TypeScript types and seed records with the approved model. Credential issuer context is explicit in the TypeScript model and seed records.
 P3.2.1: approve the database schema design (approved).
 P3.2.2: prepare and review the migration plan (documented in supabase/MIGRATION_PLAN.md); no remote SQL execution is included.
-P3.3: generate timestamped SQL migrations, run local/disposable migration and RLS tests, then request separate explicit approval before hosted Supabase execution.
+P3.3: validate the timestamped SQL migrations against a local/disposable database and run RLS tests, then request separate explicit approval before hosted Supabase execution.
 P3.4: implement server-side data repositories and move content reads from local seed data to Supabase.
 P3.5: implement comments/contact handlers, spam controls and private inbox. Persistent Views/Likes remain deferred.
 P4: owner authentication and Admin Dashboard/CMS.
@@ -158,7 +161,7 @@ P4: owner authentication and Admin Dashboard/CMS.
 ## 10. Owner decisions required before migrations
 
 1. **Confirmed — credential documents:** preview images and PDF documents are public. Store both in the public portfolio bucket only after verifying that every uploaded file is approved for public distribution; use stable Storage object keys in the database.
-2. **Confirmed — commenter email:** remember name/email in the visitor's browser only. Do not persist email in the comments database table and never include it in public comment payloads. This is convenience, not identity or email verification.
+2. **Confirmed — commenter email:** store commenter email in the owner-only `private.blog_commenter_private` table, separate from public comment data. Never include it in public comment payloads. This is not proof of identity or email verification.
 3. **Confirmed — engagement metrics:** defer persistent Views and Likes. Keep the existing local preview behavior for now; do not create a production metrics table or migrate local counts in this phase.
 4. **Confirmed — Supabase project:** use the user's existing project. The existing Supabase project My_portfolio (ref: ynfjveoiilzqtsjtwkgv) is connected and was inspected read-only. Do not create a replacement project.
 
@@ -171,12 +174,12 @@ P4: owner authentication and Admin Dashboard/CMS.
 - Comment publishing has no moderation status workflow and valid comments appear immediately.
 - Private email/contact data is not exposed through public queries.
 - RLS, Storage visibility, server-side validation and owner authorization are documented.
-- No hosted database migration, Auth setting or Storage bucket was changed during P3.1/P3.2.2 planning.
+- No hosted database migration, Auth setting or Storage bucket was changed during P3.1/P3.2.2 planning. Local configuration and SQL files on the feature branch do not alter hosted Supabase.
 
 
 ## 12. Owner decisions recorded (P3.1)
 
 - Credential documents: public preview images and PDF documents.
-- Commenter email: browser storage only; never stored in the public comments table or returned to public readers.
+- Commenter email: stored in `private.blog_commenter_private`; never stored in the public comments table or returned to public readers.
 - Views and Likes: persistent database-backed metrics deferred.
 - Supabase: use the existing project; no new project creation authorized.
