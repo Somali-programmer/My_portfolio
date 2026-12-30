@@ -73,8 +73,9 @@ CREATE INDEX blog_posts_publication_idx
     WHERE publication_state = 'published';
 
 
-CREATE INDEX blog_posts_category_idx
-    ON public.blog_posts (category_id);
+CREATE INDEX blog_posts_category_publication_idx
+    ON public.blog_posts (category_id, published_at DESC)
+    WHERE publication_state = 'published';
 
 
 CREATE TABLE public.blog_content_blocks (
