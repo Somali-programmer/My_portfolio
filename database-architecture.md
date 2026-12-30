@@ -161,7 +161,7 @@ P4: owner authentication and Admin Dashboard/CMS.
 ## 10. Owner decisions required before migrations
 
 1. **Confirmed — credential documents:** preview images and PDF documents are public. Store both in the public portfolio bucket only after verifying that every uploaded file is approved for public distribution; use stable Storage object keys in the database.
-2. **Confirmed — commenter email:** remember name/email in the visitor's browser only. Do not persist email in the comments database table and never include it in public comment payloads. This is convenience, not identity or email verification.
+2. **Confirmed — commenter email:** store commenter email in the owner-only `private.blog_commenter_private` table, separate from public comment data. Never include it in public comment payloads. This is not proof of identity or email verification.
 3. **Confirmed — engagement metrics:** defer persistent Views and Likes. Keep the existing local preview behavior for now; do not create a production metrics table or migrate local counts in this phase.
 4. **Confirmed — Supabase project:** use the user's existing project. The existing Supabase project My_portfolio (ref: ynfjveoiilzqtsjtwkgv) is connected and was inspected read-only. Do not create a replacement project.
 
