@@ -43,3 +43,32 @@ jobs:
 
       - name: Next.js production build
         run: npm run build
+
+  database:
+    name: Supabase config and migration validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate Supabase configuration
+        run: supabase config validate
+
+      - name: Start disposable local Supabase stack
+        run: supabase start
+
+      - name: Rebuild local database from migrations
+        run: supabase db reset --no-seed
+
+      - name: Lint local database schema
+        run: supabase db lint --level error --fail-on error
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
