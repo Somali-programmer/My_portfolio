@@ -76,10 +76,11 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      "enabled": true,
+      "enabled": false,
+      // Category seed data is managed by the versioned blog migration; no standalone seed file is configured.
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      "sql_paths": []
     },
 
     "network_restrictions": {
@@ -133,7 +134,7 @@
   "storage": {
     "enabled": true,
     // The maximum file size allowed (e.g. "5MB", "500KB").
-    "file_size_limit": "50MiB",
+    "file_size_limit": "20MiB",
 
     // Uncomment to configure local storage buckets
     // "buckets": {
@@ -203,7 +204,7 @@
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
     // Allow/disallow new user signups to your project. Existing users can still sign in.
-    "enable_signup": true,
+    "enable_signup": false,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts
