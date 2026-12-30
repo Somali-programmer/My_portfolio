@@ -55,7 +55,8 @@ CREATE TABLE public.contact_submissions (
     status TEXT NOT NULL DEFAULT 'new'
         CHECK (status IN ('new', 'read', 'replied', 'archived')),
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX contact_submissions_status_created_idx
