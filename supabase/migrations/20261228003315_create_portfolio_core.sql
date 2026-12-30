@@ -13,7 +13,7 @@ CREATE TABLE public.projects (
     category TEXT NOT NULL,
 
     status TEXT NOT NULL
-        CHECK (status_label IN ('concept', 'in_progress', 'completed')),
+        CHECK (status IN ('concept', 'in_progress', 'completed')),
 
     cover_storage_key TEXT,
     cover_alt TEXT,
