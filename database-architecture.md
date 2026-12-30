@@ -26,7 +26,7 @@
 - Credentials represent Experience Letters, Recommendation Letters and Certificates of Appreciation.
 - Blog Categories classify Blog Posts and define the detail-page content style (technical or lifestyle).
 - Blog Posts own ordered Content Blocks, Comments and Tag relationships. Persistent Views/Likes metrics are deferred.
-- Contact Submissions are private records and are independent of Blog/Project content.
+- Contact Submissions are private records and are independent of Blog/Project content. The contact inbox status values are `new`, `read`, `replied` and `archived`.
 - Supabase Auth identifies the single owner; authorization is enforced server-side and by RLS.
 
 ## 3. Proposed tables
@@ -105,7 +105,7 @@ Create indexes for:
 - unique slugs on projects, credentials, categories and posts;
 - published project ordering: (sort_order, published_at DESC) WHERE is_published;
 - published Blog listing: (published_at DESC, sort_order) WHERE status = published;
-- category listing: (category_id, published_at DESC) WHERE status = published;
+- category listing: (category_id, published_at DESC) WHERE publication_state = published;
 - comments: (post_id, created_at DESC);
 - contact inbox: (status, created_at DESC).
 
@@ -153,7 +153,7 @@ P3.1 (this document): approve the model and security/access rules. Owner decisio
 P3.2: reconcile TypeScript types and seed records with the approved model. Credential issuer context is explicit in the TypeScript model and seed records.
 P3.2.1: approve the database schema design (approved).
 P3.2.2: prepare and review the migration plan (documented in supabase/MIGRATION_PLAN.md); no remote SQL execution is included.
-P3.3: generate timestamped SQL migrations, run local/disposable migration and RLS tests, then request separate explicit approval before hosted Supabase execution.
+P3.3: validate the timestamped SQL migrations against a local/disposable database and run RLS tests, then request separate explicit approval before hosted Supabase execution.
 P3.4: implement server-side data repositories and move content reads from local seed data to Supabase.
 P3.5: implement comments/contact handlers, spam controls and private inbox. Persistent Views/Likes remain deferred.
 P4: owner authentication and Admin Dashboard/CMS.
