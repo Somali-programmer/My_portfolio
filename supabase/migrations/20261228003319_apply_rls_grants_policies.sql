@@ -167,7 +167,7 @@ CREATE POLICY blog_posts_public_read
 ON public.blog_posts
 FOR SELECT TO anon, authenticated
 USING (
-    publication_state = 'published'
+    status = 'published'
     AND published_at <= NOW()
 );
 
@@ -181,7 +181,7 @@ USING (
         SELECT 1
         FROM public.blog_posts p
         WHERE p.id = blog_content_blocks.post_id
-          AND p.publication_state = 'published'
+          AND p.status = 'published'
           AND p.published_at <= NOW()
     )
 );
@@ -197,7 +197,7 @@ USING (
         FROM public.blog_post_tags pt
         JOIN public.blog_posts p ON p.id = pt.post_id
         WHERE pt.tag_id = blog_tags.id
-          AND p.publication_state = 'published'
+          AND p.status = 'published'
           AND p.published_at <= NOW()
     )
 );
@@ -212,7 +212,7 @@ USING (
         SELECT 1
         FROM public.blog_posts p
         WHERE p.id = blog_post_tags.post_id
-          AND p.publication_state = 'published'
+          AND p.status = 'published'
           AND p.published_at <= NOW()
     )
 );
@@ -227,7 +227,7 @@ USING (
         SELECT 1
         FROM public.blog_posts p
         WHERE p.id = blog_comments.post_id
-          AND p.publication_state = 'published'
+          AND p.status = 'published'
           AND p.published_at <= NOW()
     )
 );
