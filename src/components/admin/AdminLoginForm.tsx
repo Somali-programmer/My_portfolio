@@ -221,6 +221,15 @@ export function AdminLoginForm({ mode, signedInEmail }: AdminLoginFormProps) {
                 </div>
               </div>
 
+              <div className="flex justify-end">
+                <Link
+                  href="/admin/forgot-password"
+                  className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
               <button
                 type="submit"
                 disabled={submitting || !email.trim() || password.length < 6}
