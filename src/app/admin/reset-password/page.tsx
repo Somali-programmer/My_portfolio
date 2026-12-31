@@ -24,7 +24,10 @@ export default function AdminResetPasswordPage() {
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (event === 'PASSWORD_RECOVERY' || session) setReady(true);
+      if (event === 'PASSWORD_RECOVERY' || session) {
+        setError(null);
+        setReady(true);
+      }
     });
 
     void supabase.auth.getSession().then(({ data, error: sessionError }) => {
