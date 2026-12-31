@@ -18,7 +18,11 @@ export default function AdminResetPasswordPage() {
     let active = true;
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setError('Password recovery is not configured. Please contact the site owner.');
+      void Promise.resolve().then(() => {
+        if (active) {
+          setError('Password recovery is not configured. Please contact the site owner.');
+        }
+      });
       return () => { active = false; };
     }
 
