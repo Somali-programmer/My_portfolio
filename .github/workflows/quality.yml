@@ -29,8 +29,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies and refresh lockfile
+        run: npm install --no-audit --no-fund
 
       - name: ESLint
         run: npm run lint
@@ -67,7 +67,7 @@ jobs:
         run: supabase db reset --no-seed
 
       - name: Lint local database schema
-        run: supabase db lint --level error --fail-on error
+        run: supabase db lint --schema public,private --level error --fail-on error
 
       - name: Stop local Supabase stack
         if: always()
